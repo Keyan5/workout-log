@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Workout Log — Double Progression & Split Tracker</title>
+  <title>Workout Traker — Double Progression & Split Tracker</title>
 
   <!-- PWA & Mobile App Meta Tags (iOS Safari Add to Home Screen & Android Chrome Install) -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <meta name="apple-mobile-web-app-title" content="Workout Log" />
+  <meta name="apple-mobile-web-app-title" content="Workout Traker" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0B0F19" />
-  <link id="pwaManifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Workout%20Log%22%2C%22short_name%22%3A%22Workout%20Log%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230B0F19%22%2C%22theme_color%22%3A%22%230B0F19%22%7D" />
+  <link id="pwaManifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Workout%20Traker%22%2C%22short_name%22%3A%22Workout%20Traker%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230B0F19%22%2C%22theme_color%22%3A%22%230B0F19%22%7D" />
 
   <!-- Fonts & Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -112,11 +112,11 @@
     <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 shrink-0">
-          WL
+          WT
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight truncate">Workout Log</h1>
+            <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight truncate">Workout Traker</h1>
             <span id="syncStatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
               Local Ready
             </span>
@@ -799,11 +799,11 @@
     // ==================== PWA MANIFEST INJECTION ====================
     (function setupPwaManifest() {
       try {
-        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0B0F19"/><rect x="36" y="36" width="440" height="440" rx="88" fill="#131A2A" stroke="#10B981" stroke-width="16"/><text x="256" y="295" font-family="sans-serif" font-weight="800" font-size="180" fill="#10B981" text-anchor="middle">WL</text></svg>`;
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0B0F19"/><rect x="36" y="36" width="440" height="440" rx="88" fill="#131A2A" stroke="#10B981" stroke-width="16"/><text x="256" y="295" font-family="sans-serif" font-weight="800" font-size="180" fill="#10B981" text-anchor="middle">WT</text></svg>`;
         const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
         const manifest = {
-          name: 'Workout Log — Progressive Tracker',
-          short_name: 'Workout Log',
+          name: 'Workout Traker — Progressive Tracker',
+          short_name: 'Workout Traker',
           start_url: '.',
           display: 'standalone',
           background_color: '#0B0F19',
