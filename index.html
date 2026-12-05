@@ -8,10 +8,10 @@
   <!-- PWA & Mobile App Meta Tags (iOS Safari Add to Home Screen & Android Chrome Install) -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <meta name="apple-mobile-web-app-title" content="Workout Traker" />
+  <meta name="apple-mobile-web-app-title" content="WT · Traker" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0B0F19" />
-  <link id="pwaManifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Workout%20Traker%22%2C%22short_name%22%3A%22Workout%20Traker%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230B0F19%22%2C%22theme_color%22%3A%22%230B0F19%22%7D" />
+  <link id="pwaManifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Workout%20Traker%22%2C%22short_name%22%3A%22WT%20Traker%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230B0F19%22%2C%22theme_color%22%3A%22%230B0F19%22%7D" />
 
   <!-- Fonts & Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -40,25 +40,53 @@
   </script>
 
   <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
     html, body {
       min-height: 100%;
+      height: auto;
       width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       margin: 0;
       padding: 0;
       background-color: #0B0F19;
       color: #F1F5F9;
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
+      -webkit-text-size-adjust: 100%;
     }
     #appShell {
       min-height: 100vh;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: clip;
       display: flex;
       flex-direction: column;
       background-color: #0B0F19;
     }
     #mainScrollArea {
       flex: 1 0 auto;
-      padding-bottom: calc(135px + env(safe-area-inset-bottom, 0px));
+      width: 100%;
+      max-width: 100%;
+      padding-bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+    }
+    #appShell {
+      min-height: 100vh;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      background-color: #0B0F19;
+    }
+    #mainScrollArea {
+      flex: 1 0 auto;
+      width: 100%;
+      max-width: 100%;
+      padding-bottom: calc(122px + env(safe-area-inset-bottom, 0px));
     }
     #unifiedBottomDock {
       position: fixed;
@@ -66,6 +94,7 @@
       right: 0;
       bottom: 0;
       width: 100%;
+      max-width: 100vw;
       z-index: 40;
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -108,35 +137,23 @@
   <div id="appShell">
 
   <!-- Top App Bar (iPhone 16 Dynamic Island Safe Area) -->
-  <header class="sticky top-0 shrink-0 z-30 bg-[#0B0F19]/95 backdrop-blur-md border-b border-[#232E47] px-3 sm:px-5 pt-3 pb-3 shadow-xl">
-    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 shrink-0">
+  <header class="sticky top-0 shrink-0 z-30 bg-[#0B0F19]/95 backdrop-blur-md border-b border-[#232E47] px-3 sm:px-5 pt-2.5 pb-2.5 shadow-xl">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 shrink-0">
           WT
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight truncate">Workout Traker</h1>
-            <span id="syncStatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
-              Local Ready
-            </span>
-          </div>
-          <p id="headerSubtitle" class="text-[11px] sm:text-xs text-slate-400 truncate">
-            Double Progression &amp; Smart Split Tracker
+        <div class="min-w-0 flex-1">
+          <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight leading-tight">Workout Traker</h1>
+          <p id="headerSubtitle" class="text-[11px] text-slate-400 truncate">
+            Double Progression &amp; Smart Split
           </p>
         </div>
       </div>
 
       <!-- Desktop Top Nav + Streak Badge -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="manualSyncBtn" type="button" onclick="manualSyncNow()" class="hidden min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 border border-amber-300 items-center gap-1.5 shadow-md shadow-amber-500/20 transition shrink-0" title="Sync local changes now">
-          <svg id="syncBtnIcon" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-          </svg>
-          <span id="syncBtnLabel">Sync Now</span>
-        </button>
-
-        <div id="headerStreakPill" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div id="headerStreakPill" class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] sm:text-xs font-bold shrink-0">
           <span>🔥</span>
           <span id="headerStreakText">3 Wk Streak</span>
         </div>
@@ -184,54 +201,54 @@
       </div>
 
       <!-- Session Overview & Switcher Card -->
-      <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-4 shadow-lg space-y-3">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="space-y-1">
+      <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-3.5 shadow-lg space-y-2.5">
+        <div class="flex items-start justify-between gap-2.5">
+          <div class="space-y-1 min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span id="todaySessionBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span id="todaySessionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                 Next Up · Mon, Dec 7
               </span>
-              <span id="todayMuscleTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+              <span id="todayMuscleTag" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
                 Delts &amp; Arms
               </span>
             </div>
-            <h2 id="todayWorkoutTitle" class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+            <h2 id="todayWorkoutTitle" class="text-base sm:text-xl font-extrabold text-white tracking-tight truncate">
               SA — Delts &amp; Arms
             </h2>
-            <p id="todayWorkoutFocus" class="text-xs text-slate-400">
+            <p id="todayWorkoutFocus" class="text-[11px] sm:text-xs text-slate-400 truncate">
               Shoulders, biceps, triceps, grip, core
             </p>
           </div>
 
           <!-- Progress Ring / Counter -->
-          <div class="flex items-center gap-3 bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 py-2">
+          <div class="flex items-center gap-2 bg-[#0B0F19] border border-[#232E47] rounded-xl px-2.5 py-1.5 shrink-0">
             <div>
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Completed</div>
-              <div class="text-sm font-extrabold text-white">
-                <span id="todayCompletedCount" class="text-emerald-400">0</span> / <span id="todayTotalCount">8</span>
+              <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Done</div>
+              <div class="text-xs sm:text-sm font-extrabold text-white">
+                <span id="todayCompletedCount" class="text-emerald-400">0</span>/<span id="todayTotalCount">8</span>
               </div>
             </div>
-            <div class="w-10 h-10 relative flex items-center justify-center">
-              <svg class="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
+            <div class="w-9 h-9 relative flex items-center justify-center">
+              <svg class="w-9 h-9 -rotate-90" viewBox="0 0 36 36">
                 <circle cx="18" cy="18" r="14" fill="none" stroke="#1E293B" stroke-width="3.5"></circle>
                 <circle id="todayProgressRing" cx="18" cy="18" r="14" fill="none" stroke="#10B981" stroke-width="3.5" stroke-dasharray="87.96" stroke-dashoffset="87.96" stroke-linecap="round"></circle>
               </svg>
-              <span id="todayProgressPct" class="absolute text-[10px] font-mono font-bold text-slate-200">0%</span>
+              <span id="todayProgressPct" class="absolute text-[9px] font-mono font-bold text-slate-200">0%</span>
             </div>
           </div>
         </div>
 
         <!-- Session Selector Pills + Past Logs & Skip Day Triggers -->
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <div id="todaySessionPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <div class="space-y-2 pt-1">
+          <div id="todaySessionPills" class="grid grid-cols-5 gap-1.5 w-full">
             <!-- Populated via JS -->
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="openPastLogsModal()" class="min-h-[38px] px-3 rounded-xl text-xs font-bold bg-[#0B0F19] hover:bg-emerald-500/10 text-emerald-300 border border-emerald-500/35 transition shrink-0 flex items-center gap-1.5" title="View previously completed workouts">
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" onclick="openPastLogsModal()" class="min-h-[34px] px-3 rounded-xl text-[11px] font-bold bg-[#0B0F19] hover:bg-emerald-500/10 text-emerald-300 border border-emerald-500/35 transition flex items-center gap-1" title="View previously completed workouts">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
               <span>Past Logs</span>
             </button>
-            <button type="button" onclick="markTodaySkipped()" class="min-h-[38px] px-3 rounded-xl text-xs font-semibold bg-[#0B0F19] hover:bg-amber-500/10 text-slate-300 hover:text-amber-300 border border-[#232E47] hover:border-amber-500/40 transition shrink-0">
+            <button type="button" onclick="markTodaySkipped()" class="min-h-[34px] px-3 rounded-xl text-[11px] font-semibold bg-[#0B0F19] hover:bg-amber-500/10 text-slate-300 hover:text-amber-300 border border-[#232E47] hover:border-amber-500/40 transition">
               Skip Day
             </button>
           </div>
@@ -621,6 +638,22 @@
             </div>
           </div>
 
+          <!-- Live Sync Status & Environment Diagnostics Box -->
+          <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-400 font-semibold">Current Sync Status:</span>
+              <span id="programSyncStatusText" class="font-mono font-bold text-emerald-400">Local Synced</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-400 font-semibold">Syncing Environment:</span>
+              <span id="programSyncEnvText" class="font-mono font-bold text-sky-300 text-right">Device Local Storage (Offline-First)</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-400 font-semibold">Last Synced:</span>
+              <span id="programLastSyncText" class="font-mono text-[11px] text-slate-300">Just now</span>
+            </div>
+          </div>
+
           <textarea id="customFirebaseConfigInput" rows="3" placeholder='Paste Firebase config JSON here, e.g. {"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full bg-[#0B0F19] border border-[#232E47] rounded-xl p-2.5 font-mono text-[11px] text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500 custom-scrollbar resize-none"></textarea>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -802,8 +835,8 @@
         const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0B0F19"/><rect x="36" y="36" width="440" height="440" rx="88" fill="#131A2A" stroke="#10B981" stroke-width="16"/><text x="256" y="295" font-family="sans-serif" font-weight="800" font-size="180" fill="#10B981" text-anchor="middle">WT</text></svg>`;
         const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
         const manifest = {
-          name: 'Workout Traker — Progressive Tracker',
-          short_name: 'Workout Traker',
+          name: 'Workout Traker',
+          short_name: 'WT Traker',
           start_url: '.',
           display: 'standalone',
           background_color: '#0B0F19',
@@ -818,7 +851,7 @@
 
     // ==================== INLINE SVG MOVEMENT ILLUSTRATIONS ====================
     function getExerciseSvg(pattern) {
-      const common = 'viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#0B0F19] border border-[#232E47] shrink-0 p-1.5"';
+      const common = 'viewBox="0 0 80 80" class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl bg-[#0B0F19] border border-[#232E47] shrink-0 p-1"';
       const diagrams = {
         press: `<svg ${common}><rect x="14" y="54" width="52" height="6" rx="3" fill="#334155"/><circle cx="40" cy="24" r="7" fill="#38BDF8"/><path d="M26 46 L40 33 L54 46" stroke="#10B981" stroke-width="4" stroke-linecap="round" fill="none"/><rect x="16" y="14" width="14" height="5" rx="2.5" fill="#F8FAFC"/><rect x="50" y="14" width="14" height="5" rx="2.5" fill="#F8FAFC"/><path d="M23 20 L26 42 M57 20 L54 42" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/></svg>`,
         row: `<svg ${common}><rect x="16" y="24" width="8" height="36" rx="4" fill="#334155"/><circle cx="34" cy="24" r="7" fill="#38BDF8"/><path d="M30 33 L26 52 L44 62" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M32 38 L56 38" stroke="#10B981" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="38" r="5" fill="#F8FAFC"/></svg>`,
@@ -1091,38 +1124,8 @@
     }
 
     function refreshSyncUI() {
-      const pill = document.getElementById('syncStatusPill');
-      const syncBtn = document.getElementById('manualSyncBtn');
-      const syncLabel = document.getElementById('syncBtnLabel');
-      if (!pill || !syncBtn || !syncLabel) return;
-
-      const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
-      const hasCloud = Boolean(db && currentUser);
-      const pendingCount = syncMeta.pendingChangeCount || 0;
-      const hasPending = Boolean(syncMeta.pendingSync && pendingCount > 0);
-
-      if (hasPending) {
-        syncBtn.classList.remove('hidden');
-        syncBtn.classList.add('inline-flex');
-        syncLabel.textContent = `Sync Now (${pendingCount})`;
-      } else {
-        syncBtn.classList.add('hidden');
-        syncBtn.classList.remove('inline-flex');
-      }
-
-      if (!isOnline) {
-        pill.textContent = hasPending ? `Offline · ${pendingCount} Queued` : 'Offline · Local';
-        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 shrink-0';
-      } else if (hasPending) {
-        pill.textContent = `${pendingCount} Unsynced`;
-        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 shrink-0';
-      } else if (hasCloud) {
-        pill.textContent = 'Cloud Synced';
-        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0';
-      } else {
-        pill.textContent = 'Local Synced';
-        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0';
-      }
+      // Automatic background sync runs silently on save & reconnect; keep header uncluttered
+      updateCloudBadgeUI();
     }
 
     async function pushStateToCloud(silent = false) {
@@ -1252,6 +1255,9 @@
       const signInBtn = document.getElementById('googleSignInBtn');
       const signOutBtn = document.getElementById('googleSignOutBtn');
       const cfgInput = document.getElementById('customFirebaseConfigInput');
+      const syncStatusEl = document.getElementById('programSyncStatusText');
+      const syncEnvEl = document.getElementById('programSyncEnvText');
+      const lastSyncEl = document.getElementById('programLastSyncText');
 
       const savedCfg = safeStorageGet(CUSTOM_FB_CONFIG_KEY);
       if (cfgInput && savedCfg && !cfgInput.value) {
@@ -1259,7 +1265,48 @@
       }
 
       if (!badge) return;
+      const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
       const isGoogleUser = Boolean(currentUser && !currentUser.isAnonymous && currentUser.providerData?.some(p => p.providerId === 'google.com'));
+      const isBuiltInGemini = typeof __firebase_config !== 'undefined' && Boolean(__firebase_config);
+
+      // Update Environment & Status diagnostics inside Program tab
+      if (syncEnvEl) {
+        if (isGoogleUser) {
+          syncEnvEl.textContent = `Firebase Firestore · Google (${currentUser.email || currentUser.uid})`;
+          syncEnvEl.className = 'font-mono font-bold text-emerald-400 text-right break-all';
+        } else if (db && currentUser && isBuiltInGemini) {
+          syncEnvEl.textContent = 'Gemini Built-In Cloud Firestore + Local Backup';
+          syncEnvEl.className = 'font-mono font-bold text-sky-300 text-right';
+        } else if (db && currentUser) {
+          syncEnvEl.textContent = 'Firebase Anonymous Cloud + Local Backup';
+          syncEnvEl.className = 'font-mono font-bold text-sky-300 text-right';
+        } else {
+          syncEnvEl.textContent = 'Device Local Storage Only (No Cloud Connected)';
+          syncEnvEl.className = 'font-mono font-bold text-amber-300 text-right';
+        }
+      }
+
+      if (syncStatusEl) {
+        if (!isOnline) {
+          syncStatusEl.textContent = `Offline · Saved Locally (${syncMeta.pendingChangeCount || 0} queued)`;
+          syncStatusEl.className = 'font-mono font-bold text-amber-300';
+        } else if (db && currentUser && syncMeta.pendingSync && syncMeta.pendingChangeCount > 0) {
+          syncStatusEl.textContent = `Auto-Syncing (${syncMeta.pendingChangeCount} pending)...`;
+          syncStatusEl.className = 'font-mono font-bold text-sky-300';
+        } else if (db && currentUser) {
+          syncStatusEl.textContent = 'Cloud Synced ✓';
+          syncStatusEl.className = 'font-mono font-bold text-emerald-400';
+        } else {
+          syncStatusEl.textContent = 'Local Device Synced ✓';
+          syncStatusEl.className = 'font-mono font-bold text-emerald-400';
+        }
+      }
+
+      if (lastSyncEl) {
+        lastSyncEl.textContent = syncMeta.lastSyncedAt
+          ? new Date(syncMeta.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+          : 'Saved locally on device';
+      }
 
       if (isGoogleUser) {
         badge.textContent = 'Google Cloud Active';
@@ -1654,16 +1701,16 @@
       document.getElementById('todayWorkoutTitle').textContent = session.title;
       document.getElementById('todayWorkoutFocus').textContent = session.focus;
 
-      // Session Pills
+      // Session Pills (5 equal columns so all sessions display cleanly without clipping)
       const pillsContainer = document.getElementById('todaySessionPills');
       pillsContainer.innerHTML = SESSION_KEYS.map(key => {
         const s = state.program[key];
         const active = key === session.key;
-        return `<button type="button" onclick="selectActiveSession('${key}')" class="min-h-[36px] px-3 rounded-xl text-xs font-bold border transition shrink-0 ${
+        return `<button type="button" onclick="selectActiveSession('${key}')" class="min-h-[34px] px-1.5 rounded-xl text-[11px] font-extrabold border transition text-center truncate ${
           active
             ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-500/20'
             : 'bg-[#0B0F19] text-slate-300 border-[#232E47] hover:border-slate-500'
-        }">${s.shortLabel}</button>`;
+        }">${s.shortLabel.replace(' · ', ' ')}</button>`;
       }).join('');
 
       // Feature #2: Readiness Bar
@@ -1732,16 +1779,16 @@
           : 'border-[#232E47]';
 
         return `
-          <article class="bg-[#131A2A] border ${cardBorder} rounded-2xl p-4 shadow-md space-y-3 transition">
-            <div class="flex items-start gap-3">
+          <article class="bg-[#131A2A] border ${cardBorder} rounded-2xl p-3 sm:p-4 shadow-md space-y-2.5 transition">
+            <div class="flex items-start gap-2.5">
               ${getExerciseSvg(ex.pattern)}
               <div class="flex-1 min-w-0">
-                <div class="flex flex-wrap items-center justify-between gap-1.5">
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="px-2 py-0.5 rounded-md font-mono text-xs font-extrabold bg-[#0B0F19] text-emerald-400 border border-[#232E47]">${ex.id}</span>
-                    <h3 class="text-sm sm:text-base font-extrabold text-white truncate ${draft.skipped ? 'line-through text-slate-400' : ''}">${ex.name}</h3>
+                <div class="flex items-start justify-between gap-1.5">
+                  <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                    <span class="px-1.5 py-0.5 rounded-md font-mono text-[11px] font-extrabold bg-[#0B0F19] text-emerald-400 border border-[#232E47] shrink-0">${ex.id}</span>
+                    <h3 class="text-xs sm:text-sm font-extrabold text-white leading-snug break-words ${draft.skipped ? 'line-through text-slate-400' : ''}">${ex.name}</h3>
                   </div>
-                  <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-[#0B0F19] text-slate-300 border border-[#232E47]">
+                  <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-lg bg-[#0B0F19] text-slate-300 border border-[#232E47] shrink-0">
                     ${ex.targetSets}×${ex.targetMin}–${ex.targetMax}${ex.isDuration ? 's' : ''}${ex.perSuffix || ''}
                   </span>
                 </div>
@@ -1761,37 +1808,37 @@
             </div>
 
             <!-- Steppers Grid -->
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
               <!-- Weight -->
-              <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2">
-                <div class="flex items-center justify-between px-1">
-                  <span class="text-[10px] font-bold uppercase text-slate-400">${ex.unit}</span>
-                  ${state.features.plateCalc ? `<button type="button" onclick="openPlateCalcModal('${ex.id}')" class="text-[10px] font-bold text-sky-400 hover:underline">Calc</button>` : ''}
+              <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-1.5 sm:p-2 min-w-0">
+                <div class="flex items-center justify-between px-0.5">
+                  <span class="text-[9px] font-bold uppercase text-slate-400 truncate">${ex.unit}</span>
+                  ${state.features.plateCalc ? `<button type="button" onclick="openPlateCalcModal('${ex.id}')" class="text-[9px] font-bold text-sky-400 hover:underline shrink-0">Calc</button>` : ''}
                 </div>
-                <div class="flex items-center justify-between mt-1 gap-1">
-                  <button type="button" onclick="stepDraft('${ex.id}', 'weight', -${ex.step})" class="w-8 h-8 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold">−</button>
-                  <input type="number" step="any" value="${draft.weight}" onchange="setDraftField('${ex.id}', 'weight', parseFloat(this.value))" class="w-full text-center font-mono text-sm font-extrabold text-white bg-transparent focus:outline-none" />
-                  <button type="button" onclick="stepDraft('${ex.id}', 'weight', ${ex.step})" class="w-8 h-8 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold">+</button>
+                <div class="flex items-center justify-between mt-1 gap-0.5">
+                  <button type="button" onclick="stepDraft('${ex.id}', 'weight', -${ex.step})" class="w-7 h-7 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold shrink-0">−</button>
+                  <input type="number" step="any" value="${draft.weight}" onchange="setDraftField('${ex.id}', 'weight', parseFloat(this.value))" class="w-full min-w-0 text-center font-mono text-xs sm:text-sm font-extrabold text-white bg-transparent focus:outline-none" />
+                  <button type="button" onclick="stepDraft('${ex.id}', 'weight', ${ex.step})" class="w-7 h-7 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold shrink-0">+</button>
                 </div>
               </div>
 
               <!-- Sets -->
-              <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2">
-                <div class="text-[10px] font-bold uppercase text-slate-400 text-center">Sets</div>
-                <div class="flex items-center justify-between mt-1 gap-1">
-                  <button type="button" onclick="stepDraft('${ex.id}', 'sets', -1)" class="w-8 h-8 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold">−</button>
-                  <input type="number" value="${draft.sets}" onchange="setDraftField('${ex.id}', 'sets', parseInt(this.value, 10))" class="w-full text-center font-mono text-sm font-extrabold text-white bg-transparent focus:outline-none" />
-                  <button type="button" onclick="stepDraft('${ex.id}', 'sets', 1)" class="w-8 h-8 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold">+</button>
+              <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-1.5 sm:p-2 min-w-0">
+                <div class="text-[9px] font-bold uppercase text-slate-400 text-center">Sets</div>
+                <div class="flex items-center justify-between mt-1 gap-0.5">
+                  <button type="button" onclick="stepDraft('${ex.id}', 'sets', -1)" class="w-7 h-7 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold shrink-0">−</button>
+                  <input type="number" value="${draft.sets}" onchange="setDraftField('${ex.id}', 'sets', parseInt(this.value, 10))" class="w-full min-w-0 text-center font-mono text-xs sm:text-sm font-extrabold text-white bg-transparent focus:outline-none" />
+                  <button type="button" onclick="stepDraft('${ex.id}', 'sets', 1)" class="w-7 h-7 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold shrink-0">+</button>
                 </div>
               </div>
 
               <!-- Reps / Sec -->
-              <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2">
-                <div class="text-[10px] font-bold uppercase text-slate-400 text-center">${ex.isDuration ? 'Seconds' : 'Reps'}${ex.perSuffix || ''}</div>
-                <div class="flex items-center justify-between mt-1 gap-1">
-                  <button type="button" onclick="stepDraft('${ex.id}', 'reps', ${ex.isDuration ? -5 : -1})" class="w-8 h-8 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold">−</button>
-                  <input type="number" value="${draft.reps}" onchange="setDraftField('${ex.id}', 'reps', parseInt(this.value, 10))" class="w-full text-center font-mono text-sm font-extrabold text-white bg-transparent focus:outline-none" />
-                  <button type="button" onclick="stepDraft('${ex.id}', 'reps', ${ex.isDuration ? 5 : 1})" class="w-8 h-8 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold">+</button>
+              <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-1.5 sm:p-2 min-w-0">
+                <div class="text-[9px] font-bold uppercase text-slate-400 text-center truncate">${ex.isDuration ? 'Seconds' : 'Reps'}${ex.perSuffix || ''}</div>
+                <div class="flex items-center justify-between mt-1 gap-0.5">
+                  <button type="button" onclick="stepDraft('${ex.id}', 'reps', ${ex.isDuration ? -5 : -1})" class="w-7 h-7 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold shrink-0">−</button>
+                  <input type="number" value="${draft.reps}" onchange="setDraftField('${ex.id}', 'reps', parseInt(this.value, 10))" class="w-full min-w-0 text-center font-mono text-xs sm:text-sm font-extrabold text-white bg-transparent focus:outline-none" />
+                  <button type="button" onclick="stepDraft('${ex.id}', 'reps', ${ex.isDuration ? 5 : 1})" class="w-7 h-7 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold shrink-0">+</button>
                 </div>
               </div>
             </div>
@@ -2658,8 +2705,7 @@
       if (timerBar) {
         timerBar.classList.toggle('hidden', tabName !== 'today');
       }
-      const scrollArea = document.getElementById('mainScrollArea');
-      if (scrollArea) scrollArea.scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     let restInterval = null;
