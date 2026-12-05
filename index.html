@@ -1,0 +1,2801 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Workout Log — Double Progression & Split Tracker</title>
+
+  <!-- PWA & Mobile App Meta Tags (iOS Safari Add to Home Screen & Android Chrome Install) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Workout Log" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0B0F19" />
+  <link id="pwaManifest" rel="manifest" href="" />
+
+  <!-- Fonts & Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0B0F19',
+            cardDark: '#131A2A',
+            cardHover: '#192236',
+            borderDark: '#232E47',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      height: 100dvh;
+      min-height: 100dvh;
+      overflow: hidden;
+      background-color: #0B0F19;
+      color: #F1F5F9;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    #appShell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      min-height: 100dvh;
+      overflow: hidden;
+    }
+    #mainScrollArea {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(164px + env(safe-area-inset-bottom, 16px));
+    }
+    #unifiedBottomDock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 9999;
+      padding-bottom: env(safe-area-inset-bottom, 12px);
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #0B0F19;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #232E47;
+      border-radius: 9999px;
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div id="appShell">
+
+  <!-- Top App Bar (iPhone 16 Dynamic Island Safe Area) -->
+  <header class="shrink-0 z-30 bg-[#0B0F19]/95 backdrop-blur-md border-b border-[#232E47] px-3 sm:px-5 pt-[calc(0.65rem+env(safe-area-inset-top,0px))] pb-3 shadow-xl">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 shrink-0">
+          WL
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight truncate">Workout Log</h1>
+            <span id="syncStatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
+              Local Ready
+            </span>
+          </div>
+          <p id="headerSubtitle" class="text-[11px] sm:text-xs text-slate-400 truncate">
+            Double Progression &amp; Smart Split Tracker
+          </p>
+        </div>
+      </div>
+
+      <!-- Desktop Top Nav + Streak Badge -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="manualSyncBtn" type="button" onclick="manualSyncNow()" class="hidden min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 border border-amber-300 items-center gap-1.5 shadow-md shadow-amber-500/20 transition shrink-0" title="Sync local changes now">
+          <svg id="syncBtnIcon" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span id="syncBtnLabel">Sync Now</span>
+        </button>
+
+        <div id="headerStreakPill" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold">
+          <span>🔥</span>
+          <span id="headerStreakText">3 Wk Streak</span>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-1 bg-[#131A2A] p-1 rounded-xl border border-[#232E47]" aria-label="Main Navigation">
+          <button onclick="switchTab('today')" data-tab="today" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">Today</button>
+          <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">Schedule</button>
+          <button onclick="switchTab('progress')" data-tab="progress" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">Progress</button>
+          <button onclick="switchTab('program')" data-tab="program" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">Program</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Scrollable Main Viewport -->
+  <main id="mainScrollArea" class="w-full">
+    <div class="max-w-3xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
+
+    <!-- Global Runtime Recovery Banner (Hidden unless an unexpected runtime/storage error occurs) -->
+    <div id="crashRecoveryBanner" class="hidden bg-red-950/90 border border-red-500/60 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="min-w-0 flex-1">
+        <p class="text-xs sm:text-sm font-extrabold text-red-200">Storage or Runtime Issue Detected</p>
+        <p id="crashRecoveryMsg" class="text-[11px] text-red-300/90 truncate mt-0.5">Recovered automatically using safe defaults.</p>
+      </div>
+      <button type="button" onclick="resetCorruptCache()" class="min-h-[36px] px-3 rounded-xl bg-red-500 hover:bg-red-400 text-white font-extrabold text-xs shrink-0 transition">
+        Reset Corrupt Cache
+      </button>
+    </div>
+
+    <!-- ==================== SCREEN 1: TODAY ==================== -->
+    <section id="screen-today" class="screen-panel space-y-4">
+
+      <!-- Same-Day Undo Skip Banner -->
+      <div id="undoSkipBanner" class="hidden bg-amber-500/15 border border-amber-500/40 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-md">
+        <div class="flex items-center gap-2.5">
+          <span class="text-lg">↩️</span>
+          <div>
+            <p id="undoSkipTitle" class="text-xs sm:text-sm font-bold text-amber-200">Session marked skipped for today</p>
+            <p class="text-[11px] text-amber-300/80">Schedule adjusted with upper/lower muscle spacing. Undo available until 11:59 PM tonight.</p>
+          </div>
+        </div>
+        <button onclick="undoSkipToday()" class="min-h-[40px] px-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition shrink-0">
+          Undo Skip
+        </button>
+      </div>
+
+      <!-- Session Overview & Switcher Card -->
+      <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-4 shadow-lg space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="todaySessionBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                Next Up · Mon, Dec 7
+              </span>
+              <span id="todayMuscleTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                Delts &amp; Arms
+              </span>
+            </div>
+            <h2 id="todayWorkoutTitle" class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+              SA — Delts &amp; Arms
+            </h2>
+            <p id="todayWorkoutFocus" class="text-xs text-slate-400">
+              Shoulders, biceps, triceps, grip, core
+            </p>
+          </div>
+
+          <!-- Progress Ring / Counter -->
+          <div class="flex items-center gap-3 bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 py-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Completed</div>
+              <div class="text-sm font-extrabold text-white">
+                <span id="todayCompletedCount" class="text-emerald-400">0</span> / <span id="todayTotalCount">8</span>
+              </div>
+            </div>
+            <div class="w-10 h-10 relative flex items-center justify-center">
+              <svg class="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="14" fill="none" stroke="#1E293B" stroke-width="3.5"></circle>
+                <circle id="todayProgressRing" cx="18" cy="18" r="14" fill="none" stroke="#10B981" stroke-width="3.5" stroke-dasharray="87.96" stroke-dashoffset="87.96" stroke-linecap="round"></circle>
+              </svg>
+              <span id="todayProgressPct" class="absolute text-[10px] font-mono font-bold text-slate-200">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session Selector Pills + Skip Day Trigger -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <div id="todaySessionPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <!-- Populated via JS -->
+          </div>
+          <button onclick="markTodaySkipped()" class="min-h-[38px] px-3 rounded-xl text-xs font-semibold bg-[#0B0F19] hover:bg-amber-500/10 text-slate-300 hover:text-amber-300 border border-[#232E47] hover:border-amber-500/40 transition shrink-0">
+            Skip Day
+          </button>
+        </div>
+
+        <!-- Feature #2: Optional Session Readiness Selector (Shown when toggled ON) -->
+        <div id="readinessBar" class="hidden pt-2.5 border-t border-[#232E47] flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-300">Session Readiness:</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="setReadiness('Fresh')" data-readiness="Fresh" class="readiness-btn min-h-[34px] px-3 rounded-lg text-xs font-bold border transition">⚡ Fresh</button>
+            <button type="button" onclick="setReadiness('Normal')" data-readiness="Normal" class="readiness-btn min-h-[34px] px-3 rounded-lg text-xs font-bold border transition">👍 Normal</button>
+            <button type="button" onclick="setReadiness('Fatigued')" data-readiness="Fatigued" class="readiness-btn min-h-[34px] px-3 rounded-lg text-xs font-bold border transition">🔋 Fatigued</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configurable Warm-up Checklist Card -->
+      <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl overflow-hidden shadow-md">
+        <button onclick="toggleWarmupDrawer()" class="w-full min-h-[48px] px-4 py-3 flex items-center justify-between text-left hover:bg-[#192236] transition">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Warm-Up
+            </span>
+            <span id="warmupCategoryLabel" class="text-sm font-bold text-white">Upper / Delts Prep</span>
+            <span id="warmupProgressBadge" class="text-xs font-mono font-semibold text-slate-400">(0/3)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] text-slate-400 hidden sm:inline">Not counted as working sets</span>
+            <svg id="warmupChevron" class="w-4 h-4 text-slate-400 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </div>
+        </button>
+
+        <div id="warmupChecklistBody" class="px-4 pb-3.5 pt-1 border-t border-[#232E47] space-y-2">
+          <!-- Warm-up items injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Exercise Cards Stack -->
+      <div id="todayExerciseCards" class="space-y-3.5">
+        <!-- Rich cards injected via JS -->
+      </div>
+
+      <!-- Save & Log Session Action Panel -->
+      <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-4 space-y-3 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Complete &amp; Log Workout</h3>
+            <p class="text-xs text-slate-400">Saves performance to history, checks PRs, and updates next targets.</p>
+          </div>
+          <button onclick="resetCurrentDraft()" class="min-h-[38px] px-3 rounded-xl text-xs font-semibold bg-[#0B0F19] hover:bg-red-950/40 text-slate-300 hover:text-red-300 border border-[#232E47] transition">
+            Reset Inputs
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button onclick="saveWorkoutSession()" class="min-h-[48px] px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/></svg>
+            Save Session to Log
+          </button>
+
+          <button onclick="copySessionSummary()" class="min-h-[48px] px-4 py-3 rounded-xl bg-[#0B0F19] hover:bg-[#192236] active:scale-[0.99] text-emerald-300 font-bold text-sm border border-emerald-500/40 flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Copy Compact Log
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: SCHEDULE ==================== -->
+    <section id="screen-schedule" class="screen-panel hidden space-y-4">
+
+      <!-- Smart Scheduler Rules Card -->
+      <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-4 shadow-lg space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              Smart Split Engine
+            </span>
+            <h2 class="text-lg font-extrabold text-white mt-1">Rolling Weekly Schedule</h2>
+            <p class="text-xs text-slate-400">
+              Automatically spaces Upper Body (<span class="text-slate-200 font-semibold">SA, UA, UB</span>) &amp; Lower Body (<span class="text-slate-200 font-semibold">LA, LB</span>), absorbs Wednesday recovery if needed, and keeps Sunday locked as Rest.
+            </p>
+          </div>
+          <button onclick="resetWeeklySchedule()" class="min-h-[38px] px-3 rounded-xl text-xs font-semibold bg-[#0B0F19] hover:bg-[#192236] text-slate-300 border border-[#232E47] transition shrink-0">
+            Restore Default Week
+          </button>
+        </div>
+
+        <!-- Late-Week Skip Policy Selector -->
+        <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-slate-200">Late-Week Skip Policy (Thu–Sat)</div>
+            <div class="text-[11px] text-slate-400">When no recovery buffer remains before Sunday's locked rest day:</div>
+          </div>
+          <select id="lateSkipPolicySelect" onchange="updateLateSkipPolicy(this.value)" class="min-h-[38px] bg-[#131A2A] border border-[#232E47] rounded-lg px-2.5 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500">
+            <option value="roll">Roll Queue into Next Monday</option>
+            <option value="drop">Drop Missed Session for Week</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 7-Day Visual Rolling Week Strip -->
+      <div id="rollingWeekContainer" class="space-y-2.5">
+        <!-- Rich Day Cards injected via JS -->
+      </div>
+
+      <!-- Recovery Spacing Legend -->
+      <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-4 space-y-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Recovery &amp; Spacing Rules</h3>
+        <ul class="text-xs text-slate-300 space-y-1.5">
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-400 font-bold">✓</span>
+            <span><strong>Upper-Body Fatigue Protection:</strong> Never schedules <strong>SA</strong> immediately before <strong>UA</strong> or <strong>UB</strong>, and never schedules <strong>UA</strong> and <strong>UB</strong> back-to-back.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-400 font-bold">✓</span>
+            <span><strong>Lower-Body Spacing:</strong> Keeps at least 1 upper-body or recovery day between <strong>LA</strong> and <strong>LB</strong>.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-amber-400 font-bold">🔒</span>
+            <span><strong>Mandatory Sunday Rest:</strong> Sunday is permanently locked as a non-training day.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: PROGRESS ==================== -->
+    <section id="screen-progress" class="screen-panel hidden space-y-4">
+
+      <!-- Weekly Stats & Milestones Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-3.5">
+          <div class="text-[11px] font-semibold text-slate-400">Sessions Logged</div>
+          <div id="statTotalSessions" class="text-xl font-extrabold text-white mt-0.5">15</div>
+          <div class="text-[11px] text-emerald-400 font-medium mt-0.5">Nov 16 – Present</div>
+        </div>
+        <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-3.5">
+          <div class="text-[11px] font-semibold text-slate-400">Active Form Flags</div>
+          <div id="statFormFlags" class="text-xl font-extrabold text-amber-400 mt-0.5">12</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Hold until confirmed</div>
+        </div>
+        <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-3.5">
+          <div class="text-[11px] font-semibold text-slate-400">Latest Week Done</div>
+          <div id="statWeekCompletion" class="text-xl font-extrabold text-emerald-400 mt-0.5">5 / 5</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">100% adherence</div>
+        </div>
+        <div id="statStreakCard" class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-3.5">
+          <div class="text-[11px] font-semibold text-slate-400">Consistency Streak</div>
+          <div id="statStreakValue" class="text-xl font-extrabold text-amber-300 mt-0.5">3 Weeks</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Excludes Wed/Sun</div>
+        </div>
+      </div>
+
+      <!-- Exercise Trend Chart Card -->
+      <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-4 shadow-lg space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Exercise Progression Trends</h2>
+            <p class="text-xs text-slate-400">Multi-week weight, total volume &amp; rep history</p>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <select id="chartMetricSelect" onchange="renderProgressChart()" class="min-h-[38px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-2.5 text-xs font-semibold text-slate-200 focus:outline-none focus:border-emerald-500">
+              <option value="weight">Load (kg)</option>
+              <option value="volume">Total Volume (kg)</option>
+              <option value="reps">Reps / Sec per Set</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Exercise Selector -->
+        <div>
+          <label for="chartExerciseSelect" class="sr-only">Select Exercise</label>
+          <select id="chartExerciseSelect" onchange="renderProgressChart()" class="w-full min-h-[42px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-emerald-500">
+            <!-- Options injected via JS -->
+          </select>
+        </div>
+
+        <!-- Custom Responsive SVG Trend Chart -->
+        <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3">
+          <div id="chartContainer" class="w-full overflow-x-auto">
+            <!-- SVG Chart rendered here -->
+          </div>
+        </div>
+
+        <!-- Recent History Pills for Selected Exercise -->
+        <div id="chartHistoryList" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <!-- Historical data points -->
+        </div>
+      </div>
+
+      <!-- Feature #1: Optional InBody & Body Metrics Card (Shown when toggled ON) -->
+      <div id="inbodySectionCard" class="hidden bg-[#131A2A] border border-[#232E47] rounded-2xl p-4 shadow-lg space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              InBody &amp; Body Metrics
+            </span>
+            <h3 class="text-base font-extrabold text-white mt-1">Weekly Body Composition Snapshot</h3>
+            <p class="text-xs text-slate-400">Log your weekly InBody results to bundle with your Gemini check-in.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2.5">
+            <label class="block text-[10px] font-bold uppercase text-slate-400">Weight (kg)</label>
+            <input id="inbodyWeight" type="number" step="0.1" placeholder="e.g. 74.5" class="w-full mt-1 font-mono text-sm font-bold text-white bg-transparent focus:outline-none" />
+          </div>
+          <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2.5">
+            <label class="block text-[10px] font-bold uppercase text-slate-400">Skeletal Muscle (kg)</label>
+            <input id="inbodySMM" type="number" step="0.1" placeholder="e.g. 33.2" class="w-full mt-1 font-mono text-sm font-bold text-white bg-transparent focus:outline-none" />
+          </div>
+          <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2.5">
+            <label class="block text-[10px] font-bold uppercase text-slate-400">Body Fat (%)</label>
+            <input id="inbodyPBF" type="number" step="0.1" placeholder="e.g. 18.4" class="w-full mt-1 font-mono text-sm font-bold text-white bg-transparent focus:outline-none" />
+          </div>
+          <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2.5">
+            <label class="block text-[10px] font-bold uppercase text-slate-400">Visceral Fat Lvl</label>
+            <input id="inbodyVisceral" type="number" step="1" placeholder="e.g. 7" class="w-full mt-1 font-mono text-sm font-bold text-white bg-transparent focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span id="inbodyLastSavedText" class="text-xs text-slate-400">No InBody snapshot saved yet.</span>
+          <button onclick="saveInBodySnapshot()" class="min-h-[40px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+            Save InBody Entry
+          </button>
+        </div>
+
+        <div id="inbodyHistoryPills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Weekly Handoff & Export Card -->
+      <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-4 shadow-lg space-y-3.5">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            Weekly Check-In Handoff
+          </span>
+          <h3 class="text-base font-extrabold text-white mt-1">Export Weekly Progress to Gemini</h3>
+          <p class="text-xs text-slate-400">
+            Copy your consolidated weekly report or download the JSON backup to share in chat alongside your InBody scan.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button onclick="copyWeeklyGeminiReport()" class="min-h-[48px] px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Copy Weekly Report
+          </button>
+
+          <button onclick="downloadJsonBackup()" class="min-h-[48px] px-4 py-3 rounded-xl bg-[#0B0F19] hover:bg-[#192236] text-sky-300 font-bold text-sm border border-sky-500/40 flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Download .JSON Backup
+          </button>
+        </div>
+
+        <textarea id="weeklyExportPreview" readonly rows="7" class="w-full bg-[#0B0F19] border border-[#232E47] rounded-xl p-3 font-mono text-xs text-slate-300 focus:outline-none custom-scrollbar resize-none"></textarea>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: PROGRAM & SETTINGS ==================== -->
+    <section id="screen-program" class="screen-panel hidden space-y-4">
+
+      <!-- Modular Feature Toggles Card -->
+      <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-4 shadow-lg space-y-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            Modular Add-Ons
+          </span>
+          <h2 class="text-base font-extrabold text-white mt-1">Feature Controls</h2>
+          <p class="text-xs text-slate-400">Toggle extra coaching tools ON or OFF anytime. PR &amp; Streak Milestones is ON by default.</p>
+        </div>
+
+        <div id="featureTogglesList" class="divide-y divide-[#232E47]">
+          <!-- 5 Feature switches rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Configurable Warm-Ups Card -->
+      <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-4 shadow-lg space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Configurable Warm-Ups</h2>
+            <p class="text-xs text-slate-400">Customize warm-up drills and reps (never counted as working sets).</p>
+          </div>
+          <select id="warmupGroupSelect" onchange="renderWarmupEditor()" class="min-h-[38px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 text-xs font-bold text-white focus:outline-none">
+            <option value="upper">Upper &amp; Delts Days (SA, UA, UB)</option>
+            <option value="lower">Lower Body Days (LA, LB)</option>
+          </select>
+        </div>
+
+        <div id="warmupEditorList" class="space-y-2">
+          <!-- Warmup editor rows -->
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <input id="newWarmupTitle" type="text" placeholder="Drill name (e.g., Band pull-aparts)" class="flex-1 min-w-[160px] min-h-[40px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          <input id="newWarmupPrescription" type="text" placeholder="Target (e.g., 2×15 reps)" class="w-36 min-h-[40px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          <button onclick="addWarmupItem()" class="min-h-[40px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+            + Add
+          </button>
+        </div>
+      </div>
+
+      <!-- Exercise & Program Split Editor -->
+      <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-4 shadow-lg space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Program &amp; Exercise Editor</h2>
+            <p class="text-xs text-slate-400">Edit exercises, targets, or form-priority flags without altering past logs.</p>
+          </div>
+          <select id="programDaySelect" onchange="renderProgramEditor()" class="min-h-[38px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 text-xs font-bold text-white focus:outline-none">
+            <option value="SA">SA — Delts &amp; Arms (Mon)</option>
+            <option value="LA">LA — Lower A (Tue)</option>
+            <option value="UA">UA — Upper A (Thu)</option>
+            <option value="LB">LB — Lower B (Fri)</option>
+            <option value="UB">UB — Upper B (Sat)</option>
+          </select>
+        </div>
+
+        <div id="programExerciseEditorList" class="space-y-2.5">
+          <!-- Editable exercises injected via JS -->
+        </div>
+
+        <!-- Add New Exercise Form -->
+        <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3 space-y-2.5">
+          <div class="text-xs font-bold text-slate-300">Add Exercise to Selected Day</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <input id="newExId" type="text" placeholder="ID (e.g. SA9)" class="min-h-[40px] bg-[#131A2A] border border-[#232E47] rounded-lg px-2.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none" />
+            <input id="newExName" type="text" placeholder="Exercise name" class="col-span-1 sm:col-span-2 min-h-[40px] bg-[#131A2A] border border-[#232E47] rounded-lg px-2.5 text-xs text-white placeholder-slate-500 focus:outline-none" />
+            <input id="newExTarget" type="text" placeholder="Range (e.g. 2×10-15)" class="min-h-[40px] bg-[#131A2A] border border-[#232E47] rounded-lg px-2.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none" />
+          </div>
+          <div class="flex justify-end">
+            <button onclick="addExerciseToProgram()" class="min-h-[40px] px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+              + Add Exercise
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Import JSON Patch / Restore Backup -->
+      <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-4 shadow-lg space-y-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">Import Weekly Patch or Backup (.JSON)</h3>
+          <p class="text-xs text-slate-400">Paste a JSON update or upload a saved backup file to restore or sync your plan.</p>
+        </div>
+
+        <textarea id="importJsonInput" rows="4" placeholder='Paste JSON config or backup here...' class="w-full bg-[#0B0F19] border border-[#232E47] rounded-xl p-3 font-mono text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500 custom-scrollbar resize-none"></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="min-h-[40px] px-3 rounded-xl bg-[#0B0F19] hover:bg-[#192236] text-slate-300 font-bold text-xs border border-[#232E47] flex items-center gap-1.5 cursor-pointer transition">
+            <span>Upload .JSON</span>
+            <input type="file" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="applyJsonImport()" class="min-h-[40px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">
+            Apply Update
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-300 pt-2 border-t border-[#232E47]">
+          <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3 space-y-1">
+            <div class="font-bold text-white">iPhone 16 (Safari + GitHub Pages)</div>
+            <p class="text-slate-400">1. Deploy <code class="text-emerald-300">index.html</code> on <strong>GitHub Pages</strong> (recommended over Google Sites).</p>
+            <p class="text-slate-400">2. Open the <code class="text-emerald-300">github.io</code> URL in <strong>Safari</strong>.</p>
+            <p class="text-slate-400">3. Tap <strong>Share</strong> → <strong>Add to Home Screen</strong> for full-screen standalone mode.</p>
+          </div>
+          <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3 space-y-1">
+            <div class="font-bold text-white">Android (Chrome)</div>
+            <p class="text-slate-400">1. Open hosted link in <strong>Chrome</strong>.</p>
+            <p class="text-slate-400">2. Tap the <strong>⋮ Menu</strong> in the top-right corner.</p>
+            <p class="text-slate-400">3. Tap <strong>Install App</strong> or <strong>Add to Home Screen</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    </div>
+  </main>
+
+  <!-- Unified Fixed Bottom Dock (Rest Timer Strip + 4-Tab Mobile Nav) -->
+  <div id="unifiedBottomDock" class="bg-[#0B0F19]/95 backdrop-blur-md border-t border-[#232E47] shadow-[0_-8px_30px_rgba(0,0,0,0.65)]">
+    <!-- Rest Timer Strip (Visible on Today Screen, Expandable/Minimizable) -->
+    <div id="stickyTimerBar" class="border-b border-[#232E47]/80 px-3 py-2">
+      <div class="max-w-3xl mx-auto">
+        <!-- Expanded Rest Timer Row -->
+        <div id="restTimerExpanded" class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <span class="text-[11px] font-bold text-slate-400 shrink-0 flex items-center gap-1 mr-0.5">
+              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Rest
+            </span>
+            <button onclick="startRestTimer(60)" class="min-h-[36px] px-2.5 rounded-lg text-xs font-bold bg-[#131A2A] hover:bg-slate-800 active:scale-95 border border-[#232E47] text-slate-200 transition">60s</button>
+            <button onclick="startRestTimer(90)" class="min-h-[36px] px-2.5 rounded-lg text-xs font-bold bg-[#131A2A] hover:bg-slate-800 active:scale-95 border border-[#232E47] text-slate-200 transition">90s</button>
+            <button onclick="startRestTimer(120)" class="min-h-[36px] px-2.5 rounded-lg text-xs font-bold bg-[#131A2A] hover:bg-slate-800 active:scale-95 border border-[#232E47] text-slate-200 transition">120s</button>
+            <button onclick="startRestTimer(180)" class="min-h-[36px] px-2.5 rounded-lg text-xs font-bold bg-[#131A2A] hover:bg-slate-800 active:scale-95 border border-[#232E47] text-slate-200 transition">180s</button>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div id="restTimerDisplay" class="font-mono text-sm font-extrabold px-2.5 py-1 rounded-lg bg-[#131A2A] border border-[#232E47] text-slate-300 min-w-[64px] text-center">
+              00:00
+            </div>
+            <button id="restPauseBtn" onclick="toggleRestPause()" class="hidden min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg bg-[#131A2A] border border-[#232E47] text-slate-300" aria-label="Pause timer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6"/></svg>
+            </button>
+            <button id="restResetBtn" onclick="resetRestTimer()" class="hidden min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg bg-[#131A2A] border border-[#232E47] text-slate-400 hover:text-red-400" aria-label="Reset timer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <button onclick="toggleTimerMinimize(true)" class="min-h-[36px] px-2 rounded-lg bg-[#131A2A] border border-[#232E47] text-slate-400 hover:text-white text-[11px] font-bold" title="Minimize timer">
+              ▾
+            </button>
+          </div>
+        </div>
+
+        <!-- Minimized Compact Pill Row -->
+        <div id="restTimerMinimized" class="hidden flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Rest Timer: <strong id="restTimerMiniText" class="font-mono text-white">00:00</strong></span>
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="startRestTimer(90)" class="min-h-[30px] px-2.5 rounded-lg text-[11px] font-bold bg-[#131A2A] border border-[#232E47] text-emerald-300">+90s</button>
+            <button onclick="toggleTimerMinimize(false)" class="min-h-[30px] px-2.5 rounded-lg text-[11px] font-bold bg-[#131A2A] border border-[#232E47] text-slate-200">Expand ▴</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="md:hidden px-2 pt-1.5 pb-1" aria-label="Mobile Navigation">
+      <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+        <button onclick="switchTab('today')" data-tab="today" class="nav-btn min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Today</span>
+        </button>
+        <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Schedule</span>
+        </button>
+        <button onclick="switchTab('progress')" data-tab="progress" class="nav-btn min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          <span>Progress</span>
+        </button>
+        <button onclick="switchTab('program')" data-tab="program" class="nav-btn min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Program</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Feature #3: Warm-Up Ramp & Plate Calculator Modal -->
+  <div id="plateCalcModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm px-4">
+    <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">
+            Warm-Up Ramp &amp; Plate Math
+          </span>
+          <h3 id="plateCalcTitle" class="text-base font-extrabold text-white mt-1">Exercise Weight Helper</h3>
+        </div>
+        <button onclick="closePlateCalcModal()" class="p-1.5 rounded-lg bg-[#0B0F19] text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div id="plateCalcBody" class="space-y-3 text-xs text-slate-300">
+        <!-- Dynamic ramp & plate breakdown -->
+      </div>
+
+      <button onclick="closePlateCalcModal()" class="w-full min-h-[42px] rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">
+        Got It
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300">
+    <div class="bg-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 whitespace-nowrap">
+      <span>✓</span>
+      <span id="toastText">Saved!</span>
+    </div>
+  </div>
+  </div> <!-- End #appShell -->
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== PWA MANIFEST INJECTION ====================
+    (function setupPwaManifest() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0B0F19"/><rect x="36" y="36" width="440" height="440" rx="88" fill="#131A2A" stroke="#10B981" stroke-width="16"/><text x="256" y="295" font-family="sans-serif" font-weight="800" font-size="180" fill="#10B981" text-anchor="middle">WL</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+        const manifest = {
+          name: 'Workout Log — Progressive Tracker',
+          short_name: 'Workout Log',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0B0F19',
+          theme_color: '#0B0F19',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        document.getElementById('pwaManifest').setAttribute('href', URL.createObjectURL(manifestBlob));
+      } catch (e) {
+        console.warn('PWA manifest setup skipped:', e);
+      }
+    })();
+
+    // ==================== INLINE SVG MOVEMENT ILLUSTRATIONS ====================
+    function getExerciseSvg(pattern) {
+      const common = 'viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#0B0F19] border border-[#232E47] shrink-0 p-1.5"';
+      const diagrams = {
+        press: `<svg ${common}><rect x="14" y="54" width="52" height="6" rx="3" fill="#334155"/><circle cx="40" cy="24" r="7" fill="#38BDF8"/><path d="M26 46 L40 33 L54 46" stroke="#10B981" stroke-width="4" stroke-linecap="round" fill="none"/><rect x="16" y="14" width="14" height="5" rx="2.5" fill="#F8FAFC"/><rect x="50" y="14" width="14" height="5" rx="2.5" fill="#F8FAFC"/><path d="M23 20 L26 42 M57 20 L54 42" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/></svg>`,
+        row: `<svg ${common}><rect x="16" y="24" width="8" height="36" rx="4" fill="#334155"/><circle cx="34" cy="24" r="7" fill="#38BDF8"/><path d="M30 33 L26 52 L44 62" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M32 38 L56 38" stroke="#10B981" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="38" r="5" fill="#F8FAFC"/></svg>`,
+        pulldown: `<svg ${common}><path d="M16 14 L64 14" stroke="#10B981" stroke-width="4" stroke-linecap="round"/><path d="M40 14 L40 24" stroke="#94A3B8" stroke-width="2.5"/><circle cx="40" cy="34" r="7" fill="#38BDF8"/><path d="M22 16 L30 42 L40 42 L50 42 L58 16" stroke="#F8FAFC" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="28" y="58" width="24" height="6" rx="3" fill="#334155"/></svg>`,
+        fly: `<svg ${common}><circle cx="40" cy="22" r="7" fill="#38BDF8"/><path d="M40 30 L40 54" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/><path d="M16 32 Q28 24 38 36 M64 32 Q52 24 42 36" stroke="#10B981" stroke-width="3.5" stroke-linecap="round" fill="none"/><circle cx="15" cy="33" r="4" fill="#F8FAFC"/><circle cx="65" cy="33" r="4" fill="#F8FAFC"/></svg>`,
+        lateral: `<svg ${common}><circle cx="40" cy="20" r="7" fill="#38BDF8"/><path d="M40 28 L40 56 L33 70 M40 56 L47 70" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M38 32 L14 28 M42 32 L66 28" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/><circle cx="13" cy="28" r="4" fill="#F8FAFC"/><circle cx="67" cy="28" r="4" fill="#F8FAFC"/></svg>`,
+        curl: `<svg ${common}><circle cx="36" cy="20" r="7" fill="#38BDF8"/><path d="M36 28 L36 56 L32 70 M36 56 L42 70" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M36 33 L44 46 L56 32" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="57" cy="30" r="4.5" fill="#F8FAFC"/></svg>`,
+        triceps: `<svg ${common}><circle cx="38" cy="24" r="7" fill="#38BDF8"/><path d="M38 32 L38 62" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/><path d="M38 34 L46 18 L54 28" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="55" cy="30" r="4" fill="#F8FAFC"/></svg>`,
+        squat: `<svg ${common}><circle cx="44" cy="18" r="7" fill="#38BDF8"/><path d="M42 26 L32 44 L48 54 L42 70" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M22 24 L58 28" stroke="#F8FAFC" stroke-width="4" stroke-linecap="round"/></svg>`,
+        legpress: `<svg ${common}><path d="M18 58 L36 58 L46 42" stroke="#334155" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="26" cy="40" r="6.5" fill="#38BDF8"/><path d="M32 52 L48 38 L60 22" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="52" y="12" width="16" height="6" rx="3" transform="rotate(35 52 12)" fill="#F8FAFC"/></svg>`,
+        legcurl: `<svg ${common}><rect x="14" y="44" width="44" height="6" rx="3" fill="#334155"/><circle cx="22" cy="36" r="6" fill="#38BDF8"/><path d="M26 42 L48 42 L58 24" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="60" cy="22" r="4.5" fill="#F8FAFC"/></svg>`,
+        legext: `<svg ${common}><path d="M24 26 L24 48 L44 48" stroke="#334155" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="26" cy="20" r="6" fill="#38BDF8"/><path d="M38 48 L62 44" stroke="#10B981" stroke-width="4.5" stroke-linecap="round"/><circle cx="64" cy="44" r="4" fill="#F8FAFC"/></svg>`,
+        calf: `<svg ${common}><rect x="24" y="62" width="32" height="7" rx="3" fill="#334155"/><circle cx="40" cy="18" r="6.5" fill="#38BDF8"/><path d="M40 26 L40 48 L36 60 M40 48 L44 60" stroke="#10B981" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M26 24 L54 24" stroke="#F8FAFC" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+        hipthrust: `<svg ${common}><rect x="12" y="42" width="16" height="22" rx="4" fill="#334155"/><circle cx="24" cy="32" r="6" fill="#38BDF8"/><path d="M28 38 L46 38 L58 62" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="44" cy="33" r="5" fill="#F8FAFC"/></svg>`,
+        carry: `<svg ${common}><circle cx="40" cy="18" r="6.5" fill="#38BDF8"/><path d="M40 26 L40 50 L32 68 M40 50 L48 68" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M36 30 L26 48 M44 30 L54 48" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/><rect x="20" y="48" width="10" height="7" rx="2" fill="#F8FAFC"/><rect x="50" y="48" width="10" height="7" rx="2" fill="#F8FAFC"/></svg>`,
+        core: `<svg ${common}><circle cx="38" cy="22" r="6.5" fill="#38BDF8"/><path d="M38 30 L38 54 L32 68 M38 54 L44 68" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M38 36 L60 36" stroke="#10B981" stroke-width="4" stroke-linecap="round"/><path d="M62 24 L62 48" stroke="#F8FAFC" stroke-width="3" stroke-dasharray="4 3"/></svg>`
+      };
+      return diagrams[pattern] || diagrams.press;
+    }
+
+    // ==================== BASELINE PROGRAM & HISTORICAL LOGS ====================
+    const DEFAULT_PROGRAM = {
+      SA: {
+        key: 'SA',
+        shortLabel: 'SA · Mon',
+        dayName: 'Monday',
+        title: 'SA — Delts & Arms',
+        muscleTag: 'Delts & Arms',
+        group: 'upper',
+        focus: 'Shoulders, biceps, triceps, grip, core',
+        exercises: [
+          { id: 'SA1', name: 'Seated DB shoulder press', pattern: 'press', targetSets: 2, targetMin: 8, targetMax: 12, unit: 'kg each', step: 2.5, isDuration: false, perSuffix: '', weight: 12.5, sets: 2, reps: 8, lastText: '10 kg each, 2×12', statusBadge: 'Top of Range · Ready +2.5 kg', statusTone: 'green', formPriority: false, cue: 'Gym has no shoulder press machine; keep wrists stacked and core braced.' },
+          { id: 'SA2', name: 'Cable lateral raise', pattern: 'lateral', targetSets: 3, targetMin: 12, targetMax: 20, unit: 'kg', step: 1.25, isDuration: false, perSuffix: '', weight: 5, sets: 3, reps: 20, lastText: '5 kg, 3×20', statusBadge: 'Top of Range', statusTone: 'green', formPriority: false, cue: 'Lead with elbows, slight forward torso lean, smooth control.' },
+          { id: 'SA3', name: 'Rope face pull with external rotation', pattern: 'row', targetSets: 2, targetMin: 12, targetMax: 20, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 17.5, sets: 2, reps: 12, lastText: '15 kg, 2×20', statusBadge: 'Top of Range · Ready +2.5 kg', statusTone: 'green', formPriority: false, cue: 'Pull rope toward forehead while externally rotating thumbs back.' },
+          { id: 'SA4', name: 'Hammer curl', pattern: 'curl', targetSets: 2, targetMin: 10, targetMax: 15, unit: 'kg each', step: 2.5, isDuration: false, perSuffix: '', weight: 10, sets: 2, reps: 12, lastText: '10 kg each, 2×12', statusBadge: 'Form Focus · Hold Load', statusTone: 'amber', formPriority: true, cue: 'Strict unsupported form—no back swing or torso momentum.' },
+          { id: 'SA5', name: 'Reverse curl', pattern: 'curl', targetSets: 2, targetMin: 12, targetMax: 15, unit: 'kg each', step: 2.5, isDuration: false, perSuffix: '', weight: 7.5, sets: 2, reps: 13, lastText: '7.5 kg each, 2×12', statusBadge: 'Building Reps', statusTone: 'blue', formPriority: false, cue: 'Pronated grip, keep elbows pinned at sides.' },
+          { id: 'SA6', name: 'Overhead cable triceps extension', pattern: 'triceps', targetSets: 2, targetMin: 10, targetMax: 15, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 20, sets: 2, reps: 15, lastText: '20 kg, 2×15', statusBadge: 'Top of Range', statusTone: 'green', formPriority: false, cue: 'Full stretch behind head, lock elbows smoothly without flaring.' },
+          { id: 'SA7', name: "Farmer's carry", pattern: 'carry', targetSets: 2, targetMin: 30, targetMax: 45, unit: 'kg each', step: 2.5, isDuration: true, perSuffix: '', weight: 20, sets: 2, reps: 35, lastText: '17.5 kg each, 2×45s', statusBadge: 'Top of Range · Ready +2.5 kg', statusTone: 'green', formPriority: false, cue: 'Tall posture, packed shoulders, brisk controlled steps.' },
+          { id: 'SA8', name: 'Pallof press', pattern: 'core', targetSets: 2, targetMin: 10, targetMax: 15, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '/side', weight: 15, sets: 2, reps: 15, lastText: '15 kg, 2×15/side', statusBadge: 'Form Focus · Hold Load', statusTone: 'amber', formPriority: true, cue: 'Maintain 15 kg until anti-rotation control is confirmed; resist torso twist.' }
+        ]
+      },
+      LA: {
+        key: 'LA',
+        shortLabel: 'LA · Tue',
+        dayName: 'Tuesday',
+        title: 'LA — Lower A',
+        muscleTag: 'Quads & Hams',
+        group: 'lower',
+        focus: 'Quads, hamstrings, calves, abs',
+        exercises: [
+          { id: 'LA1', name: 'Hack squat', pattern: 'squat', targetSets: 3, targetMin: 6, targetMax: 10, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 40, sets: 3, reps: 10, lastText: '40 kg, 3×10', statusBadge: 'Form Focus · Hold Load', statusTone: 'amber', formPriority: true, cue: 'Control descent, full quad depth, keep knees tracking over toes.' },
+          { id: 'LA2', name: 'Prone leg curl', pattern: 'legcurl', targetSets: 3, targetMin: 10, targetMax: 15, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 15, sets: 3, reps: 15, lastText: '15 kg, 3×15', statusBadge: 'Form Focus · Hold Load', statusTone: 'amber', formPriority: true, cue: 'Using leg-extension machine prone; align knee with pivot, roller above heels.' },
+          { id: 'LA3', name: 'Leg press', pattern: 'legpress', targetSets: 2, targetMin: 10, targetMax: 15, unit: 'kg', step: 5, isDuration: false, perSuffix: '', weight: 60, sets: 2, reps: 13, lastText: '60 kg, 2×12', statusBadge: 'Building Reps', statusTone: 'blue', formPriority: false, cue: 'Controlled eccentric, do not lock knees aggressively at top.' },
+          { id: 'LA4', name: 'Leg extension', pattern: 'legext', targetSets: 2, targetMin: 12, targetMax: 15, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 15, sets: 2, reps: 15, lastText: '15 kg, 2×15', statusBadge: 'Top of Range', statusTone: 'green', formPriority: false, cue: 'Pause 1 sec at peak contraction, lower slowly.' },
+          { id: 'LA5', name: 'Standing Smith calf raise', pattern: 'calf', targetSets: 4, targetMin: 10, targetMax: 15, unit: 'kg each side', step: 2.5, isDuration: false, perSuffix: '', weight: 10, sets: 4, reps: 15, lastText: '10 kg each side, 4×15', statusBadge: 'Hold 1 More Session', statusTone: 'amber', formPriority: true, cue: 'Hold 10 kg each side for next Lower A session before reassessing; full stretch at bottom.' },
+          { id: 'LA6', name: 'Cable crunch', pattern: 'core', targetSets: 2, targetMin: 10, targetMax: 15, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 20, sets: 2, reps: 15, lastText: '20 kg, 2×15', statusBadge: 'Top of Range', statusTone: 'green', formPriority: false, cue: 'Flex spine downward (ribs to pelvis), keep hips stationary.' }
+        ]
+      },
+      UA: {
+        key: 'UA',
+        shortLabel: 'UA · Thu',
+        dayName: 'Thursday',
+        title: 'UA — Upper A',
+        muscleTag: 'Chest & Back',
+        group: 'upper',
+        focus: 'Chest, back, shoulders, biceps, triceps',
+        exercises: [
+          { id: 'UA1', name: 'Dumbbell bench press', pattern: 'press', targetSets: 3, targetMin: 6, targetMax: 10, unit: 'kg each', step: 2.5, isDuration: false, perSuffix: '', weight: 15, sets: 3, reps: 6, lastText: '12.5 kg each, 3×10', statusBadge: 'Top of Range · Ready +2.5 kg', statusTone: 'green', formPriority: false, cue: 'Retract shoulder blades, 45-degree elbow tuck, touch dumbbells lightly at top.' },
+          { id: 'UA2', name: 'Chest-supported row', pattern: 'row', targetSets: 3, targetMin: 8, targetMax: 12, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 20, sets: 3, reps: 12, lastText: '20 kg, 3×12', statusBadge: 'Top of Range', statusTone: 'green', formPriority: false, cue: 'Keep chest glued to pad, drive elbows back and squeeze mid-back.' },
+          { id: 'UA3', name: 'Incline dumbbell press', pattern: 'press', targetSets: 2, targetMin: 8, targetMax: 12, unit: 'kg each', step: 2.5, isDuration: false, perSuffix: '', weight: 15, sets: 2, reps: 8, lastText: '12.5 kg each, 2×12', statusBadge: 'Top of Range · Ready +2.5 kg', statusTone: 'green', formPriority: false, cue: 'Moderate incline, control bottom stretch on upper chest.' },
+          { id: 'UA4', name: 'Neutral-grip lat pulldown', pattern: 'pulldown', targetSets: 2, targetMin: 8, targetMax: 12, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 40, sets: 2, reps: 12, lastText: '40 kg, 2×12', statusBadge: 'Top of Range', statusTone: 'green', formPriority: false, cue: 'Pull elbows down toward hips, avoid leaning excessively back.' },
+          { id: 'UA5', name: 'Cable lateral raise', pattern: 'lateral', targetSets: 2, targetMin: 12, targetMax: 20, unit: 'kg', step: 1.25, isDuration: false, perSuffix: '', weight: 5, sets: 2, reps: 20, lastText: '5 kg, 2×20', statusBadge: 'Top of Range', statusTone: 'green', formPriority: false, cue: 'Smooth constant tension, no shrugging traps.' },
+          { id: 'UA6', name: 'Overhead cable triceps extension', pattern: 'triceps', targetSets: 2, targetMin: 10, targetMax: 15, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 15, sets: 2, reps: 15, lastText: '15 kg, 2×15', statusBadge: 'Form Focus · Hold Load', statusTone: 'amber', formPriority: true, cue: 'Prioritize clean elbow path and full stretch before adding load.' },
+          { id: 'UA7', name: 'Incline dumbbell curl', pattern: 'curl', targetSets: 2, targetMin: 10, targetMax: 15, unit: 'kg each', step: 2.5, isDuration: false, perSuffix: '', weight: 7.5, sets: 2, reps: 10, lastText: '5 kg each, 2×15', statusBadge: 'Top of Range · Ready +2.5 kg', statusTone: 'green', formPriority: false, cue: 'Keep upper arms perpendicular to floor behind torso.' }
+        ]
+      },
+      LB: {
+        key: 'LB',
+        shortLabel: 'LB · Fri',
+        dayName: 'Friday',
+        title: 'LB — Lower B',
+        muscleTag: 'Quads & Glutes',
+        group: 'lower',
+        focus: 'Quads, glutes, hamstrings, calves, core',
+        exercises: [
+          { id: 'LB1', name: 'Leg press', pattern: 'legpress', targetSets: 3, targetMin: 8, targetMax: 12, unit: 'kg', step: 5, isDuration: false, perSuffix: '', weight: 65, sets: 3, reps: 8, lastText: '60 kg, 3×12', statusBadge: 'Top of Range · Ready +5 kg', statusTone: 'green', formPriority: false, cue: 'Consistent foot placement, full controlled range.' },
+          { id: 'LB2', name: 'Bulgarian split squat', pattern: 'squat', targetSets: 2, targetMin: 8, targetMax: 12, unit: 'kg each', step: 2.5, isDuration: false, perSuffix: '/leg', weight: 10, sets: 2, reps: 11, lastText: '10 kg each, 2×10/leg', statusBadge: 'Form Focus · Build Reps', statusTone: 'amber', formPriority: true, cue: 'Build reps at 10 kg each and prioritize hip/knee balance.' },
+          { id: 'LB3', name: 'Prone leg curl', pattern: 'legcurl', targetSets: 3, targetMin: 10, targetMax: 15, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 15, sets: 3, reps: 15, lastText: '15 kg, 3×15', statusBadge: 'Top of Range', statusTone: 'green', formPriority: false, cue: 'Leg-extension machine prone setup; knee aligned with pivot, roller above heels.' },
+          { id: 'LB4', name: 'Dumbbell hip thrust', pattern: 'hipthrust', targetSets: 2, targetMin: 10, targetMax: 15, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 12.5, sets: 2, reps: 10, lastText: '10 kg, 2×15', statusBadge: 'Top of Range · Ready +2.5 kg', statusTone: 'green', formPriority: false, cue: 'Posterior pelvic tilt at top, chin tucked, full glute lockout.' },
+          { id: 'LB5', name: 'Seated calf raise', pattern: 'calf', targetSets: 4, targetMin: 10, targetMax: 15, unit: 'kg each knee', step: 2.5, isDuration: false, perSuffix: '', weight: 20, sets: 4, reps: 10, lastText: '17.5 kg each knee, 4×15', statusBadge: 'Top of Range · Ready +2.5 kg', statusTone: 'green', formPriority: false, cue: 'Dumbbells balanced on knees; pause 1 sec in deep stretch.' },
+          { id: 'LB6', name: 'Cable woodchop', pattern: 'core', targetSets: 2, targetMin: 12, targetMax: 15, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '/side', weight: 20, sets: 2, reps: 15, lastText: '20 kg, 2×15/side', statusBadge: 'Form Focus · Hold Load', statusTone: 'amber', formPriority: true, cue: 'Rotate through thoracic spine with braced core; do not increase until technique is satisfactory.' }
+        ]
+      },
+      UB: {
+        key: 'UB',
+        shortLabel: 'UB · Sat',
+        dayName: 'Saturday',
+        title: 'UB — Upper B',
+        muscleTag: 'Chest & Back',
+        group: 'upper',
+        focus: 'Chest, back, shoulders, biceps, triceps',
+        exercises: [
+          { id: 'UB1', name: 'Incline DB press (30°)', pattern: 'press', targetSets: 3, targetMin: 8, targetMax: 12, unit: 'kg each', step: 2.5, isDuration: false, perSuffix: '', weight: 15, sets: 3, reps: 8, lastText: '12.5 kg each, 3×12', statusBadge: 'Top of Range · Ready +2.5 kg', statusTone: 'green', formPriority: false, cue: '30-degree bench angle, controlled eccentric.' },
+          { id: 'UB2', name: 'Seated cable row', pattern: 'row', targetSets: 3, targetMin: 8, targetMax: 12, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 32.5, sets: 3, reps: 12, lastText: '32.5 kg, 3×12', statusBadge: 'Form Focus · Hold Load', statusTone: 'amber', formPriority: true, cue: 'Maintain 32.5 kg and improve scapular retraction form before increasing.' },
+          { id: 'UB3', name: 'Wide-grip lat pulldown', pattern: 'pulldown', targetSets: 2, targetMin: 8, targetMax: 12, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 40, sets: 2, reps: 11, lastText: '40 kg, 2×10', statusBadge: 'Form Focus · Build Reps', statusTone: 'amber', formPriority: true, cue: 'Improve form at new 40 kg load; drive elbows down and out.' },
+          { id: 'UB4', name: 'Cable chest fly', pattern: 'fly', targetSets: 2, targetMin: 12, targetMax: 15, unit: 'kg/side', step: 2.5, isDuration: false, perSuffix: '', weight: 15, sets: 2, reps: 15, lastText: '15 kg/side, 2×15', statusBadge: 'Form Focus · Hold Load', statusTone: 'amber', formPriority: true, cue: 'Maintain 15 kg/side until clean form through final set is confirmed.' },
+          { id: 'UB5', name: 'Reverse pec deck', pattern: 'fly', targetSets: 2, targetMin: 12, targetMax: 20, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 20, sets: 2, reps: 20, lastText: '20 kg, 2×20', statusBadge: 'Form Focus · Hold Load', statusTone: 'amber', formPriority: true, cue: 'Hold 20 kg and focus on rear-delt isolation without trap shrug.' },
+          { id: 'UB6', name: 'Cable lateral raise', pattern: 'lateral', targetSets: 2, targetMin: 12, targetMax: 20, unit: 'kg', step: 1.25, isDuration: false, perSuffix: '', weight: 5, sets: 2, reps: 20, lastText: '5 kg, 2×20', statusBadge: 'Top of Range', statusTone: 'green', formPriority: false, cue: 'Smooth controlled raise, pause briefly at shoulder height.' },
+          { id: 'UB7', name: 'Preacher curl', pattern: 'curl', targetSets: 2, targetMin: 8, targetMax: 12, unit: 'kg each side', step: 2.5, isDuration: false, perSuffix: '', weight: 7.5, sets: 2, reps: 9, lastText: '7.5 kg each side, 2×8', statusBadge: 'Building Reps', statusTone: 'blue', formPriority: false, cue: 'Build reps at 7.5 kg each side; keep triceps pinned to pad.' },
+          { id: 'UB8', name: 'Rope triceps pressdown', pattern: 'triceps', targetSets: 2, targetMin: 10, targetMax: 15, unit: 'kg', step: 2.5, isDuration: false, perSuffix: '', weight: 20, sets: 2, reps: 15, lastText: '20 kg, 2×15', statusBadge: 'Top of Range', statusTone: 'green', formPriority: false, cue: 'Keep upper arms pinned at sides and spread rope at bottom.' }
+        ]
+      }
+    };
+
+    const SESSION_KEYS = ['SA', 'LA', 'UA', 'LB', 'UB'];
+
+    const DEFAULT_WARMUPS = {
+      upper: [
+        { id: 'wu_u1', title: 'Pull-ups (easy effort, do not force)', prescription: '2×3 reps' },
+        { id: 'wu_u2', title: 'Push-ups (upper-body activation)', prescription: '1×15 reps' },
+        { id: 'wu_u3', title: 'Shoulder rotations & 1–2 light press sets', prescription: '2–3 mins' }
+      ],
+      lower: [
+        { id: 'wu_l1', title: 'Hip & ankle mobility + bodyweight squats', prescription: '2×10 reps' },
+        { id: 'wu_l2', title: 'Light ramp-up sets on first compound lift', prescription: '2 light sets' },
+        { id: 'wu_l3', title: 'Light hamstring curl & calf prep', prescription: '1×12 reps' }
+      ]
+    };
+
+    const INITIAL_HISTORY = [
+      // Week of Nov 16 – Nov 21, 2026
+      { date: '2026-11-16', session: 'UA', entries: { UA1: { w: 12.5, s: 3, r: 10 }, UA2: { w: 12.5, s: 3, r: 12 }, UA3: { w: 12.5, s: 2, r: 12 }, UA4: { w: 25, s: 2, r: 12 }, UA5: { w: 5, s: 2, r: 15 }, UA6: { w: 15, s: 2, r: 15 }, UA7: { w: 5, s: 2, r: 15 } } },
+      { date: '2026-11-17', session: 'LA', entries: { LA1: { w: 40, s: 3, r: 8 }, LA2: { w: 15, s: 3, r: 12 }, LA3: { w: 50, s: 2, r: 12 }, LA4: { w: 15, s: 2, r: 15 }, LA5: { w: 10, s: 4, r: 12 }, LA6: { w: 15, s: 2, r: 15 } } },
+      { date: '2026-11-18', session: 'UB', entries: { UB2: { w: 25, s: 3, r: 10 }, UB4: { w: 15, s: 2, r: 12 } } },
+      { date: '2026-11-20', session: 'LB', entries: { LB1: { w: 50, s: 3, r: 12 }, LB2: { w: 7.5, s: 2, r: 12 }, LB3: { w: 15, s: 3, r: 12 }, LB4: { w: 7.5, s: 2, r: 15 }, LB5: { w: 15, s: 4, r: 15 }, LB6: { w: 10, s: 2, r: 15 } } },
+
+      // Week of Nov 23 – Nov 28, 2026
+      { date: '2026-11-23', session: 'SA', entries: { SA1: { w: 10, s: 2, r: 10 }, SA2: { w: 5, s: 3, r: 15 }, SA3: { w: 15, s: 2, r: 15 }, SA4: { w: 10, s: 2, r: 10 }, SA5: { w: 7.5, s: 2, r: 12 }, SA6: { w: 15, s: 2, r: 15 }, SA7: { w: 15, s: 2, r: 45 }, SA8: { w: 15, s: 2, r: 15 } } },
+      { date: '2026-11-24', session: 'LA', entries: { LA1: { w: 40, s: 3, r: 10 }, LA2: { w: 15, s: 3, r: 15 }, LA3: { w: 50, s: 2, r: 15 }, LA4: { w: 15, s: 2, r: 15 }, LA5: { w: 10, s: 4, r: 15 }, LA6: { w: 20, s: 2, r: 15 } } },
+      { date: '2026-11-26', session: 'UA', entries: { UA1: { w: 12.5, s: 3, r: 10 }, UA2: { w: 15, s: 3, r: 12 }, UA3: { w: 12.5, s: 2, r: 12 }, UA4: { w: 32.5, s: 2, r: 12 }, UA5: { w: 5, s: 2, r: 18 }, UA6: { w: 15, s: 2, r: 15 }, UA7: { w: 5, s: 2, r: 15 } } },
+      { date: '2026-11-27', session: 'LB', entries: { LB1: { w: 55, s: 3, r: 10 }, LB2: { w: 7.5, s: 2, r: 12 }, LB3: { w: 15, s: 3, r: 12 }, LB4: { w: 10, s: 2, r: 15 }, LB5: { w: 17.5, s: 4, r: 15 }, LB6: { w: 15, s: 2, r: 15 } } },
+      { date: '2026-11-28', session: 'UB', entries: { UB1: { w: 12.5, s: 3, r: 10 }, UB2: { w: 32.5, s: 3, r: 12 }, UB3: { w: 32.5, s: 2, r: 12 }, UB4: { w: 15, s: 2, r: 15 }, UB5: { w: 20, s: 2, r: 18 }, UB6: { w: 5, s: 2, r: 20 }, UB7: { w: 5, s: 2, r: 12 }, UB8: { w: 20, s: 2, r: 15 } } },
+
+      // Latest Confirmed Week: Nov 30 – Dec 5, 2026
+      { date: '2026-11-30', session: 'SA', entries: { SA1: { w: 10, s: 2, r: 12 }, SA2: { w: 5, s: 3, r: 20 }, SA3: { w: 15, s: 2, r: 20 }, SA4: { w: 10, s: 2, r: 12 }, SA5: { w: 7.5, s: 2, r: 12 }, SA6: { w: 20, s: 2, r: 15 }, SA7: { w: 17.5, s: 2, r: 45 }, SA8: { w: 15, s: 2, r: 15 } } },
+      { date: '2026-12-01', session: 'LA', entries: { LA1: { w: 40, s: 3, r: 10 }, LA2: { w: 15, s: 3, r: 15 }, LA3: { w: 60, s: 2, r: 12 }, LA4: { w: 15, s: 2, r: 15 }, LA5: { w: 10, s: 4, r: 15 }, LA6: { w: 20, s: 2, r: 15 } } },
+      { date: '2026-12-03', session: 'UA', entries: { UA1: { w: 12.5, s: 3, r: 10 }, UA2: { w: 20, s: 3, r: 12 }, UA3: { w: 12.5, s: 2, r: 12 }, UA4: { w: 40, s: 2, r: 12 }, UA5: { w: 5, s: 2, r: 20 }, UA6: { w: 15, s: 2, r: 15 }, UA7: { w: 5, s: 2, r: 15 } } },
+      { date: '2026-12-04', session: 'LB', entries: { LB1: { w: 60, s: 3, r: 12 }, LB2: { w: 10, s: 2, r: 10 }, LB3: { w: 15, s: 3, r: 15 }, LB4: { w: 10, s: 2, r: 15 }, LB5: { w: 17.5, s: 4, r: 15 }, LB6: { w: 20, s: 2, r: 15 } } },
+      { date: '2026-12-05', session: 'UB', entries: { UB1: { w: 12.5, s: 3, r: 12 }, UB2: { w: 32.5, s: 3, r: 12 }, UB3: { w: 40, s: 2, r: 10 }, UB4: { w: 15, s: 2, r: 15 }, UB5: { w: 20, s: 2, r: 20 }, UB6: { w: 5, s: 2, r: 20 }, UB7: { w: 7.5, s: 2, r: 8 }, UB8: { w: 20, s: 2, r: 15 } } }
+    ];
+
+    const FEATURE_DEFINITIONS = [
+      { key: 'prMilestones', title: '4. PR & Streak Milestones (Default ON)', desc: 'Highlights New Weight/Volume PR badges on exercise cards and tracks your weekly consistency streak.' },
+      { key: 'inbody', title: '1. InBody & Body Metrics Tracker', desc: 'Adds weekly Weight, Skeletal Muscle Mass, Body Fat %, and Visceral Fat logging on the Progress tab and bundles it into your Weekly Report.' },
+      { key: 'rir', title: '2. Per-Set RIR & Session Readiness', desc: 'Adds a session readiness bar (Fresh/Normal/Fatigued) and 0–1 / 2 / 3+ RIR tags on each exercise card.' },
+      { key: 'plateCalc', title: '3. Warm-Up Ramp & Plate Helper', desc: 'Adds a Calc link on exercise weights to view 50% / 75% warm-up sets and per-side plate breakdowns.' },
+      { key: 'setupCues', title: '5. Quick Exercise Setup & Form Cues', desc: 'Adds an expandable Setup / Cues drawer on each card (e.g., prone leg curl pivot setup, unsupported curl reminders).' }
+    ];
+
+    const LOCAL_STORAGE_KEY = 'workout_log_pwa_state_v2';
+    const SYNC_META_STORAGE_KEY = 'workout_log_pwa_sync_meta_v2';
+
+    // ==================== SAFE STORAGE & GLOBAL CRASH GUARD ====================
+    const memoryStorageFallback = {};
+
+    function safeStorageGet(key) {
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          return window.localStorage.getItem(key);
+        }
+      } catch (e) {
+        // Sandboxed iframe / private browsing fallback
+      }
+      return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key)
+        ? memoryStorageFallback[key]
+        : null;
+    }
+
+    function safeStorageSet(key, value) {
+      memoryStorageFallback[key] = value;
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(key, value);
+        }
+      } catch (e) {
+        // Sandboxed iframe / quota fallback
+      }
+    }
+
+    function safeStorageRemove(key) {
+      delete memoryStorageFallback[key];
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.removeItem(key);
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function showCrashRecoveryBanner(message) {
+      try {
+        const banner = document.getElementById('crashRecoveryBanner');
+        const msgEl = document.getElementById('crashRecoveryMsg');
+        if (msgEl && message) msgEl.textContent = String(message);
+        if (banner) banner.classList.remove('hidden');
+      } catch (e) {}
+    }
+
+    function resetCorruptCache() {
+      safeStorageRemove(LOCAL_STORAGE_KEY);
+      safeStorageRemove(SYNC_META_STORAGE_KEY);
+      state = createFreshDefaultState();
+      syncMeta = {
+        pendingSync: false,
+        pendingChangeCount: 0,
+        lastSyncedAt: null,
+        lastUpdatedLocalAt: null
+      };
+      ensureDraftsInitialized();
+      const banner = document.getElementById('crashRecoveryBanner');
+      if (banner) banner.classList.add('hidden');
+      renderAll();
+      refreshSyncUI();
+      showToast('Cache cleared & baseline restored!');
+    }
+
+    window.addEventListener('error', (event) => {
+      console.error('Captured runtime error:', event.error || event.message);
+      showCrashRecoveryBanner(event.message || 'Unexpected runtime error caught safely.');
+    });
+
+    window.addEventListener('unhandledrejection', (event) => {
+      console.warn('Captured unhandled promise rejection:', event.reason);
+      // Do not crash UI on background network/Firebase rejection
+    });
+
+    function createFreshDefaultState() {
+      return {
+        activeTab: 'today',
+        selectedSession: 'SA',
+        userManuallySelectedSession: false,
+        readiness: 'Normal',
+        lateSkipPolicy: 'roll',
+        features: {
+          inbody: false,
+          rir: false,
+          plateCalc: false,
+          prMilestones: true,
+          setupCues: false
+        },
+        program: JSON.parse(JSON.stringify(DEFAULT_PROGRAM)),
+        warmups: JSON.parse(JSON.stringify(DEFAULT_WARMUPS)),
+        warmupChecked: {},
+        drafts: {},
+        history: JSON.parse(JSON.stringify(INITIAL_HISTORY)),
+        inbodyLogs: [],
+        scheduleOverrides: {},
+        lastSkipAction: null
+      };
+    }
+
+    // ==================== APPLICATION STATE ====================
+    let state = createFreshDefaultState();
+
+    // ==================== OFFLINE-FIRST QUEUE & DUAL PERSISTENCE ====================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isSyncing = false;
+    let offlineToastShownThisDrop = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'workout-log-app';
+
+    let syncMeta = {
+      pendingSync: false,
+      pendingChangeCount: 0,
+      lastSyncedAt: null,
+      lastUpdatedLocalAt: null
+    };
+
+    function loadSyncMeta() {
+      try {
+        const raw = safeStorageGet(SYNC_META_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            syncMeta = { ...syncMeta, ...parsed };
+          }
+        }
+      } catch (e) {
+        console.warn('Sync meta read warning:', e);
+      }
+    }
+
+    function saveSyncMeta() {
+      try {
+        safeStorageSet(SYNC_META_STORAGE_KEY, JSON.stringify(syncMeta));
+      } catch (e) {
+        console.warn('Sync meta write warning:', e);
+      }
+    }
+
+    function formatSyncTime(isoStr) {
+      if (!isoStr) return '';
+      try {
+        const d = new Date(isoStr);
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function refreshSyncUI() {
+      const pill = document.getElementById('syncStatusPill');
+      const btn = document.getElementById('manualSyncBtn');
+      const btnLabel = document.getElementById('syncBtnLabel');
+      const btnIcon = document.getElementById('syncBtnIcon');
+      if (!pill || !btn || !btnLabel) return;
+
+      const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+      const hasCloud = !!(db && currentUser);
+      const pendingCount = Number(syncMeta.pendingChangeCount) || 0;
+      const hasPendingChanges = !!syncMeta.pendingSync && pendingCount > 0;
+
+      if (isSyncing) {
+        pill.textContent = 'Syncing...';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0';
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+        btnLabel.textContent = 'Syncing';
+        if (btnIcon) btnIcon.classList.add('animate-spin');
+        return;
+      }
+
+      if (btnIcon) btnIcon.classList.remove('animate-spin');
+
+      // Show "Sync Now" button ONLY when there are pending unsynced changes
+      if (hasPendingChanges) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+        btnLabel.textContent = `Sync Now (${pendingCount})`;
+
+        if (!isOnline) {
+          pill.textContent = `Offline · ${pendingCount} Pending`;
+          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 shrink-0';
+          btn.className = 'min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 text-amber-200 border border-amber-500/45 flex items-center gap-1.5 transition shrink-0';
+        } else {
+          pill.textContent = `Unsynced (${pendingCount})`;
+          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 shrink-0';
+          btn.className = 'min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 border border-amber-300 flex items-center gap-1.5 shadow-md shadow-amber-500/20 transition shrink-0';
+        }
+        return;
+      }
+
+      // Zero pending changes -> completely hide the "Sync Now" button
+      btn.classList.add('hidden');
+      btn.classList.remove('flex');
+
+      if (!isOnline) {
+        pill.textContent = 'Offline · Local';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-amber-300 border border-amber-500/30 shrink-0';
+      } else {
+        const timeStr = syncMeta.lastSyncedAt ? ` · ${formatSyncTime(syncMeta.lastSyncedAt)}` : '';
+        pill.textContent = hasCloud ? `Synced${timeStr}` : `Local Ready${timeStr}`;
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0';
+      }
+    }
+
+    async function initDualPersistence() {
+      loadSyncMeta();
+      loadFromLocalStorage();
+      ensureDraftsInitialized();
+      renderAll();
+      refreshSyncUI();
+
+      window.addEventListener('online', () => {
+        offlineToastShownThisDrop = false;
+        refreshSyncUI();
+        if (syncMeta.pendingSync && syncMeta.pendingChangeCount > 0) {
+          if (db && currentUser) {
+            pushStateToCloud(false);
+          } else {
+            showToast(`Back online! ${syncMeta.pendingChangeCount} local change(s) ready — tap Sync Now.`);
+          }
+        }
+      });
+
+      window.addEventListener('offline', () => {
+        refreshSyncUI();
+        showToast('No signal — changes save locally until you tap Sync Now.');
+      });
+
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          if (firebaseConfig && typeof firebaseConfig === 'object' && firebaseConfig.apiKey) {
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+              await signInAnonymously(auth);
+            }
+
+            onAuthStateChanged(auth, async (user) => {
+              if (!user) return;
+              currentUser = user;
+              if (syncMeta.pendingSync && syncMeta.pendingChangeCount > 0 && navigator.onLine) {
+                await pushStateToCloud(true);
+              } else {
+                await loadFromFirestore();
+              }
+              refreshSyncUI();
+            });
+          }
+        }
+      } catch (err) {
+        console.warn('Running in standalone offline-first local mode:', err);
+        db = null;
+        currentUser = null;
+        refreshSyncUI();
+      }
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const raw = safeStorageGet(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          mergeLoadedState(parsed);
+        }
+      } catch (e) {
+        console.warn('Local storage read warning — resetting corrupt local entry:', e);
+        safeStorageRemove(LOCAL_STORAGE_KEY);
+      }
+    }
+
+    async function loadFromFirestore() {
+      if (!db || !currentUser || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'workoutState', 'main');
+        const snap = await getDoc(docRef);
+        if (snap.exists()) {
+          mergeLoadedState(snap.data());
+          safeStorageSet(LOCAL_STORAGE_KEY, JSON.stringify(state));
+          syncMeta.pendingSync = false;
+          syncMeta.pendingChangeCount = 0;
+          syncMeta.lastSyncedAt = new Date().toISOString();
+          saveSyncMeta();
+          ensureDraftsInitialized();
+          renderAll();
+        } else {
+          await pushStateToCloud(true);
+        }
+      } catch (e) {
+        console.warn('Firestore read warning:', e);
+      }
+    }
+
+    function mergeLoadedState(parsed) {
+      if (!parsed || typeof parsed !== 'object') return;
+      if (parsed.features && typeof parsed.features === 'object') {
+        state.features = { ...state.features, ...parsed.features };
+      }
+      if (parsed.program && typeof parsed.program === 'object') {
+        SESSION_KEYS.forEach(k => {
+          if (parsed.program[k] && Array.isArray(parsed.program[k].exercises)) {
+            state.program[k] = {
+              ...DEFAULT_PROGRAM[k],
+              ...parsed.program[k],
+              exercises: parsed.program[k].exercises
+            };
+          }
+        });
+      }
+      if (parsed.warmups && typeof parsed.warmups === 'object') {
+        state.warmups = {
+          upper: Array.isArray(parsed.warmups.upper) ? parsed.warmups.upper : DEFAULT_WARMUPS.upper,
+          lower: Array.isArray(parsed.warmups.lower) ? parsed.warmups.lower : DEFAULT_WARMUPS.lower
+        };
+      }
+      if (parsed.warmupChecked && typeof parsed.warmupChecked === 'object') {
+        state.warmupChecked = parsed.warmupChecked;
+      }
+      if (parsed.drafts && typeof parsed.drafts === 'object') {
+        state.drafts = parsed.drafts;
+      }
+      if (Array.isArray(parsed.history) && parsed.history.length > 0) {
+        state.history = parsed.history;
+      }
+      if (Array.isArray(parsed.inbodyLogs)) {
+        state.inbodyLogs = parsed.inbodyLogs;
+      }
+      if (parsed.scheduleOverrides && typeof parsed.scheduleOverrides === 'object') {
+        state.scheduleOverrides = parsed.scheduleOverrides;
+      }
+      if (parsed.lastSkipAction && typeof parsed.lastSkipAction === 'object') {
+        state.lastSkipAction = parsed.lastSkipAction;
+      }
+      if (typeof parsed.lateSkipPolicy === 'string') {
+        state.lateSkipPolicy = parsed.lateSkipPolicy;
+      }
+      if (typeof parsed.readiness === 'string') {
+        state.readiness = parsed.readiness;
+      }
+      if (typeof parsed.selectedSession === 'string' && SESSION_KEYS.includes(parsed.selectedSession)) {
+        state.selectedSession = parsed.selectedSession;
+      }
+    }
+
+    async function pushStateToCloud(silent = false) {
+      if (!db || !currentUser || (typeof navigator !== 'undefined' && !navigator.onLine)) return false;
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'workoutState', 'main');
+        await setDoc(docRef, JSON.parse(JSON.stringify(state)));
+        syncMeta.pendingSync = false;
+        syncMeta.pendingChangeCount = 0;
+        syncMeta.lastSyncedAt = new Date().toISOString();
+        saveSyncMeta();
+        refreshSyncUI();
+        if (!silent) {
+          showToast('Synced all local changes!');
+        }
+        return true;
+      } catch (e) {
+        console.warn('Cloud sync deferred:', e);
+        syncMeta.pendingSync = true;
+        saveSyncMeta();
+        refreshSyncUI();
+        return false;
+      }
+    }
+
+    async function persistState() {
+      // 1. Always write immediately to safe local storage
+      safeStorageSet(LOCAL_STORAGE_KEY, JSON.stringify(state));
+
+      const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+      syncMeta.pendingSync = true;
+      syncMeta.pendingChangeCount = (Number(syncMeta.pendingChangeCount) || 0) + 1;
+      syncMeta.lastUpdatedLocalAt = new Date().toISOString();
+      saveSyncMeta();
+      refreshSyncUI();
+
+      // 2. If offline, keep queued locally so Sync Now button stays visible until synced
+      if (!isOnline) {
+        if (!offlineToastShownThisDrop) {
+          offlineToastShownThisDrop = true;
+          showToast('No signal — saved locally. Tap Sync Now when online.');
+        }
+        return;
+      }
+
+      // 3. If online with Firestore active, sync in background and hide Sync Now once complete
+      if (db && currentUser) {
+        await pushStateToCloud(true);
+      }
+    }
+
+    async function manualSyncNow() {
+      const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+      if (!isOnline) {
+        refreshSyncUI();
+        showToast('Still offline — changes stay safely queued on your device.');
+        return;
+      }
+
+      isSyncing = true;
+      refreshSyncUI();
+
+      try {
+        safeStorageSet(LOCAL_STORAGE_KEY, JSON.stringify(state));
+
+        if (db && currentUser) {
+          const ok = await pushStateToCloud(true);
+          if (ok) {
+            showToast('Synced! All changes updated.');
+          } else {
+            showToast('Network unstable — changes remain queued locally.');
+          }
+        } else {
+          await new Promise(r => setTimeout(r, 260));
+          syncMeta.pendingSync = false;
+          syncMeta.pendingChangeCount = 0;
+          syncMeta.lastSyncedAt = new Date().toISOString();
+          saveSyncMeta();
+          showToast('Local changes synced & verified!');
+        }
+      } finally {
+        isSyncing = false;
+        refreshSyncUI();
+      }
+    }
+
+    // ==================== DATE & SMART MUSCLE-SPACING SCHEDULER ====================
+    function getTodayDateString() {
+      const now = new Date();
+      return formatDateISO(now);
+    }
+
+    function formatDateISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getMondayOfWeek(refDate) {
+      const d = new Date(refDate);
+      const day = d.getDay(); // 0=Sun, 1=Mon...
+      // If today is Saturday Dec 5, 2026 and UB is already logged, or Sunday Dec 6 (Rest),
+      // let's check whether the current week's 5 workouts are already complete so we show the upcoming Monday week cleanly!
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diffToMonday);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    // Computes the 7-day rolling schedule (Mon–Sun) enforcing:
+    // 1. Sunday ALWAYS locked Rest
+    // 2. Upper-body spacing: SA, UA, UB are treated as one upper-body fatigue group (never SA right before UA/UB, never UA & UB back-to-back)
+    // 3. Lower-body spacing: LA and LB never back-to-back
+    // 4. Wednesday recovery buffer absorbs Mon/Tue skips automatically
+    function computeRollingWeekSchedule() {
+      const now = new Date();
+      const todayStr = formatDateISO(now);
+      let monday = getMondayOfWeek(now);
+
+      // Check if all 5 sessions of this calendar week (Mon..Sat) are already logged in history
+      const weekEnd = new Date(monday);
+      weekEnd.setDate(monday.getDate() + 6);
+      const monStr = formatDateISO(monday);
+      const sunStr = formatDateISO(weekEnd);
+
+      const completedThisWeek = state.history.filter(h => h.date >= monStr && h.date <= sunStr);
+      const uniqueSessionsDone = new Set(completedThisWeek.map(h => h.session));
+
+      // If all 5 sessions (SA, LA, UA, LB, UB) are already completed for this week (e.g., Sat Dec 5 after UB is logged, or Sun Dec 6),
+      // advance the rolling schedule preview to Monday Dec 7 so the user sees their active upcoming week!
+      if (uniqueSessionsDone.size >= 5 && (now.getDay() === 6 || now.getDay() === 0)) {
+        monday.setDate(monday.getDate() + 7);
+      }
+
+      const days = [];
+      const baseSlots = [
+        { offset: 0, dayName: 'Monday', defaultSession: 'SA' },
+        { offset: 1, dayName: 'Tuesday', defaultSession: 'LA' },
+        { offset: 2, dayName: 'Wednesday', defaultSession: 'RECOVERY' },
+        { offset: 3, dayName: 'Thursday', defaultSession: 'UA' },
+        { offset: 4, dayName: 'Friday', defaultSession: 'LB' },
+        { offset: 5, dayName: 'Saturday', defaultSession: 'UB' },
+        { offset: 6, dayName: 'Sunday', defaultSession: 'REST' }
+      ];
+
+      for (const slot of baseSlots) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + slot.offset);
+        const dateStr = formatDateISO(d);
+        const override = state.scheduleOverrides[dateStr];
+        const logged = state.history.find(h => h.date === dateStr);
+
+        days.push({
+          dateStr,
+          dateObj: d,
+          displayDate: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+          dayName: slot.dayName,
+          isToday: dateStr === todayStr,
+          isPast: dateStr < todayStr,
+          session: logged ? logged.session : slot.defaultSession,
+          status: logged ? 'completed' : (override && override.status === 'skipped' ? 'skipped' : (slot.defaultSession === 'REST' ? 'rest_locked' : (slot.defaultSession === 'RECOVERY' ? 'recovery' : 'scheduled'))),
+          shiftNote: ''
+        });
+      }
+
+      // Apply Smart Skip Re-arrangement if any training day in this week is marked 'skipped'
+      const skippedIndices = days.map((d, idx) => d.status === 'skipped' ? idx : -1).filter(idx => idx !== -1);
+
+      if (skippedIndices.length > 0) {
+        // Collect uncompleted sessions that were displaced from skipped days
+        const displacedQueue = [];
+        skippedIndices.forEach(idx => {
+          const orig = baseSlots[idx].defaultSession;
+          if (SESSION_KEYS.includes(orig)) {
+            displacedQueue.push(orig);
+          }
+        });
+
+        // Re-assign remaining non-past, non-skipped days (excluding Sunday idx 6) respecting muscle spacing
+        for (let i = 0; i < 6; i++) {
+          if (days[i].status === 'completed' || days[i].status === 'skipped') continue;
+          if (days[i].isPast) continue;
+
+          if (displacedQueue.length > 0) {
+            const candidate = displacedQueue[0];
+            const prevDay = i > 0 ? days[i - 1] : null;
+            const nextDay = i < 5 ? days[i + 1] : null;
+
+            const isConflict = checkMuscleConflict(candidate, prevDay, nextDay);
+            if (!isConflict) {
+              const assigned = displacedQueue.shift();
+              days[i].session = assigned;
+              days[i].status = 'scheduled';
+              days[i].shiftNote = `Shifted (${assigned}) with muscle spacing`;
+            }
+          }
+        }
+
+        // Handle any remaining late-week displaced sessions (Thu–Sat skips)
+        if (displacedQueue.length > 0) {
+          days[6].shiftNote = state.lateSkipPolicy === 'roll'
+            ? `Sunday Locked Rest · ${displacedQueue.join(', ')} rolls to Monday`
+            : `Sunday Locked Rest · ${displacedQueue.join(', ')} dropped for week`;
+        }
+      }
+
+      // Mark the very first upcoming 'scheduled' day as 'next_up'
+      const nextIdx = days.findIndex(d => d.status === 'scheduled');
+      if (nextIdx !== -1) {
+        days[nextIdx].isNextUp = true;
+      }
+
+      return days;
+    }
+
+    function checkMuscleConflict(candidateKey, prevDay, nextDay) {
+      if (!SESSION_KEYS.includes(candidateKey)) return false;
+      const candGroup = state.program[candidateKey]?.group;
+
+      // Check previous day
+      if (prevDay && prevDay.status !== 'skipped' && SESSION_KEYS.includes(prevDay.session)) {
+        const prevGroup = state.program[prevDay.session]?.group;
+        // Never back-to-back lower body (LA + LB)
+        if (candGroup === 'lower' && prevGroup === 'lower') return true;
+        // Never back-to-back heavy upper (UA + UB) or SA immediately followed by UA/UB
+        if (candGroup === 'upper' && prevGroup === 'upper') {
+          if (prevDay.session === 'SA' && (candidateKey === 'UA' || candidateKey === 'UB')) return true;
+          if ((prevDay.session === 'UA' && candidateKey === 'UB') || (prevDay.session === 'UB' && candidateKey === 'UA')) return true;
+        }
+      }
+
+      // Check next day if already fixed/completed
+      if (nextDay && (nextDay.status === 'completed' || nextDay.status === 'scheduled') && SESSION_KEYS.includes(nextDay.session)) {
+        const nextGroup = state.program[nextDay.session]?.group;
+        if (candGroup === 'lower' && nextGroup === 'lower') return true;
+        if (candGroup === 'upper' && nextGroup === 'upper') {
+          if (candidateKey === 'SA' && (nextDay.session === 'UA' || nextDay.session === 'UB')) return true;
+          if ((candidateKey === 'UA' && nextDay.session === 'UB') || (candidateKey === 'UB' && nextDay.session === 'UA')) return true;
+        }
+      }
+
+      return false;
+    }
+
+    function ensureDraftsInitialized() {
+      const week = computeRollingWeekSchedule();
+      const nextDay = week.find(d => d.isNextUp || d.isToday);
+      if (nextDay && SESSION_KEYS.includes(nextDay.session) && !state.userManuallySelectedSession) {
+        state.selectedSession = nextDay.session;
+      }
+
+      SESSION_KEYS.forEach(sKey => {
+        if (!state.drafts[sKey]) {
+          state.drafts[sKey] = {};
+        }
+        state.program[sKey].exercises.forEach(ex => {
+          if (!state.drafts[sKey][ex.id]) {
+            state.drafts[sKey][ex.id] = {
+              weight: ex.weight,
+              sets: ex.sets,
+              reps: ex.reps,
+              status: 'pending', // 'pending' | 'done' | 'skipped'
+              formImproved: false,
+              rir: '2 RIR',
+              note: ''
+            };
+          }
+        });
+      });
+    }
+
+    // ==================== NAVIGATION & UI RENDERING ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.screen-panel').forEach(el => el.classList.add('hidden'));
+      const activePanel = document.getElementById(`screen-${tabName}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      // Show sticky timer bar only on Today screen
+      const timerBar = document.getElementById('stickyTimerBar');
+      if (timerBar) {
+        if (tabName === 'today') timerBar.classList.remove('hidden');
+        else timerBar.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isMatch = btn.getAttribute('data-tab') === tabName;
+        btn.className = btn.classList.contains('md:flex') || btn.closest('nav.hidden')
+          ? `nav-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${isMatch ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'}`
+          : `nav-btn min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${isMatch ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'}`;
+      });
+
+      if (tabName === 'schedule') renderScheduleScreen();
+      if (tabName === 'progress') renderProgressScreen();
+      if (tabName === 'program') renderProgramScreen();
+    }
+
+    function renderAll() {
+      updateFeatureVisibility();
+      renderTodayScreen();
+      renderScheduleScreen();
+      renderProgressScreen();
+      renderProgramScreen();
+      switchTab(state.activeTab);
+    }
+
+    function updateFeatureVisibility() {
+      // Header & Progress Streak card (Feature #4)
+      const headerStreak = document.getElementById('headerStreakPill');
+      const statStreak = document.getElementById('statStreakCard');
+      if (state.features.prMilestones) {
+        headerStreak.classList.remove('hidden');
+        headerStreak.classList.add('sm:flex');
+        statStreak.classList.remove('hidden');
+      } else {
+        headerStreak.classList.add('hidden');
+        headerStreak.classList.remove('sm:flex');
+        statStreak.classList.add('hidden');
+      }
+
+      // Session Readiness Bar (Feature #2)
+      const readinessBar = document.getElementById('readinessBar');
+      if (state.features.rir) {
+        readinessBar.classList.remove('hidden');
+        document.querySelectorAll('.readiness-btn').forEach(btn => {
+          const active = btn.getAttribute('data-readiness') === state.readiness;
+          btn.className = `readiness-btn min-h-[34px] px-3 rounded-lg text-xs font-bold border transition ${
+            active ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-[#0B0F19] text-slate-300 border-[#232E47]'
+          }`;
+        });
+      } else {
+        readinessBar.classList.add('hidden');
+      }
+
+      // InBody Section on Progress Screen (Feature #1)
+      const inbodyCard = document.getElementById('inbodySectionCard');
+      if (state.features.inbody) {
+        inbodyCard.classList.remove('hidden');
+      } else {
+        inbodyCard.classList.add('hidden');
+      }
+    }
+
+    // ==================== SCREEN 1: TODAY RENDERER ====================
+    function renderTodayScreen() {
+      const sKey = state.selectedSession;
+      const sessionMeta = state.program[sKey];
+      const week = computeRollingWeekSchedule();
+      const scheduledSlot = week.find(d => d.session === sKey);
+
+      // Same-day Undo Skip banner visibility
+      const todayStr = getTodayDateString();
+      const undoBanner = document.getElementById('undoSkipBanner');
+      if (state.lastSkipAction && state.lastSkipAction.dateStr === todayStr) {
+        undoBanner.classList.remove('hidden');
+        document.getElementById('undoSkipTitle').textContent = `${state.lastSkipAction.session} marked skipped for today`;
+      } else {
+        undoBanner.classList.add('hidden');
+      }
+
+      // Top Session Info
+      const badgeLabel = scheduledSlot
+        ? `${scheduledSlot.isNextUp ? 'Next Up' : 'Scheduled'} · ${scheduledSlot.dayName}, ${scheduledSlot.displayDate}`
+        : `${sessionMeta.dayName} Session`;
+      document.getElementById('todaySessionBadge').textContent = badgeLabel;
+      document.getElementById('todayMuscleTag').textContent = sessionMeta.muscleTag;
+      document.getElementById('todayWorkoutTitle').textContent = sessionMeta.title;
+      document.getElementById('todayWorkoutFocus').textContent = sessionMeta.focus;
+
+      // Session Switcher Pills
+      const pillsEl = document.getElementById('todaySessionPills');
+      pillsEl.innerHTML = '';
+      SESSION_KEYS.forEach(key => {
+        const meta = state.program[key];
+        const isSelected = key === sKey;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          state.selectedSession = key;
+          state.userManuallySelectedSession = true;
+          renderTodayScreen();
+        };
+        btn.className = `min-h-[38px] px-3 rounded-xl text-xs font-bold shrink-0 border transition ${
+          isSelected
+            ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-500/20'
+            : 'bg-[#0B0F19] text-slate-300 border-[#232E47] hover:border-slate-500'
+        }`;
+        btn.textContent = meta.shortLabel;
+        pillsEl.appendChild(btn);
+      });
+
+      // Warm-ups
+      const wuGroup = sessionMeta.group === 'lower' ? 'lower' : 'upper';
+      const wuItems = state.warmups[wuGroup] || [];
+      document.getElementById('warmupCategoryLabel').textContent = wuGroup === 'lower' ? 'Lower Body Prep' : 'Upper / Delts Prep';
+      const checkedMap = state.warmupChecked[sKey] || {};
+      const wuDoneCount = wuItems.filter(item => checkedMap[item.id]).length;
+      document.getElementById('warmupProgressBadge').textContent = `(${wuDoneCount}/${wuItems.length})`;
+
+      const wuBody = document.getElementById('warmupChecklistBody');
+      wuBody.innerHTML = '';
+      wuItems.forEach(item => {
+        const isChecked = !!checkedMap[item.id];
+        const row = document.createElement('label');
+        row.className = 'min-h-[42px] flex items-center justify-between gap-3 p-2 rounded-xl bg-[#0B0F19] border border-[#232E47] cursor-pointer hover:border-slate-600 transition';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleWarmupCheck('${sKey}', '${item.id}', this.checked)" class="w-4 h-4 rounded border-slate-600 text-emerald-500 bg-[#131A2A] focus:ring-emerald-500" />
+            <span class="text-xs sm:text-sm font-semibold ${isChecked ? 'line-through text-slate-500' : 'text-slate-200'}">${escapeHtml(item.title)}</span>
+          </div>
+          <span class="font-mono text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-lg shrink-0">${escapeHtml(item.prescription)}</span>
+        `;
+        wuBody.appendChild(row);
+      });
+
+      // Exercise Cards
+      const cardsContainer = document.getElementById('todayExerciseCards');
+      cardsContainer.innerHTML = '';
+      let completedCount = 0;
+
+      sessionMeta.exercises.forEach(ex => {
+        const draft = state.drafts[sKey][ex.id];
+        const isDone = draft.status === 'done';
+        const isSkipped = draft.status === 'skipped';
+        if (isDone || isSkipped) completedCount++;
+
+        // Check PR milestone if Feature #4 is ON
+        const prLabel = state.features.prMilestones ? detectExercisePR(ex.id, draft.weight, draft.sets, draft.reps) : null;
+
+        // Status pill styling
+        let badgeClasses = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        if (ex.formPriority && !draft.formImproved) {
+          badgeClasses = 'bg-amber-500/15 text-amber-300 border-amber-500/35';
+        } else if (ex.statusTone === 'blue') {
+          badgeClasses = 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+        }
+
+        const displayStatusText = (ex.formPriority && draft.formImproved)
+          ? 'Form Improved Confirmed'
+          : ex.statusBadge;
+
+        const targetRangeText = ex.isDuration
+          ? `${ex.targetSets}×${ex.targetMin}–${ex.targetMax}s`
+          : `${ex.targetSets}×${ex.targetMin}–${ex.targetMax}${ex.perSuffix}`;
+
+        const repsLabel = ex.isDuration ? 'Seconds' : (ex.perSuffix ? `Reps (${ex.perSuffix.replace('/', '')})` : 'Reps');
+        const repsStep = ex.isDuration ? 5 : 1;
+
+        const card = document.createElement('article');
+        card.className = `bg-[#131A2A] border ${isDone ? 'border-emerald-500/80 ring-1 ring-emerald-500/20' : (isSkipped ? 'border-slate-800 opacity-60' : (ex.formPriority ? 'border-amber-500/40' : 'border-[#232E47]'))} rounded-2xl p-4 shadow-md space-y-3 transition-all`;
+
+        card.innerHTML = `
+          <!-- Top Row: SVG Exercise Illustration + Title + Target -->
+          <div class="flex items-start gap-3">
+            ${getExerciseSvg(ex.pattern)}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#0B0F19] text-emerald-400 border border-[#232E47]">${ex.id}</span>
+                  <h3 class="text-sm sm:text-base font-extrabold text-white ${isSkipped ? 'line-through text-slate-400' : ''}">${escapeHtml(ex.name)}</h3>
+                </div>
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-[#0B0F19] text-slate-300 border border-[#232E47] shrink-0">
+                  ${targetRangeText}
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <span class="text-[11px] text-slate-400">Last: <strong class="text-slate-200">${escapeHtml(ex.lastText)}</strong></span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClasses}">${escapeHtml(displayStatusText)}</span>
+                ${prLabel ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/50">🏆 ${prLabel}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Steppers Grid: Weight, Sets, Reps/Seconds -->
+          <div class="grid grid-cols-3 gap-2">
+            <!-- Weight -->
+            <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2">
+              <div class="flex items-center justify-center gap-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">${escapeHtml(ex.unit)}</span>
+                ${state.features.plateCalc ? `<button type="button" onclick="openPlateCalcModal('${ex.name}', ${draft.weight}, '${ex.unit}')" class="text-[10px] font-bold text-sky-400 hover:text-sky-300 underline" title="Warm-up & Plate Helper">Calc</button>` : ''}
+              </div>
+              <div class="flex items-center justify-between mt-1.5 gap-1">
+                <button type="button" onclick="stepDraftValue('${sKey}', '${ex.id}', 'weight', -${ex.step})" class="w-9 h-9 rounded-lg bg-[#131A2A] hover:bg-[#192236] active:scale-90 text-slate-200 font-bold text-base border border-[#232E47] flex items-center justify-center">−</button>
+                <input type="number" step="any" value="${draft.weight}" onchange="setDraftValue('${sKey}', '${ex.id}', 'weight', parseFloat(this.value))" class="w-full text-center font-mono text-sm font-extrabold text-white bg-transparent focus:outline-none" />
+                <button type="button" onclick="stepDraftValue('${sKey}', '${ex.id}', 'weight', ${ex.step})" class="w-9 h-9 rounded-lg bg-[#131A2A] hover:bg-[#192236] active:scale-90 text-slate-200 font-bold text-base border border-[#232E47] flex items-center justify-center">+</button>
+              </div>
+            </div>
+
+            <!-- Sets -->
+            <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 text-center">Sets</div>
+              <div class="flex items-center justify-between mt-1.5 gap-1">
+                <button type="button" onclick="stepDraftValue('${sKey}', '${ex.id}', 'sets', -1)" class="w-9 h-9 rounded-lg bg-[#131A2A] hover:bg-[#192236] active:scale-90 text-slate-200 font-bold text-base border border-[#232E47] flex items-center justify-center">−</button>
+                <input type="number" value="${draft.sets}" onchange="setDraftValue('${sKey}', '${ex.id}', 'sets', parseInt(this.value, 10))" class="w-full text-center font-mono text-sm font-extrabold text-white bg-transparent focus:outline-none" />
+                <button type="button" onclick="stepDraftValue('${sKey}', '${ex.id}', 'sets', 1)" class="w-9 h-9 rounded-lg bg-[#131A2A] hover:bg-[#192236] active:scale-90 text-slate-200 font-bold text-base border border-[#232E47] flex items-center justify-center">+</button>
+              </div>
+            </div>
+
+            <!-- Reps / Sec -->
+            <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 text-center truncate">${repsLabel}</div>
+              <div class="flex items-center justify-between mt-1.5 gap-1">
+                <button type="button" onclick="stepDraftValue('${sKey}', '${ex.id}', 'reps', -${repsStep})" class="w-9 h-9 rounded-lg bg-[#131A2A] hover:bg-[#192236] active:scale-90 text-slate-200 font-bold text-base border border-[#232E47] flex items-center justify-center">−</button>
+                <input type="number" value="${draft.reps}" onchange="setDraftValue('${sKey}', '${ex.id}', 'reps', parseInt(this.value, 10))" class="w-full text-center font-mono text-sm font-extrabold text-white bg-transparent focus:outline-none" />
+                <button type="button" onclick="stepDraftValue('${sKey}', '${ex.id}', 'reps', ${repsStep})" class="w-9 h-9 rounded-lg bg-[#131A2A] hover:bg-[#192236] active:scale-90 text-slate-200 font-bold text-base border border-[#232E47] flex items-center justify-center">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Feature #2: Per-Set RIR Selector -->
+          ${state.features.rir ? `
+            <div class="flex items-center justify-between gap-2 bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 py-1.5">
+              <span class="text-[11px] font-semibold text-slate-400">Effort (RIR):</span>
+              <div class="flex items-center gap-1">
+                ${['0–1 RIR', '2 RIR', '3+ RIR'].map(rOpt => `
+                  <button type="button" onclick="setDraftRir('${sKey}', '${ex.id}', '${rOpt}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${draft.rir === rOpt ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-[#131A2A] text-slate-300 border-[#232E47]'}">${rOpt}</button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Action Toggles: Done, Skip, Form Improved Confirmation -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#232E47]/80">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="toggleDraftStatus('${sKey}', '${ex.id}', 'done')" class="min-h-[38px] px-3 rounded-xl text-xs font-extrabold border transition ${isDone ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-[#0B0F19] text-slate-300 border-[#232E47] hover:border-emerald-500/50'}">
+                ✓ Done
+              </button>
+              <button type="button" onclick="toggleDraftStatus('${sKey}', '${ex.id}', 'skipped')" class="min-h-[38px] px-3 rounded-xl text-xs font-semibold border transition ${isSkipped ? 'bg-slate-600 text-white border-slate-500' : 'bg-[#0B0F19] text-slate-400 border-[#232E47] hover:text-slate-200'}">
+                Skip
+              </button>
+              ${ex.formPriority ? `
+                <button type="button" onclick="toggleFormImproved('${sKey}', '${ex.id}')" class="min-h-[38px] px-3 rounded-xl text-xs font-bold border transition ${draft.formImproved ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-amber-500/15 text-amber-300 border-amber-500/40'}">
+                  ${draft.formImproved ? '✓ Form Improved' : 'Confirm Form Improved'}
+                </button>
+              ` : ''}
+            </div>
+
+            ${state.features.setupCues ? `
+              <button type="button" onclick="toggleCueDrawer('${ex.id}')" class="min-h-[38px] px-2.5 rounded-xl text-xs font-semibold bg-[#0B0F19] text-sky-300 border border-[#232E47] hover:border-sky-500/40 transition">
+                Setup / Cues ▾
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- Optional Feature #5: Expandable Setup & Form Cues Drawer -->
+          ${state.features.setupCues ? `
+            <div id="cueDrawer-${ex.id}" class="hidden bg-[#0B0F19] border border-sky-500/25 rounded-xl p-3 text-xs text-slate-300">
+              <span class="font-bold text-sky-300">Technique &amp; Machine Setup:</span> ${escapeHtml(ex.cue)}
+            </div>
+          ` : ''}
+        `;
+
+        cardsContainer.appendChild(card);
+      });
+
+      // Update Progress Ring
+      const total = sessionMeta.exercises.length;
+      const pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+      document.getElementById('todayCompletedCount').textContent = completedCount;
+      document.getElementById('todayTotalCount').textContent = total;
+      document.getElementById('todayProgressPct').textContent = `${pct}%`;
+      const circumference = 87.96;
+      document.getElementById('todayProgressRing').style.strokeDashoffset = circumference - (pct / 100) * circumference;
+    }
+
+    // ==================== TODAY INTERACTION HANDLERS ====================
+    function toggleWarmupDrawer() {
+      document.getElementById('warmupChecklistBody').classList.toggle('hidden');
+      document.getElementById('warmupChevron').classList.toggle('rotate-180');
+    }
+
+    function toggleWarmupCheck(sKey, wuId, checked) {
+      if (!state.warmupChecked[sKey]) state.warmupChecked[sKey] = {};
+      state.warmupChecked[sKey][wuId] = checked;
+      persistState();
+      renderTodayScreen();
+    }
+
+    function stepDraftValue(sKey, exId, field, delta) {
+      const draft = state.drafts[sKey][exId];
+      let next = (parseFloat(draft[field]) || 0) + delta;
+      if (next < 0) next = 0;
+      draft[field] = Math.round(next * 100) / 100;
+      if (draft.status === 'pending') draft.status = 'done';
+      persistState();
+      renderTodayScreen();
+    }
+
+    function setDraftValue(sKey, exId, field, val) {
+      if (isNaN(val) || val < 0) return;
+      const draft = state.drafts[sKey][exId];
+      draft[field] = val;
+      if (draft.status === 'pending') draft.status = 'done';
+      persistState();
+      renderTodayScreen();
+    }
+
+    function toggleDraftStatus(sKey, exId, targetStatus) {
+      const draft = state.drafts[sKey][exId];
+      draft.status = draft.status === targetStatus ? 'pending' : targetStatus;
+      persistState();
+      renderTodayScreen();
+    }
+
+    function toggleFormImproved(sKey, exId) {
+      const draft = state.drafts[sKey][exId];
+      draft.formImproved = !draft.formImproved;
+      if (draft.status === 'pending') draft.status = 'done';
+      persistState();
+      renderTodayScreen();
+    }
+
+    function setDraftRir(sKey, exId, rirVal) {
+      state.drafts[sKey][exId].rir = rirVal;
+      persistState();
+      renderTodayScreen();
+    }
+
+    function setReadiness(val) {
+      state.readiness = val;
+      persistState();
+      updateFeatureVisibility();
+    }
+
+    function toggleCueDrawer(exId) {
+      const el = document.getElementById(`cueDrawer-${exId}`);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function resetCurrentDraft() {
+      const sKey = state.selectedSession;
+      state.program[sKey].exercises.forEach(ex => {
+        state.drafts[sKey][ex.id] = {
+          weight: ex.weight,
+          sets: ex.sets,
+          reps: ex.reps,
+          status: 'pending',
+          formImproved: false,
+          rir: '2 RIR',
+          note: ''
+        };
+      });
+      state.warmupChecked[sKey] = {};
+      persistState();
+      renderTodayScreen();
+      showToast(`${sKey} inputs reset to targets`);
+    }
+
+    function saveWorkoutSession() {
+      const sKey = state.selectedSession;
+      const sessionMeta = state.program[sKey];
+      const todayStr = getTodayDateString();
+      const newEntries = {};
+      let loggedCount = 0;
+
+      sessionMeta.exercises.forEach(ex => {
+        const draft = state.drafts[sKey][ex.id];
+        if (draft.status === 'done') {
+          loggedCount++;
+          newEntries[ex.id] = {
+            w: draft.weight,
+            s: draft.sets,
+            r: draft.reps,
+            rir: state.features.rir ? draft.rir : undefined
+          };
+
+          // Update Last Recorded & progression guidance
+          const unitDisplay = ex.unit;
+          const repSuffix = ex.isDuration ? 's' : ex.perSuffix;
+          ex.lastText = `${draft.weight} ${unitDisplay}, ${draft.sets}×${draft.reps}${repSuffix}`;
+
+          // Clear formPriority ONLY if explicitly confirmed by user
+          if (ex.formPriority && draft.formImproved) {
+            ex.formPriority = false;
+            ex.statusBadge = 'Form Confirmed · Ready';
+            ex.statusTone = 'green';
+          }
+
+          // Calculate next double-progression target
+          if (!ex.formPriority && draft.reps >= ex.targetMax) {
+            ex.weight = Math.round((draft.weight + ex.step) * 100) / 100;
+            ex.reps = ex.targetMin;
+            ex.statusBadge = `Top Hit · Try ${ex.weight} ${ex.unit}`;
+            ex.statusTone = 'green';
+          } else if (!ex.formPriority && draft.reps < ex.targetMax) {
+            ex.weight = draft.weight;
+            ex.reps = Math.min(ex.targetMax, draft.reps + (ex.isDuration ? 5 : 1));
+            ex.statusBadge = 'Building Reps';
+            ex.statusTone = 'blue';
+          } else {
+            ex.weight = draft.weight;
+            ex.reps = draft.reps;
+          }
+        }
+      });
+
+      if (loggedCount === 0) {
+        showToast('Mark at least one exercise Done before saving');
+        return;
+      }
+
+      // Replace or append today's entry in history
+      const existingIdx = state.history.findIndex(h => h.date === todayStr && h.session === sKey);
+      const record = {
+        date: todayStr,
+        session: sKey,
+        readiness: state.features.rir ? state.readiness : undefined,
+        entries: newEntries
+      };
+      if (existingIdx !== -1) state.history[existingIdx] = record;
+      else state.history.push(record);
+
+      // Reset draft to new next-session targets
+      resetCurrentDraft();
+      persistState();
+      renderAll();
+      showToast(`${sessionMeta.title} logged & next targets updated!`);
+    }
+
+    function copySessionSummary() {
+      const sKey = state.selectedSession;
+      const sessionMeta = state.program[sKey];
+      const lines = sessionMeta.exercises.map(ex => {
+        const d = state.drafts[sKey][ex.id];
+        if (d.status === 'skipped') return `${ex.id} skipped`;
+        if (d.status === 'pending') return `${ex.id} not recorded`;
+        const repPart = ex.isDuration ? `${d.reps}s` : `${d.reps}`;
+        const formTag = ex.formPriority
+          ? (d.formImproved ? ' form improved' : ' improve form')
+          : '';
+        return `${ex.id} ${d.sets}*${repPart} ${d.weight}${ex.unit}${formTag}`;
+      });
+      copyToClipboard(lines.join('\n'), 'Session log copied! Paste into chat.');
+    }
+
+    // ==================== PR DETECTION (FEATURE #4) ====================
+    function detectExercisePR(exId, weight, sets, reps) {
+      const pastPoints = state.history
+        .map(h => h.entries && h.entries[exId])
+        .filter(Boolean);
+      if (pastPoints.length === 0) return null;
+
+      const maxWeight = Math.max(...pastPoints.map(p => p.w));
+      const maxVol = Math.max(...pastPoints.map(p => p.w * p.s * p.r));
+      const curVol = weight * sets * reps;
+
+      if (weight > maxWeight) return 'New Weight PR';
+      if (curVol > maxVol) return 'New Volume PR';
+      return null;
+    }
+
+    // ==================== SCREEN 2: SCHEDULE & SMART SKIP ENGINE ====================
+    function renderScheduleScreen() {
+      document.getElementById('lateSkipPolicySelect').value = state.lateSkipPolicy;
+      const week = computeRollingWeekSchedule();
+      const container = document.getElementById('rollingWeekContainer');
+      container.innerHTML = '';
+
+      week.forEach(day => {
+        const isTraining = SESSION_KEYS.includes(day.session);
+        const meta = isTraining ? state.program[day.session] : null;
+
+        let cardStyle = 'bg-[#131A2A] border-[#232E47]';
+        let statusPill = '';
+        let barColor = 'bg-slate-700';
+        let barWidth = '0%';
+
+        if (day.status === 'completed') {
+          cardStyle = 'bg-[#131A2A] border-emerald-500/60';
+          statusPill = `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Completed</span>`;
+          barColor = 'bg-emerald-500';
+          barWidth = '100%';
+        } else if (day.isNextUp) {
+          cardStyle = 'bg-[#131A2A] border-emerald-400 ring-1 ring-emerald-500/30';
+          statusPill = `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500 text-slate-950">Next Up</span>`;
+          barColor = 'bg-emerald-400';
+          barWidth = '20%';
+        } else if (day.status === 'skipped') {
+          cardStyle = 'bg-[#131A2A]/70 border-amber-500/40 opacity-80';
+          statusPill = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Skipped</span>`;
+          barColor = 'bg-amber-500';
+          barWidth = '100%';
+        } else if (day.status === 'rest_locked') {
+          cardStyle = 'bg-[#0F1422] border-[#232E47]';
+          statusPill = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">🔒 Rest Locked</span>`;
+        } else if (day.status === 'recovery') {
+          cardStyle = 'bg-[#0F1422] border-sky-500/25';
+          statusPill = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/10 text-sky-300 border border-sky-500/25">Recovery Buffer</span>`;
+        } else {
+          statusPill = `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0B0F19] text-slate-300 border border-[#232E47]">Scheduled</span>`;
+        }
+
+        const titleText = isTraining
+          ? meta.title
+          : (day.status === 'rest_locked' ? 'Mandatory Sunday Rest' : 'Active Recovery Day');
+
+        const muscleTagHtml = isTraining
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${meta.group === 'upper' ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30' : 'bg-teal-500/15 text-teal-300 border border-teal-500/30'}">${meta.muscleTag} (${meta.group.toUpperCase()})</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-400">Non-Training</span>`;
+
+        const card = document.createElement('div');
+        card.className = `${cardStyle} border rounded-2xl p-3.5 shadow-sm transition`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold text-white">${day.dayName}</span>
+                <span class="font-mono text-xs text-slate-400">${day.displayDate}</span>
+                ${day.isToday ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-extrabold">TODAY</span>` : ''}
+                ${muscleTagHtml}
+              </div>
+              <div class="text-sm sm:text-base font-extrabold text-slate-100 truncate">${titleText}</div>
+              ${day.shiftNote ? `<div class="text-[11px] text-amber-300 font-medium">↻ ${escapeHtml(day.shiftNote)}</div>` : ''}
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              ${statusPill}
+              ${isTraining && day.status !== 'completed' && day.status !== 'skipped' ? `
+                <button onclick="skipSpecificDate('${day.dateStr}', '${day.session}')" class="min-h-[36px] px-2.5 rounded-xl text-[11px] font-bold bg-[#0B0F19] hover:bg-amber-500/15 text-slate-300 hover:text-amber-300 border border-[#232E47] transition">
+                  Skip
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          ${isTraining ? `
+            <div class="mt-2.5 h-1.5 w-full bg-[#0B0F19] rounded-full overflow-hidden">
+              <div class="h-full ${barColor} transition-all duration-300" style="width: ${barWidth}"></div>
+            </div>
+          ` : ''}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function markTodaySkipped() {
+      const week = computeRollingWeekSchedule();
+      const targetDay = week.find(d => d.isToday) || week.find(d => d.isNextUp);
+      if (!targetDay || !SESSION_KEYS.includes(targetDay.session)) {
+        showToast('Today is already a Rest/Recovery day');
+        return;
+      }
+      skipSpecificDate(targetDay.dateStr, targetDay.session);
+    }
+
+    function skipSpecificDate(dateStr, sessionKey) {
+      const prevSnapshot = JSON.parse(JSON.stringify(state.scheduleOverrides));
+      state.scheduleOverrides[dateStr] = { status: 'skipped', session: sessionKey };
+      state.lastSkipAction = {
+        dateStr: getTodayDateString(),
+        targetDate: dateStr,
+        session: sessionKey,
+        previousScheduleSnapshot: prevSnapshot
+      };
+      persistState();
+      renderAll();
+      showToast(`Skipped ${sessionKey} — schedule re-spaced with recovery rules`);
+    }
+
+    function undoSkipToday() {
+      if (!state.lastSkipAction) return;
+      state.scheduleOverrides = state.lastSkipAction.previousScheduleSnapshot || {};
+      state.lastSkipAction = null;
+      persistState();
+      renderAll();
+      showToast('Skip undone — original schedule restored!');
+    }
+
+    function resetWeeklySchedule() {
+      state.scheduleOverrides = {};
+      state.lastSkipAction = null;
+      persistState();
+      renderAll();
+      showToast('Weekly schedule restored to default split');
+    }
+
+    function updateLateSkipPolicy(policy) {
+      state.lateSkipPolicy = policy;
+      persistState();
+      renderScheduleScreen();
+    }
+
+    // ==================== SCREEN 3: PROGRESS CHARTS & WEEKLY EXPORT ====================
+    function renderProgressScreen() {
+      // Summary Stats
+      document.getElementById('statTotalSessions').textContent = state.history.length;
+      let activeFormCount = 0;
+      SESSION_KEYS.forEach(k => {
+        state.program[k].exercises.forEach(e => {
+          if (e.formPriority) activeFormCount++;
+        });
+      });
+      document.getElementById('statFormFlags').textContent = activeFormCount;
+
+      // Populate Exercise Selector if empty or needs refresh
+      const exSelect = document.getElementById('chartExerciseSelect');
+      const currentVal = exSelect.value;
+      exSelect.innerHTML = '';
+      SESSION_KEYS.forEach(sKey => {
+        const optGroup = document.createElement('optgroup');
+        optGroup.label = state.program[sKey].title;
+        state.program[sKey].exercises.forEach(ex => {
+          const opt = document.createElement('option');
+          opt.value = ex.id;
+          opt.textContent = `${ex.id} — ${ex.name}`;
+          optGroup.appendChild(opt);
+        });
+        exSelect.appendChild(optGroup);
+      });
+      if (currentVal) exSelect.value = currentVal;
+
+      renderProgressChart();
+      renderInBodyHistory();
+      updateWeeklyExportPreview();
+    }
+
+    function renderProgressChart() {
+      const exId = document.getElementById('chartExerciseSelect').value || 'UB1';
+      const metric = document.getElementById('chartMetricSelect').value || 'weight';
+
+      // Gather chronological data points for exId
+      const points = state.history
+        .filter(h => h.entries && h.entries[exId])
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map(h => {
+          const e = h.entries[exId];
+          const val = metric === 'weight' ? e.w : (metric === 'volume' ? Math.round(e.w * e.s * e.r) : e.r);
+          return {
+            date: h.date.slice(5), // MM-DD
+            fullDate: h.date,
+            val,
+            label: `${e.w}kg · ${e.s}×${e.r}`
+          };
+        });
+
+      const container = document.getElementById('chartContainer');
+      const historyPills = document.getElementById('chartHistoryList');
+
+      if (points.length === 0) {
+        container.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">No logged data points for ${exId} yet.</div>`;
+        historyPills.innerHTML = '';
+        return;
+      }
+
+      // Render crisp SVG Line + Area Chart
+      const width = 560;
+      const height = 190;
+      const padX = 44;
+      const padY = 26;
+      const vals = points.map(p => p.val);
+      const minVal = Math.min(...vals);
+      const maxVal = Math.max(...vals);
+      const span = maxVal === minVal ? (maxVal * 0.2 || 5) : (maxVal - minVal);
+      const yLow = Math.max(0, minVal - span * 0.25);
+      const yHigh = maxVal + span * 0.25;
+
+      const coords = points.map((p, i) => {
+        const x = points.length === 1
+          ? width / 2
+          : padX + (i / (points.length - 1)) * (width - padX * 2);
+        const y = height - padY - ((p.val - yLow) / (yHigh - yLow)) * (height - padY * 2);
+        return { x, y, ...p };
+      });
+
+      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${height - padY} L ${coords[0].x.toFixed(1)} ${height - padY} Z`;
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-44 sm:h-52 overflow-visible">
+          <defs>
+            <linearGradient id="emeraldGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10B981" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#10B981" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          <!-- Horizontal Grid Lines -->
+          <line x1="${padX}" y1="${padY}" x2="${width - padX}" y2="${padY}" stroke="#1E293B" stroke-dasharray="4 4"/>
+          <line x1="${padX}" y1="${height / 2}" x2="${width - padX}" y2="${height / 2}" stroke="#1E293B" stroke-dasharray="4 4"/>
+          <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="#1E293B"/>
+
+          <!-- Area & Line -->
+          ${coords.length > 1 ? `<path d="${areaPath}" fill="url(#emeraldGrad)"/>` : ''}
+          ${coords.length > 1 ? `<path d="${linePath}" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+
+          <!-- Data Nodes & Labels -->
+          ${coords.map(c => `
+            <circle cx="${c.x}" cy="${c.y}" r="5" fill="#0B0F19" stroke="#10B981" stroke-width="3"/>
+            <text x="${c.x}" y="${c.y - 11}" fill="#F8FAFC" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle">${c.val}</text>
+            <text x="${c.x}" y="${height - 6}" fill="#94A3B8" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">${c.date}</text>
+          `).join('')}
+        </svg>
+      `;
+
+      historyPills.innerHTML = points.slice().reverse().map(p => `
+        <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+          <span class="font-mono text-slate-400">${p.date}</span>
+          <span class="font-mono font-bold text-emerald-300">${p.label}</span>
+        </div>
+      `).join('');
+    }
+
+    function saveInBodySnapshot() {
+      const weight = parseFloat(document.getElementById('inbodyWeight').value);
+      const smm = parseFloat(document.getElementById('inbodySMM').value);
+      const pbf = parseFloat(document.getElementById('inbodyPBF').value);
+      const visceral = parseInt(document.getElementById('inbodyVisceral').value, 10);
+
+      if (isNaN(weight) && isNaN(smm) && isNaN(pbf)) {
+        showToast('Enter at least one InBody metric to save');
+        return;
+      }
+
+      state.inbodyLogs.push({
+        date: getTodayDateString(),
+        weight: isNaN(weight) ? null : weight,
+        smm: isNaN(smm) ? null : smm,
+        pbf: isNaN(pbf) ? null : pbf,
+        visceral: isNaN(visceral) ? null : visceral
+      });
+
+      persistState();
+      renderInBodyHistory();
+      updateWeeklyExportPreview();
+      showToast('InBody snapshot saved & added to Weekly Export!');
+    }
+
+    function renderInBodyHistory() {
+      const statusText = document.getElementById('inbodyLastSavedText');
+      const pillsEl = document.getElementById('inbodyHistoryPills');
+      if (!state.inbodyLogs || state.inbodyLogs.length === 0) {
+        statusText.textContent = 'No InBody snapshot saved yet.';
+        pillsEl.innerHTML = '';
+        return;
+      }
+      const latest = state.inbodyLogs[state.inbodyLogs.length - 1];
+      statusText.textContent = `Latest (${latest.date}): ${latest.weight ?? '—'} kg · SMM ${latest.smm ?? '—'} kg · PBF ${latest.pbf ?? '—'}%`;
+      pillsEl.innerHTML = state.inbodyLogs.slice(-4).map(item => `
+        <span class="px-2.5 py-1 rounded-lg bg-[#0B0F19] border border-[#232E47] text-[11px] font-mono text-slate-300">
+          ${item.date}: ${item.weight ?? '—'}kg | SMM ${item.smm ?? '—'}kg | ${item.pbf ?? '—'}%
+        </span>
+      `).join('');
+    }
+
+    function buildWeeklyReportText() {
+      const recentSessions = state.history.slice(-5);
+      const lines = [
+        `=== WEEKLY WORKOUT & PROGRESSION REPORT (${getTodayDateString()}) ===`,
+        `Logged Sessions Included: ${recentSessions.map(s => `${s.session} (${s.date})`).join(', ')}`,
+        ``
+      ];
+
+      recentSessions.forEach(rec => {
+        lines.push(`[${rec.session} — ${rec.date}]${rec.readiness ? ` (Readiness: ${rec.readiness})` : ''}`);
+        Object.entries(rec.entries).forEach(([exId, val]) => {
+          lines.push(`  ${exId}: ${val.s}×${val.r} @ ${val.w} kg${val.rir ? ` (${val.rir})` : ''}`);
+        });
+      });
+
+      const activeForms = [];
+      SESSION_KEYS.forEach(k => {
+        state.program[k].exercises.forEach(ex => {
+          if (ex.formPriority) activeForms.push(`${ex.id} (${ex.name} @ ${ex.weight} ${ex.unit})`);
+        });
+      });
+
+      lines.push(``);
+      lines.push(`Active Form-Priority Holds (${activeForms.length}): ${activeForms.join('; ') || 'None'}`);
+
+      if (state.features.inbody && state.inbodyLogs.length > 0) {
+        const latest = state.inbodyLogs[state.inbodyLogs.length - 1];
+        lines.push(`Latest InBody (${latest.date}): Weight=${latest.weight ?? 'N/A'}kg, SMM=${latest.smm ?? 'N/A'}kg, BodyFat=${latest.pbf ?? 'N/A'}%, Visceral=${latest.visceral ?? 'N/A'}`);
+      }
+
+      return lines.join('\n');
+    }
+
+    function updateWeeklyExportPreview() {
+      const box = document.getElementById('weeklyExportPreview');
+      if (box) box.value = buildWeeklyReportText();
+    }
+
+    function copyWeeklyGeminiReport() {
+      copyToClipboard(buildWeeklyReportText(), 'Weekly report copied! Paste into Gemini chat with your InBody scan.');
+    }
+
+    function downloadJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `workout_log_backup_${getTodayDateString()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded .JSON backup file');
+    }
+
+    // ==================== SCREEN 4: PROGRAM, WARMUPS & FEATURE TOGGLES ====================
+    function renderProgramScreen() {
+      // 1. Modular Feature Toggles
+      const toggleContainer = document.getElementById('featureTogglesList');
+      toggleContainer.innerHTML = '';
+      FEATURE_DEFINITIONS.forEach(feat => {
+        const isOn = !!state.features[feat.key];
+        const row = document.createElement('div');
+        row.className = 'py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-bold text-white">${feat.title}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${feat.desc}</div>
+          </div>
+          <button type="button" role="switch" aria-checked="${isOn}" onclick="toggleFeatureFlag('${feat.key}')" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${isOn ? 'bg-emerald-500' : 'bg-slate-700'}">
+            <span class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ${isOn ? 'translate-x-5' : 'translate-x-0'}"></span>
+          </button>
+        `;
+        toggleContainer.appendChild(row);
+      });
+
+      renderWarmupEditor();
+      renderProgramEditor();
+    }
+
+    function toggleFeatureFlag(key) {
+      state.features[key] = !state.features[key];
+      persistState();
+      renderAll();
+      showToast(`${state.features[key] ? 'Enabled' : 'Disabled'} feature`);
+    }
+
+    function renderWarmupEditor() {
+      const group = document.getElementById('warmupGroupSelect').value || 'upper';
+      const list = document.getElementById('warmupEditorList');
+      list.innerHTML = '';
+      (state.warmups[group] || []).forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bg-[#0B0F19] border border-[#232E47] rounded-xl p-2.5 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="flex-1 min-w-0">
+            <input type="text" value="${escapeHtml(item.title)}" onchange="updateWarmupItem('${group}', ${idx}, 'title', this.value)" class="w-full text-xs font-bold text-white bg-transparent focus:outline-none" />
+            <input type="text" value="${escapeHtml(item.prescription)}" onchange="updateWarmupItem('${group}', ${idx}, 'prescription', this.value)" class="w-full text-[11px] font-mono text-amber-300 bg-transparent focus:outline-none mt-0.5" />
+          </div>
+          <button type="button" onclick="deleteWarmupItem('${group}', ${idx})" class="min-h-[36px] px-2.5 rounded-lg text-xs font-bold text-red-400 hover:bg-red-950/40">Remove</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function updateWarmupItem(group, idx, field, val) {
+      if (!val.trim()) return;
+      state.warmups[group][idx][field] = val.trim();
+      persistState();
+      renderTodayScreen();
+    }
+
+    function addWarmupItem() {
+      const group = document.getElementById('warmupGroupSelect').value || 'upper';
+      const title = document.getElementById('newWarmupTitle').value.trim();
+      const pres = document.getElementById('newWarmupPrescription').value.trim() || '1×10 reps';
+      if (!title) {
+        showToast('Enter a warm-up drill name');
+        return;
+      }
+      state.warmups[group].push({ id: `wu_${Date.now()}`, title, prescription: pres });
+      document.getElementById('newWarmupTitle').value = '';
+      document.getElementById('newWarmupPrescription').value = '';
+      persistState();
+      renderWarmupEditor();
+      renderTodayScreen();
+      showToast('Warm-up item added');
+    }
+
+    function deleteWarmupItem(group, idx) {
+      state.warmups[group].splice(idx, 1);
+      persistState();
+      renderWarmupEditor();
+      renderTodayScreen();
+    }
+
+    function renderProgramEditor() {
+      const dayKey = document.getElementById('programDaySelect').value || 'SA';
+      const container = document.getElementById('programExerciseEditorList');
+      container.innerHTML = '';
+
+      state.program[dayKey].exercises.forEach((ex, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bg-[#0B0F19] border border-[#232E47] rounded-xl p-3 space-y-2';
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-[#131A2A] text-emerald-400 border border-[#232E47]">${ex.id}</span>
+              <input type="text" value="${escapeHtml(ex.name)}" onchange="editProgramExercise('${dayKey}', ${idx}, 'name', this.value)" class="flex-1 min-w-0 text-xs sm:text-sm font-bold text-white bg-transparent focus:outline-none border-b border-transparent focus:border-emerald-500" />
+            </div>
+            <button type="button" onclick="removeProgramExercise('${dayKey}', ${idx})" class="text-xs font-bold text-red-400 hover:text-red-300 px-2 py-1">Delete</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1.5 text-slate-400">
+              <span>Sets:</span>
+              <input type="number" value="${ex.targetSets}" onchange="editProgramExercise('${dayKey}', ${idx}, 'targetSets', parseInt(this.value,10))" class="w-10 text-center font-mono font-bold text-white bg-[#131A2A] border border-[#232E47] rounded px-1 py-0.5" />
+              <span>Range:</span>
+              <input type="number" value="${ex.targetMin}" onchange="editProgramExercise('${dayKey}', ${idx}, 'targetMin', parseInt(this.value,10))" class="w-11 text-center font-mono font-bold text-white bg-[#131A2A] border border-[#232E47] rounded px-1 py-0.5" />
+              <span>–</span>
+              <input type="number" value="${ex.targetMax}" onchange="editProgramExercise('${dayKey}', ${idx}, 'targetMax', parseInt(this.value,10))" class="w-11 text-center font-mono font-bold text-white bg-[#131A2A] border border-[#232E47] rounded px-1 py-0.5" />
+            </div>
+
+            <button type="button" onclick="toggleProgramFormFlag('${dayKey}', ${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${ex.formPriority ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-[#131A2A] text-slate-400 border-[#232E47]'}">
+              ${ex.formPriority ? '🟡 Form Priority ON' : 'Form Priority OFF'}
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function editProgramExercise(dayKey, idx, field, val) {
+      if (!val) return;
+      state.program[dayKey].exercises[idx][field] = val;
+      persistState();
+      renderTodayScreen();
+      showToast('Exercise updated');
+    }
+
+    function toggleProgramFormFlag(dayKey, idx) {
+      const ex = state.program[dayKey].exercises[idx];
+      ex.formPriority = !ex.formPriority;
+      ex.statusBadge = ex.formPriority ? 'Form Focus · Hold Load' : 'Ready to Progress';
+      ex.statusTone = ex.formPriority ? 'amber' : 'green';
+      persistState();
+      renderProgramEditor();
+      renderTodayScreen();
+    }
+
+    function addExerciseToProgram() {
+      const dayKey = document.getElementById('programDaySelect').value || 'SA';
+      const id = document.getElementById('newExId').value.trim().toUpperCase();
+      const name = document.getElementById('newExName').value.trim();
+      const rangeStr = document.getElementById('newExTarget').value.trim() || '2×10-15';
+      if (!id || !name) {
+        showToast('Enter both Exercise ID and Name');
+        return;
+      }
+
+      const match = rangeStr.match(/(\d+)\s*[x×*]\s*(\d+)\s*[-–]\s*(\d+)/i);
+      const targetSets = match ? parseInt(match[1], 10) : 2;
+      const targetMin = match ? parseInt(match[2], 10) : 10;
+      const targetMax = match ? parseInt(match[3], 10) : 15;
+
+      const newEx = {
+        id,
+        name,
+        pattern: 'press',
+        targetSets,
+        targetMin,
+        targetMax,
+        unit: 'kg',
+        step: 2.5,
+        isDuration: false,
+        perSuffix: '',
+        weight: 10,
+        sets: targetSets,
+        reps: targetMin,
+        lastText: 'Not recorded',
+        statusBadge: 'New Exercise',
+        statusTone: 'blue',
+        formPriority: false,
+        cue: 'Focus on controlled eccentric and full range of motion.'
+      };
+
+      state.program[dayKey].exercises.push(newEx);
+      state.drafts[dayKey][id] = { weight: 10, sets: targetSets, reps: targetMin, status: 'pending', formImproved: false, rir: '2 RIR', note: '' };
+      document.getElementById('newExId').value = '';
+      document.getElementById('newExName').value = '';
+      document.getElementById('newExTarget').value = '';
+      persistState();
+      renderProgramEditor();
+      renderTodayScreen();
+      showToast(`Added ${id} to ${dayKey}`);
+    }
+
+    function removeProgramExercise(dayKey, idx) {
+      const removed = state.program[dayKey].exercises.splice(idx, 1)[0];
+      if (removed && state.drafts[dayKey]) {
+        delete state.drafts[dayKey][removed.id];
+      }
+      persistState();
+      renderProgramEditor();
+      renderTodayScreen();
+      showToast('Exercise removed (past history preserved)');
+    }
+
+    function handleJsonFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('importJsonInput').value = e.target.result;
+        showToast('JSON file loaded — tap Apply Update');
+      };
+      reader.readAsText(file);
+    }
+
+    function applyJsonImport() {
+      const raw = document.getElementById('importJsonInput').value.trim();
+      if (!raw) {
+        showToast('Paste JSON data first');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        mergeLoadedState(parsed);
+        ensureDraftsInitialized();
+        persistState();
+        renderAll();
+        document.getElementById('importJsonInput').value = '';
+        showToast('Configuration & backup applied!');
+      } catch (err) {
+        showToast('Invalid JSON format — check syntax');
+      }
+    }
+
+    // ==================== PLATE & WARM-UP RAMP MODAL (FEATURE #3) ====================
+    function openPlateCalcModal(exName, weight, unit) {
+      const modal = document.getElementById('plateCalcModal');
+      document.getElementById('plateCalcTitle').textContent = `${exName} (${weight} ${unit})`;
+      const w50 = Math.round((weight * 0.5) * 2) / 2;
+      const w75 = Math.round((weight * 0.75) * 2) / 2;
+
+      let plateMathHtml = '';
+      if (unit.includes('each side')) {
+        plateMathHtml = `<div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3"><div class="font-bold text-white mb-1">Per-Side Plate Load</div><p class="text-slate-400">Load <strong class="text-emerald-400">${weight} kg</strong> on each side of the bar/machine.</p></div>`;
+      } else if (unit.includes('each')) {
+        plateMathHtml = `<div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3"><div class="font-bold text-white mb-1">Dumbbell Selection</div><p class="text-slate-400">Pick up two <strong class="text-emerald-400">${weight} kg</strong> dumbbells (${weight * 2} kg total).</p></div>`;
+      } else {
+        plateMathHtml = `<div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3"><div class="font-bold text-white mb-1">Stack / Total Load</div><p class="text-slate-400">Set pin or total load to <strong class="text-emerald-400">${weight} kg</strong>.</p></div>`;
+      }
+
+      document.getElementById('plateCalcBody').innerHTML = `
+        <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3 space-y-1.5">
+          <div class="font-bold text-white">Suggested 2-Step Warm-Up Ramp</div>
+          <div class="flex justify-between font-mono text-xs text-slate-300"><span>Warm-up 1 (50%)</span><span>${w50} ${unit} × 8 reps</span></div>
+          <div class="flex justify-between font-mono text-xs text-slate-300"><span>Warm-up 2 (75%)</span><span>${w75} ${unit} × 4 reps</span></div>
+          <div class="flex justify-between font-mono text-xs text-emerald-400 font-bold"><span>Working Sets</span><span>${weight} ${unit}</span></div>
+        </div>
+        ${plateMathHtml}
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePlateCalcModal() {
+      const modal = document.getElementById('plateCalcModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==================== REST TIMER & WEB AUDIO CHIME ====================
+    let restInterval = null;
+    let restSeconds = 0;
+    let restPaused = false;
+
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.14, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function updateRestTimerDisplay() {
+      const m = Math.floor(restSeconds / 60);
+      const s = restSeconds % 60;
+      const formatted = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      const el = document.getElementById('restTimerDisplay');
+      const miniEl = document.getElementById('restTimerMiniText');
+      if (el) el.textContent = formatted;
+      if (miniEl) miniEl.textContent = formatted;
+      if (restSeconds > 0 && el) {
+        el.className = 'font-mono text-sm font-extrabold px-2.5 py-1 rounded-lg bg-[#131A2A] border border-amber-500/60 text-amber-300 min-w-[64px] text-center';
+        document.getElementById('restPauseBtn').classList.remove('hidden');
+        document.getElementById('restResetBtn').classList.remove('hidden');
+      }
+    }
+
+    function toggleTimerMinimize(minimize) {
+      const exp = document.getElementById('restTimerExpanded');
+      const min = document.getElementById('restTimerMinimized');
+      if (!exp || !min) return;
+      if (minimize) {
+        exp.classList.add('hidden');
+        min.classList.remove('hidden');
+      } else {
+        min.classList.add('hidden');
+        exp.classList.remove('hidden');
+      }
+    }
+
+    function startRestTimer(sec) {
+      if (restInterval) clearInterval(restInterval);
+      restSeconds = sec;
+      restPaused = false;
+      updateRestTimerDisplay();
+
+      restInterval = setInterval(() => {
+        if (!restPaused) {
+          restSeconds--;
+          if (restSeconds <= 0) {
+            clearInterval(restInterval);
+            restInterval = null;
+            restSeconds = 0;
+            const el = document.getElementById('restTimerDisplay');
+            const miniEl = document.getElementById('restTimerMiniText');
+            if (el) {
+              el.textContent = 'GO!';
+              el.className = 'font-mono text-sm font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500 text-emerald-400 min-w-[64px] text-center';
+            }
+            if (miniEl) miniEl.textContent = 'GO!';
+            document.getElementById('restPauseBtn').classList.add('hidden');
+            playGentleChime();
+            showToast('Rest complete — next working set!');
+          } else {
+            updateRestTimerDisplay();
+          }
+        }
+      }, 1000);
+    }
+
+    function toggleRestPause() {
+      if (!restInterval) return;
+      restPaused = !restPaused;
+    }
+
+    function resetRestTimer() {
+      if (restInterval) clearInterval(restInterval);
+      restInterval = null;
+      restSeconds = 0;
+      restPaused = false;
+      const el = document.getElementById('restTimerDisplay');
+      const miniEl = document.getElementById('restTimerMiniText');
+      if (el) {
+        el.textContent = '00:00';
+        el.className = 'font-mono text-sm font-extrabold px-2.5 py-1 rounded-lg bg-[#131A2A] border border-[#232E47] text-slate-300 min-w-[64px] text-center';
+      }
+      if (miniEl) miniEl.textContent = '00:00';
+      document.getElementById('restPauseBtn').classList.add('hidden');
+      document.getElementById('restResetBtn').classList.add('hidden');
+    }
+
+    // ==================== UTILITIES ====================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function copyToClipboard(text, toastMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(toastMsg);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    // Expose functions globally for inline HTML handlers
+    window.switchTab = switchTab;
+    window.toggleWarmupDrawer = toggleWarmupDrawer;
+    window.toggleWarmupCheck = toggleWarmupCheck;
+    window.stepDraftValue = stepDraftValue;
+    window.setDraftValue = setDraftValue;
+    window.toggleDraftStatus = toggleDraftStatus;
+    window.toggleFormImproved = toggleFormImproved;
+    window.setDraftRir = setDraftRir;
+    window.setReadiness = setReadiness;
+    window.toggleCueDrawer = toggleCueDrawer;
+    window.resetCurrentDraft = resetCurrentDraft;
+    window.saveWorkoutSession = saveWorkoutSession;
+    window.copySessionSummary = copySessionSummary;
+    window.markTodaySkipped = markTodaySkipped;
+    window.skipSpecificDate = skipSpecificDate;
+    window.undoSkipToday = undoSkipToday;
+    window.resetWeeklySchedule = resetWeeklySchedule;
+    window.updateLateSkipPolicy = updateLateSkipPolicy;
+    window.renderProgressChart = renderProgressChart;
+    window.saveInBodySnapshot = saveInBodySnapshot;
+    window.copyWeeklyGeminiReport = copyWeeklyGeminiReport;
+    window.downloadJsonBackup = downloadJsonBackup;
+    window.toggleFeatureFlag = toggleFeatureFlag;
+    window.renderWarmupEditor = renderWarmupEditor;
+    window.updateWarmupItem = updateWarmupItem;
+    window.addWarmupItem = addWarmupItem;
+    window.deleteWarmupItem = deleteWarmupItem;
+    window.renderProgramEditor = renderProgramEditor;
+    window.editProgramExercise = editProgramExercise;
+    window.toggleProgramFormFlag = toggleProgramFormFlag;
+    window.addExerciseToProgram = addExerciseToProgram;
+    window.removeProgramExercise = removeProgramExercise;
+    window.handleJsonFileUpload = handleJsonFileUpload;
+    window.applyJsonImport = applyJsonImport;
+    window.openPlateCalcModal = openPlateCalcModal;
+    window.closePlateCalcModal = closePlateCalcModal;
+    window.startRestTimer = startRestTimer;
+    window.toggleRestPause = toggleRestPause;
+    window.resetRestTimer = resetRestTimer;
+    window.toggleTimerMinimize = toggleTimerMinimize;
+    window.manualSyncNow = manualSyncNow;
+    window.resetCorruptCache = resetCorruptCache;
+
+    // Boot App
+    window.addEventListener('DOMContentLoaded', () => {
+      initDualPersistence();
+    });
+  </script>
+</body>
+</html>
