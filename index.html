@@ -222,14 +222,20 @@
           </div>
         </div>
 
-        <!-- Session Selector Pills + Skip Day Trigger -->
+        <!-- Session Selector Pills + Past Logs & Skip Day Triggers -->
         <div class="flex items-center justify-between gap-2 pt-1">
           <div id="todaySessionPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
             <!-- Populated via JS -->
           </div>
-          <button onclick="markTodaySkipped()" class="min-h-[38px] px-3 rounded-xl text-xs font-semibold bg-[#0B0F19] hover:bg-amber-500/10 text-slate-300 hover:text-amber-300 border border-[#232E47] hover:border-amber-500/40 transition shrink-0">
-            Skip Day
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openPastLogsModal()" class="min-h-[38px] px-3 rounded-xl text-xs font-bold bg-[#0B0F19] hover:bg-emerald-500/10 text-emerald-300 border border-emerald-500/35 transition shrink-0 flex items-center gap-1.5" title="View previously completed workouts">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>Past Logs</span>
+            </button>
+            <button type="button" onclick="markTodaySkipped()" class="min-h-[38px] px-3 rounded-xl text-xs font-semibold bg-[#0B0F19] hover:bg-amber-500/10 text-slate-300 hover:text-amber-300 border border-[#232E47] hover:border-amber-500/40 transition shrink-0">
+              Skip Day
+            </button>
+          </div>
         </div>
 
         <!-- Feature #2: Optional Session Readiness Selector (Shown when toggled ON) -->
@@ -360,10 +366,13 @@
 
       <!-- Weekly Stats & Milestones Strip -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-3.5">
-          <div class="text-[11px] font-semibold text-slate-400">Sessions Logged</div>
+        <div onclick="openPastLogsModal()" class="bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] hover:border-emerald-500/40 rounded-2xl p-3.5 cursor-pointer transition">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-400">Sessions Logged</span>
+            <span class="text-[10px] font-bold text-emerald-400">View ↗</span>
+          </div>
           <div id="statTotalSessions" class="text-xl font-extrabold text-white mt-0.5">15</div>
-          <div class="text-[11px] text-emerald-400 font-medium mt-0.5">Nov 16 – Present</div>
+          <div class="text-[11px] text-emerald-400 font-medium mt-0.5">Tap to inspect logs</div>
         </div>
         <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-3.5">
           <div class="text-[11px] font-semibold text-slate-400">Active Form Flags</div>
@@ -525,47 +534,41 @@
         </div>
 
         <div class="flex flex-wrap gap-2 pt-1">
-          <input id="newWarmupTitle" type="text" placeholder="Drill name (e.g., Band pull-aparts)" class="flex-1 min-w-[160px] min-h-[40px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
-          <input id="newWarmupPrescription" type="text" placeholder="Target (e.g., 2×15 reps)" class="w-36 min-h-[40px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
-          <button onclick="addWarmupItem()" class="min-h-[40px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+          <input id="newWarmupTitle" type="text" placeholder="Drill name (e.g. Band pull-aparts)" class="flex-1 min-w-[160px] min-h-[40px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          <input id="newWarmupPrescription" type="text" placeholder="e.g. 2×15 reps" class="w-32 min-h-[40px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 font-mono text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          <button type="button" onclick="addWarmupItem()" class="min-h-[40px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">
             + Add
           </button>
         </div>
       </div>
 
-      <!-- Exercise & Program Split Editor -->
+      <!-- Program Split & Exercise Editor -->
       <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl p-4 shadow-lg space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-extrabold text-white">Program &amp; Exercise Editor</h2>
-            <p class="text-xs text-slate-400">Edit exercises, targets, or form-priority flags without altering past logs.</p>
+            <h2 class="text-base font-extrabold text-white">Edit Workout Plan</h2>
+            <p class="text-xs text-slate-400">Modify exercises, targets, or form flags without erasing history.</p>
           </div>
           <select id="programDaySelect" onchange="renderProgramEditor()" class="min-h-[38px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 text-xs font-bold text-white focus:outline-none">
-            <option value="SA">SA — Delts &amp; Arms (Mon)</option>
-            <option value="LA">LA — Lower A (Tue)</option>
-            <option value="UA">UA — Upper A (Thu)</option>
-            <option value="LB">LB — Lower B (Fri)</option>
-            <option value="UB">UB — Upper B (Sat)</option>
+            <option value="SA">SA — Delts &amp; Arms</option>
+            <option value="LA">LA — Lower A</option>
+            <option value="UA">UA — Upper A</option>
+            <option value="LB">LB — Lower B</option>
+            <option value="UB">UB — Upper B</option>
           </select>
         </div>
 
-        <div id="programExerciseEditorList" class="space-y-2.5">
-          <!-- Editable exercises injected via JS -->
+        <div id="programExerciseEditorList" class="space-y-2">
+          <!-- Editable exercises -->
         </div>
 
-        <!-- Add New Exercise Form -->
-        <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3 space-y-2.5">
-          <div class="text-xs font-bold text-slate-300">Add Exercise to Selected Day</div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <input id="newExId" type="text" placeholder="ID (e.g. SA9)" class="min-h-[40px] bg-[#131A2A] border border-[#232E47] rounded-lg px-2.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none" />
-            <input id="newExName" type="text" placeholder="Exercise name" class="col-span-1 sm:col-span-2 min-h-[40px] bg-[#131A2A] border border-[#232E47] rounded-lg px-2.5 text-xs text-white placeholder-slate-500 focus:outline-none" />
-            <input id="newExTarget" type="text" placeholder="Range (e.g. 2×10-15)" class="min-h-[40px] bg-[#131A2A] border border-[#232E47] rounded-lg px-2.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none" />
-          </div>
-          <div class="flex justify-end">
-            <button onclick="addExerciseToProgram()" class="min-h-[40px] px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
-              + Add Exercise
-            </button>
-          </div>
+        <div class="pt-2 border-t border-[#232E47] grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="newExId" type="text" placeholder="ID (e.g. SA9)" class="min-h-[40px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 font-mono text-xs text-white placeholder-slate-500 focus:outline-none" />
+          <input id="newExName" type="text" placeholder="Exercise name" class="sm:col-span-2 min-h-[40px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 text-xs text-white placeholder-slate-500 focus:outline-none" />
+          <input id="newExTarget" type="text" placeholder="Sets×Range (2×10-15)" class="min-h-[40px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 font-mono text-xs text-white placeholder-slate-500 focus:outline-none" />
+          <button type="button" onclick="addExerciseToProgram()" class="sm:col-span-4 min-h-[40px] rounded-xl bg-[#0B0F19] hover:bg-[#192236] text-emerald-300 font-bold text-xs border border-emerald-500/40 transition">
+            + Add Exercise to Selected Day
+          </button>
         </div>
       </div>
 
@@ -586,6 +589,49 @@
           <button type="button" onclick="applyJsonImport()" class="min-h-[40px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">
             Apply Update
           </button>
+        </div>
+
+        <!-- Custom Cloud Sync (Firebase + Google OAuth) Configuration for Standalone GitHub/Cloudflare Hosting -->
+        <div class="pt-3 border-t border-[#232E47] space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs sm:text-sm font-extrabold text-white">Cloud Sync &amp; Google Sign-In (iPhone ↔ MacBook)</h4>
+              <p class="text-[11px] text-slate-400">
+                Paste your Firebase Web App config JSON below and sign in with Google so your iPhone 16 and MacBook Pro share the exact same cloud database.
+              </p>
+            </div>
+            <span id="cloudConfigBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
+              Auto / Local
+            </span>
+          </div>
+
+          <!-- Google Account Bar -->
+          <div id="googleAuthBox" class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div id="googleAccountName" class="text-xs font-extrabold text-white truncate">Not signed in with Google</div>
+              <div id="googleAccountEmail" class="text-[11px] text-slate-400 truncate">Connect Firebase config below, then sign in with Google</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="googleSignInBtn" type="button" onclick="signInWithGoogleAccount()" class="min-h-[36px] px-3.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-xs flex items-center gap-1.5 shadow transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.275c0-.85-.075-1.675-.215-2.475H12v4.69h6.445c-.28 1.49-1.125 2.755-2.395 3.605v2.995h3.875c2.265-2.085 3.565-5.155 3.565-8.815z"/><path fill="#34A853" d="M12 24c3.24 0 5.955-1.075 7.94-2.91l-3.875-2.995c-1.075.72-2.45 1.15-4.065 1.15-3.125 0-5.77-2.11-6.715-4.945H1.28v3.09C3.255 21.31 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.285 14.3c-.24-.72-.38-1.49-.38-2.3s.14-1.58.38-2.3V6.61H1.28C.465 8.235 0 10.065 0 12s.465 3.765 1.28 5.39l4.005-3.09z"/><path fill="#EA4335" d="M12 4.755c1.76 0 3.34.605 4.585 1.795l3.435-3.435C17.95 1.19 15.235 0 12 0 7.31 0 3.255 2.69 1.28 6.61l4.005 3.09c.945-2.835 3.59-4.945 6.715-4.945z"/></svg>
+                <span>Sign in with Google</span>
+              </button>
+              <button id="googleSignOutBtn" type="button" onclick="signOutGoogleAccount()" class="hidden min-h-[36px] px-3 rounded-xl bg-[#131A2A] hover:bg-red-950/40 text-slate-300 hover:text-red-300 border border-[#232E47] text-xs font-bold transition">
+                Sign Out
+              </button>
+            </div>
+          </div>
+
+          <textarea id="customFirebaseConfigInput" rows="3" placeholder='Paste Firebase config JSON here, e.g. {"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full bg-[#0B0F19] border border-[#232E47] rounded-xl p-2.5 font-mono text-[11px] text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500 custom-scrollbar resize-none"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="clearCustomFirebaseConfig()" class="min-h-[36px] px-3 rounded-xl text-xs font-semibold bg-[#0B0F19] hover:bg-red-950/40 text-slate-400 hover:text-red-300 border border-[#232E47] transition">
+              Disconnect Cloud
+            </button>
+            <button type="button" onclick="saveCustomFirebaseConfig()" class="min-h-[36px] px-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition">
+              Save Firebase Config
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-300 pt-2 border-t border-[#232E47]">
@@ -703,6 +749,39 @@
     </div>
   </div>
 
+  <!-- Past Completed Workouts Viewer Modal -->
+  <div id="pastLogsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm px-3 sm:px-4 py-6">
+    <div class="bg-[#131A2A] border border-[#232E47] rounded-2xl max-w-lg w-full max-h-[85dvh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-[#232E47] flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            Workout History
+          </span>
+          <h3 class="text-base font-extrabold text-white mt-1">Previously Completed Workouts</h3>
+        </div>
+        <button type="button" onclick="closePastLogsModal()" class="w-8 h-8 rounded-lg bg-[#0B0F19] text-slate-400 hover:text-white flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="px-4 pt-3 pb-2 border-b border-[#232E47]/70 flex items-center gap-2 shrink-0">
+        <select id="pastLogsFilterSelect" onchange="renderPastLogsModal()" class="flex-1 min-h-[38px] bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+          <option value="ALL">All Completed Sessions</option>
+          <option value="SA">SA — Delts &amp; Arms</option>
+          <option value="LA">LA — Lower A</option>
+          <option value="UA">UA — Upper A</option>
+          <option value="LB">LB — Lower B</option>
+          <option value="UB">UB — Upper B</option>
+        </select>
+        <span id="pastLogsCountBadge" class="px-2.5 py-1.5 rounded-xl bg-[#0B0F19] border border-[#232E47] font-mono text-xs font-bold text-emerald-400 shrink-0">
+          0 Logs
+        </span>
+      </div>
+
+      <div id="pastLogsListContainer" class="p-4 overflow-y-auto space-y-3 custom-scrollbar flex-1">
+        <!-- Completed sessions rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300">
     <div class="bg-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 whitespace-nowrap">
@@ -715,7 +794,7 @@
   <!-- Firebase + App Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // ==================== PWA MANIFEST INJECTION ====================
@@ -903,6 +982,7 @@
 
     const LOCAL_STORAGE_KEY = 'workout_log_pwa_state_v2';
     const SYNC_META_STORAGE_KEY = 'workout_log_pwa_sync_meta_v2';
+    const CUSTOM_FB_CONFIG_KEY = 'workout_log_custom_firebase_cfg_v1';
 
     // ==================== SAFE STORAGE & GLOBAL CRASH GUARD ====================
     const memoryStorageFallback = {};
@@ -921,13 +1001,13 @@
     }
 
     function safeStorageSet(key, value) {
-      memoryStorageFallback[key] = value;
+      memoryStorageFallback[key] = String(value);
       try {
         if (typeof window !== 'undefined' && window.localStorage) {
-          window.localStorage.setItem(key, value);
+          window.localStorage.setItem(key, String(value));
         }
       } catch (e) {
-        // Sandboxed iframe / quota fallback
+        // Ignore quota or sandbox security errors
       }
     }
 
@@ -938,88 +1018,58 @@
           window.localStorage.removeItem(key);
         }
       } catch (e) {
-        // Ignore storage errors
+        // Ignore sandbox security errors
       }
     }
 
-    function showCrashRecoveryBanner(message) {
-      try {
-        const banner = document.getElementById('crashRecoveryBanner');
-        const msgEl = document.getElementById('crashRecoveryMsg');
-        if (msgEl && message) msgEl.textContent = String(message);
-        if (banner) banner.classList.remove('hidden');
-      } catch (e) {}
-    }
-
-    function resetCorruptCache() {
-      safeStorageRemove(LOCAL_STORAGE_KEY);
-      safeStorageRemove(SYNC_META_STORAGE_KEY);
-      state = createFreshDefaultState();
-      syncMeta = {
-        pendingSync: false,
-        pendingChangeCount: 0,
-        lastSyncedAt: null,
-        lastUpdatedLocalAt: null
-      };
-      ensureDraftsInitialized();
+    function showCrashRecovery(message) {
       const banner = document.getElementById('crashRecoveryBanner');
-      if (banner) banner.classList.add('hidden');
-      renderAll();
-      refreshSyncUI();
-      showToast('Cache cleared & baseline restored!');
+      const msgEl = document.getElementById('crashRecoveryMsg');
+      if (banner && msgEl) {
+        msgEl.textContent = message || 'Recovered automatically using safe defaults.';
+        banner.classList.remove('hidden');
+      }
     }
 
     window.addEventListener('error', (event) => {
-      console.error('Captured runtime error:', event.error || event.message);
-      showCrashRecoveryBanner(event.message || 'Unexpected runtime error caught safely.');
+      console.error('Runtime error caught:', event.error || event.message);
+      showCrashRecovery(event.message || 'Unexpected runtime error caught.');
     });
 
     window.addEventListener('unhandledrejection', (event) => {
-      console.warn('Captured unhandled promise rejection:', event.reason);
-      // Do not crash UI on background network/Firebase rejection
+      console.error('Unhandled promise rejection:', event.reason);
     });
 
-    function createFreshDefaultState() {
-      return {
-        activeTab: 'today',
-        selectedSession: 'SA',
-        userManuallySelectedSession: false,
-        readiness: 'Normal',
-        lateSkipPolicy: 'roll',
-        features: {
-          inbody: false,
-          rir: false,
-          plateCalc: false,
-          prMilestones: true,
-          setupCues: false
-        },
-        program: JSON.parse(JSON.stringify(DEFAULT_PROGRAM)),
-        warmups: JSON.parse(JSON.stringify(DEFAULT_WARMUPS)),
-        warmupChecked: {},
-        drafts: {},
-        history: JSON.parse(JSON.stringify(INITIAL_HISTORY)),
-        inbodyLogs: [],
-        scheduleOverrides: {},
-        lastSkipAction: null
-      };
-    }
-
-    // ==================== APPLICATION STATE ====================
-    let state = createFreshDefaultState();
-
-    // ==================== OFFLINE-FIRST QUEUE & DUAL PERSISTENCE ====================
+    // ==================== APPLICATION STATE & OFFLINE SYNC ENGINE ====================
     let db = null;
     let auth = null;
     let currentUser = null;
-    let isSyncing = false;
-    let offlineToastShownThisDrop = false;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'workout-log-app';
 
     let syncMeta = {
       pendingSync: false,
       pendingChangeCount: 0,
-      lastSyncedAt: null,
-      lastUpdatedLocalAt: null
+      lastSyncedAt: null
+    };
+
+    let state = {
+      program: JSON.parse(JSON.stringify(DEFAULT_PROGRAM)),
+      warmups: JSON.parse(JSON.stringify(DEFAULT_WARMUPS)),
+      history: JSON.parse(JSON.stringify(INITIAL_HISTORY)),
+      activeSessionKey: 'SA',
+      drafts: {},
+      warmupChecked: {},
+      readiness: 'Normal',
+      schedule: [],
+      lateSkipPolicy: 'roll',
+      skippedToday: null,
+      features: {
+        prMilestones: true,
+        inbody: false,
+        rir: false,
+        plateCalc: false,
+        setupCues: false
+      },
+      inbodyLogs: []
     };
 
     function loadSyncMeta() {
@@ -1027,138 +1077,166 @@
         const raw = safeStorageGet(SYNC_META_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            syncMeta = { ...syncMeta, ...parsed };
-          }
+          syncMeta = {
+            pendingSync: Boolean(parsed.pendingSync),
+            pendingChangeCount: Number(parsed.pendingChangeCount) || 0,
+            lastSyncedAt: parsed.lastSyncedAt || null
+          };
         }
       } catch (e) {
-        console.warn('Sync meta read warning:', e);
+        syncMeta = { pendingSync: false, pendingChangeCount: 0, lastSyncedAt: null };
       }
     }
 
     function saveSyncMeta() {
-      try {
-        safeStorageSet(SYNC_META_STORAGE_KEY, JSON.stringify(syncMeta));
-      } catch (e) {
-        console.warn('Sync meta write warning:', e);
-      }
-    }
-
-    function formatSyncTime(isoStr) {
-      if (!isoStr) return '';
-      try {
-        const d = new Date(isoStr);
-        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      } catch (e) {
-        return '';
-      }
+      safeStorageSet(SYNC_META_STORAGE_KEY, JSON.stringify(syncMeta));
     }
 
     function refreshSyncUI() {
       const pill = document.getElementById('syncStatusPill');
-      const btn = document.getElementById('manualSyncBtn');
-      const btnLabel = document.getElementById('syncBtnLabel');
-      const btnIcon = document.getElementById('syncBtnIcon');
-      if (!pill || !btn || !btnLabel) return;
+      const syncBtn = document.getElementById('manualSyncBtn');
+      const syncLabel = document.getElementById('syncBtnLabel');
+      if (!pill || !syncBtn || !syncLabel) return;
 
       const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
-      const hasCloud = !!(db && currentUser);
-      const pendingCount = Number(syncMeta.pendingChangeCount) || 0;
-      const hasPendingChanges = !!syncMeta.pendingSync && pendingCount > 0;
+      const hasCloud = Boolean(db && currentUser);
+      const pendingCount = syncMeta.pendingChangeCount || 0;
+      const hasPending = Boolean(syncMeta.pendingSync && pendingCount > 0);
 
-      if (isSyncing) {
-        pill.textContent = 'Syncing...';
-        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0';
-        btn.classList.remove('hidden');
-        btn.classList.add('flex');
-        btnLabel.textContent = 'Syncing';
-        if (btnIcon) btnIcon.classList.add('animate-spin');
-        return;
+      if (hasPending) {
+        syncBtn.classList.remove('hidden');
+        syncBtn.classList.add('inline-flex');
+        syncLabel.textContent = `Sync Now (${pendingCount})`;
+      } else {
+        syncBtn.classList.add('hidden');
+        syncBtn.classList.remove('inline-flex');
       }
-
-      if (btnIcon) btnIcon.classList.remove('animate-spin');
-
-      // Show "Sync Now" button ONLY when there are pending unsynced changes
-      if (hasPendingChanges) {
-        btn.classList.remove('hidden');
-        btn.classList.add('flex');
-        btnLabel.textContent = `Sync Now (${pendingCount})`;
-
-        if (!isOnline) {
-          pill.textContent = `Offline · ${pendingCount} Pending`;
-          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 shrink-0';
-          btn.className = 'min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 text-amber-200 border border-amber-500/45 flex items-center gap-1.5 transition shrink-0';
-        } else {
-          pill.textContent = `Unsynced (${pendingCount})`;
-          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 shrink-0';
-          btn.className = 'min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 border border-amber-300 flex items-center gap-1.5 shadow-md shadow-amber-500/20 transition shrink-0';
-        }
-        return;
-      }
-
-      // Zero pending changes -> completely hide the "Sync Now" button
-      btn.classList.add('hidden');
-      btn.classList.remove('flex');
 
       if (!isOnline) {
-        pill.textContent = 'Offline · Local';
-        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-amber-300 border border-amber-500/30 shrink-0';
-      } else {
-        const timeStr = syncMeta.lastSyncedAt ? ` · ${formatSyncTime(syncMeta.lastSyncedAt)}` : '';
-        pill.textContent = hasCloud ? `Synced${timeStr}` : `Local Ready${timeStr}`;
+        pill.textContent = hasPending ? `Offline · ${pendingCount} Queued` : 'Offline · Local';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 shrink-0';
+      } else if (hasPending) {
+        pill.textContent = `${pendingCount} Unsynced`;
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 shrink-0';
+      } else if (hasCloud) {
+        pill.textContent = 'Cloud Synced';
         pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0';
+      } else {
+        pill.textContent = 'Local Synced';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0';
+      }
+    }
+
+    async function pushStateToCloud(silent = false) {
+      if (!db || !currentUser) return false;
+      try {
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'workout-log-pwa';
+        const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'workoutData', 'mainState');
+        await setDoc(ref, { payload: JSON.stringify(state), updatedAt: Date.now() });
+        syncMeta.pendingSync = false;
+        syncMeta.pendingChangeCount = 0;
+        syncMeta.lastSyncedAt = new Date().toISOString();
+        saveSyncMeta();
+        refreshSyncUI();
+        if (!silent) showToast('Synced to cloud');
+        return true;
+      } catch (e) {
+        console.warn('Cloud push deferred:', e);
+        return false;
+      }
+    }
+
+    async function manualSyncNow() {
+      const icon = document.getElementById('syncBtnIcon');
+      if (icon) icon.classList.add('animate-spin');
+
+      try {
+        safeStorageSet(LOCAL_STORAGE_KEY, JSON.stringify(state));
+
+        if (!navigator.onLine) {
+          refreshSyncUI();
+          showToast('Offline — changes safely queued locally');
+          return;
+        }
+
+        if (db && currentUser) {
+          const ok = await pushStateToCloud(true);
+          if (ok) {
+            showToast('All queued changes synced to cloud!');
+          } else {
+            showToast('Cloud busy — kept queued locally');
+          }
+        } else {
+          syncMeta.pendingSync = false;
+          syncMeta.pendingChangeCount = 0;
+          syncMeta.lastSyncedAt = new Date().toISOString();
+          saveSyncMeta();
+          refreshSyncUI();
+          showToast('Local data verified & synced!');
+        }
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
       }
     }
 
     async function initDualPersistence() {
       loadSyncMeta();
       loadFromLocalStorage();
-      ensureDraftsInitialized();
-      renderAll();
       refreshSyncUI();
 
-      window.addEventListener('online', () => {
-        offlineToastShownThisDrop = false;
-        refreshSyncUI();
-        if (syncMeta.pendingSync && syncMeta.pendingChangeCount > 0) {
-          if (db && currentUser) {
-            pushStateToCloud(false);
-          } else {
-            showToast(`Back online! ${syncMeta.pendingChangeCount} local change(s) ready — tap Sync Now.`);
+      try {
+        let firebaseConfig = null;
+        let isBuiltInEnv = false;
+
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          firebaseConfig = JSON.parse(__firebase_config);
+          isBuiltInEnv = true;
+        } else {
+          const savedCustomCfg = safeStorageGet(CUSTOM_FB_CONFIG_KEY);
+          if (savedCustomCfg) {
+            firebaseConfig = JSON.parse(savedCustomCfg);
           }
         }
-      });
 
-      window.addEventListener('offline', () => {
-        refreshSyncUI();
-        showToast('No signal — changes save locally until you tap Sync Now.');
-      });
+        if (firebaseConfig && typeof firebaseConfig === 'object' && firebaseConfig.apiKey) {
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
 
-      try {
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          const firebaseConfig = JSON.parse(__firebase_config);
-          if (firebaseConfig && typeof firebaseConfig === 'object' && firebaseConfig.apiKey) {
-            const app = initializeApp(firebaseConfig);
-            auth = getAuth(app);
-            db = getFirestore(app);
+          // Handle mobile Safari redirect return if Google OAuth used redirect
+          try {
+            const redirectRes = await getRedirectResult(auth);
+            if (redirectRes && redirectRes.user) {
+              showToast(`Signed in as ${redirectRes.user.displayName || redirectRes.user.email}`);
+            }
+          } catch (redErr) {
+            console.warn('Redirect result check:', redErr);
+          }
 
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-              await signInWithCustomToken(auth, __initial_auth_token);
-            } else {
-              await signInAnonymously(auth);
+          onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+              // Fall back to custom token or anonymous sign-in only if no user is signed in
+              try {
+                if (isBuiltInEnv && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                  await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                  await signInAnonymously(auth);
+                }
+              } catch (authErr) {
+                console.warn('Fallback auth skipped:', authErr);
+              }
+              return;
             }
 
-            onAuthStateChanged(auth, async (user) => {
-              if (!user) return;
-              currentUser = user;
-              if (syncMeta.pendingSync && syncMeta.pendingChangeCount > 0 && navigator.onLine) {
-                await pushStateToCloud(true);
-              } else {
-                await loadFromFirestore();
-              }
-              refreshSyncUI();
-            });
-          }
+            currentUser = user;
+            updateCloudBadgeUI();
+            if (syncMeta.pendingSync && syncMeta.pendingChangeCount > 0 && navigator.onLine) {
+              await pushStateToCloud(true);
+            } else {
+              await loadFromFirestore();
+            }
+            refreshSyncUI();
+          });
         }
       } catch (err) {
         console.warn('Running in standalone offline-first local mode:', err);
@@ -1166,1091 +1244,1083 @@
         currentUser = null;
         refreshSyncUI();
       }
+      updateCloudBadgeUI();
+    }
+
+    function updateCloudBadgeUI() {
+      const badge = document.getElementById('cloudConfigBadge');
+      const nameEl = document.getElementById('googleAccountName');
+      const emailEl = document.getElementById('googleAccountEmail');
+      const signInBtn = document.getElementById('googleSignInBtn');
+      const signOutBtn = document.getElementById('googleSignOutBtn');
+      const cfgInput = document.getElementById('customFirebaseConfigInput');
+
+      const savedCfg = safeStorageGet(CUSTOM_FB_CONFIG_KEY);
+      if (cfgInput && savedCfg && !cfgInput.value) {
+        cfgInput.value = savedCfg;
+      }
+
+      if (!badge) return;
+      const isGoogleUser = Boolean(currentUser && !currentUser.isAnonymous && currentUser.providerData?.some(p => p.providerId === 'google.com'));
+
+      if (isGoogleUser) {
+        badge.textContent = 'Google Cloud Active';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0';
+        if (nameEl) nameEl.textContent = currentUser.displayName || 'Google Account Connected';
+        if (emailEl) emailEl.textContent = currentUser.email || `UID: ${currentUser.uid}`;
+        if (signInBtn) signInBtn.classList.add('hidden');
+        if (signOutBtn) signOutBtn.classList.remove('hidden');
+      } else if (db && currentUser) {
+        badge.textContent = 'Anonymous Cloud';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0';
+        if (nameEl) nameEl.textContent = 'Guest / Anonymous Cloud Session';
+        if (emailEl) emailEl.textContent = 'Sign in with Google to sync across iPhone & MacBook';
+        if (signInBtn) signInBtn.classList.remove('hidden');
+        if (signOutBtn) signOutBtn.classList.add('hidden');
+      } else {
+        badge.textContent = 'Local Only';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0';
+        if (nameEl) nameEl.textContent = 'Not signed in with Google';
+        if (emailEl) emailEl.textContent = 'Save Firebase config below, then sign in with Google';
+        if (signInBtn) signInBtn.classList.remove('hidden');
+        if (signOutBtn) signOutBtn.classList.add('hidden');
+      }
+    }
+
+    async function signInWithGoogleAccount() {
+      if (!auth) {
+        showToast('Save your Firebase Web App config JSON first');
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const result = await signInWithPopup(auth, provider);
+        if (result && result.user) {
+          currentUser = result.user;
+          updateCloudBadgeUI();
+          await loadFromFirestore();
+          refreshSyncUI();
+          showToast(`Signed in as ${result.user.displayName || result.user.email}`);
+        }
+      } catch (err) {
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+          try {
+            const provider = new GoogleAuthProvider();
+            await signInWithRedirect(auth, provider);
+          } catch (redErr) {
+            showToast('Enable Google Sign-In in Firebase Console → Authentication');
+          }
+        } else {
+          console.error('Google Sign-In error:', err);
+          showToast(err?.message || 'Google Sign-In failed — check Firebase Auth settings');
+        }
+      }
+    }
+
+    async function signOutGoogleAccount() {
+      if (!auth) return;
+      try {
+        await signOut(auth);
+        currentUser = null;
+        updateCloudBadgeUI();
+        refreshSyncUI();
+        showToast('Signed out of Google account');
+      } catch (e) {
+        showToast('Error signing out');
+      }
+    }
+
+    async function saveCustomFirebaseConfig() {
+      const raw = document.getElementById('customFirebaseConfigInput').value.trim();
+      if (!raw) {
+        showToast('Paste your Firebase config JSON first');
+        return;
+      }
+      try {
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast('Config must include apiKey and projectId');
+          return;
+        }
+        safeStorageSet(CUSTOM_FB_CONFIG_KEY, JSON.stringify(parsed));
+        showToast('Cloud config saved — connecting...');
+        setTimeout(() => window.location.reload(), 450);
+      } catch (e) {
+        showToast('Invalid JSON format — paste valid Firebase config JSON');
+      }
+    }
+
+    function clearCustomFirebaseConfig() {
+      safeStorageRemove(CUSTOM_FB_CONFIG_KEY);
+      db = null;
+      currentUser = null;
+      updateCloudBadgeUI();
+      refreshSyncUI();
+      showToast('Disconnected custom cloud — using local device storage');
     }
 
     function loadFromLocalStorage() {
       try {
         const raw = safeStorageGet(LOCAL_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          mergeLoadedState(parsed);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state = {
+            ...state,
+            ...parsed,
+            program: { ...DEFAULT_PROGRAM, ...(parsed.program || {}) },
+            warmups: { ...DEFAULT_WARMUPS, ...(parsed.warmups || {}) },
+            features: { ...state.features, ...(parsed.features || {}) },
+            history: Array.isArray(parsed.history) ? parsed.history : state.history,
+            inbodyLogs: Array.isArray(parsed.inbodyLogs) ? parsed.inbodyLogs : []
+          };
         }
       } catch (e) {
-        console.warn('Local storage read warning — resetting corrupt local entry:', e);
-        safeStorageRemove(LOCAL_STORAGE_KEY);
+        console.warn('LocalStorage read failed, using defaults:', e);
       }
     }
 
     async function loadFromFirestore() {
-      if (!db || !currentUser || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
+      if (!db || !currentUser) return;
       try {
-        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'workoutState', 'main');
-        const snap = await getDoc(docRef);
-        if (snap.exists()) {
-          mergeLoadedState(snap.data());
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'workout-log-pwa';
+        const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'workoutData', 'mainState');
+        const snap = await getDoc(ref);
+        if (snap.exists() && snap.data().payload) {
+          const parsed = JSON.parse(snap.data().payload);
+          state = {
+            ...state,
+            ...parsed,
+            program: { ...DEFAULT_PROGRAM, ...(parsed.program || {}) },
+            warmups: { ...DEFAULT_WARMUPS, ...(parsed.warmups || {}) },
+            features: { ...state.features, ...(parsed.features || {}) },
+            history: Array.isArray(parsed.history) ? parsed.history : state.history,
+            inbodyLogs: Array.isArray(parsed.inbodyLogs) ? parsed.inbodyLogs : []
+          };
           safeStorageSet(LOCAL_STORAGE_KEY, JSON.stringify(state));
           syncMeta.pendingSync = false;
           syncMeta.pendingChangeCount = 0;
-          syncMeta.lastSyncedAt = new Date().toISOString();
           saveSyncMeta();
-          ensureDraftsInitialized();
           renderAll();
         } else {
-          await pushStateToCloud(true);
+          await saveState(true);
         }
       } catch (e) {
-        console.warn('Firestore read warning:', e);
+        console.warn('Firestore load fallback to local:', e);
       }
     }
 
-    function mergeLoadedState(parsed) {
-      if (!parsed || typeof parsed !== 'object') return;
-      if (parsed.features && typeof parsed.features === 'object') {
-        state.features = { ...state.features, ...parsed.features };
-      }
-      if (parsed.program && typeof parsed.program === 'object') {
-        SESSION_KEYS.forEach(k => {
-          if (parsed.program[k] && Array.isArray(parsed.program[k].exercises)) {
-            state.program[k] = {
-              ...DEFAULT_PROGRAM[k],
-              ...parsed.program[k],
-              exercises: parsed.program[k].exercises
-            };
-          }
-        });
-      }
-      if (parsed.warmups && typeof parsed.warmups === 'object') {
-        state.warmups = {
-          upper: Array.isArray(parsed.warmups.upper) ? parsed.warmups.upper : DEFAULT_WARMUPS.upper,
-          lower: Array.isArray(parsed.warmups.lower) ? parsed.warmups.lower : DEFAULT_WARMUPS.lower
-        };
-      }
-      if (parsed.warmupChecked && typeof parsed.warmupChecked === 'object') {
-        state.warmupChecked = parsed.warmupChecked;
-      }
-      if (parsed.drafts && typeof parsed.drafts === 'object') {
-        state.drafts = parsed.drafts;
-      }
-      if (Array.isArray(parsed.history) && parsed.history.length > 0) {
-        state.history = parsed.history;
-      }
-      if (Array.isArray(parsed.inbodyLogs)) {
-        state.inbodyLogs = parsed.inbodyLogs;
-      }
-      if (parsed.scheduleOverrides && typeof parsed.scheduleOverrides === 'object') {
-        state.scheduleOverrides = parsed.scheduleOverrides;
-      }
-      if (parsed.lastSkipAction && typeof parsed.lastSkipAction === 'object') {
-        state.lastSkipAction = parsed.lastSkipAction;
-      }
-      if (typeof parsed.lateSkipPolicy === 'string') {
-        state.lateSkipPolicy = parsed.lateSkipPolicy;
-      }
-      if (typeof parsed.readiness === 'string') {
-        state.readiness = parsed.readiness;
-      }
-      if (typeof parsed.selectedSession === 'string' && SESSION_KEYS.includes(parsed.selectedSession)) {
-        state.selectedSession = parsed.selectedSession;
-      }
-    }
-
-    async function pushStateToCloud(silent = false) {
-      if (!db || !currentUser || (typeof navigator !== 'undefined' && !navigator.onLine)) return false;
-      try {
-        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'workoutState', 'main');
-        await setDoc(docRef, JSON.parse(JSON.stringify(state)));
-        syncMeta.pendingSync = false;
-        syncMeta.pendingChangeCount = 0;
-        syncMeta.lastSyncedAt = new Date().toISOString();
-        saveSyncMeta();
-        refreshSyncUI();
-        if (!silent) {
-          showToast('Synced all local changes!');
-        }
-        return true;
-      } catch (e) {
-        console.warn('Cloud sync deferred:', e);
-        syncMeta.pendingSync = true;
-        saveSyncMeta();
-        refreshSyncUI();
-        return false;
-      }
-    }
-
-    async function persistState() {
-      // 1. Always write immediately to safe local storage
+    async function saveState(skipCloud = false) {
       safeStorageSet(LOCAL_STORAGE_KEY, JSON.stringify(state));
 
+      if (skipCloud) {
+        refreshSyncUI();
+        return;
+      }
+
       const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+      if (db && currentUser && isOnline) {
+        const ok = await pushStateToCloud(true);
+        if (ok) return;
+      }
+
       syncMeta.pendingSync = true;
-      syncMeta.pendingChangeCount = (Number(syncMeta.pendingChangeCount) || 0) + 1;
-      syncMeta.lastUpdatedLocalAt = new Date().toISOString();
+      syncMeta.pendingChangeCount = (syncMeta.pendingChangeCount || 0) + 1;
       saveSyncMeta();
       refreshSyncUI();
-
-      // 2. If offline, keep queued locally so Sync Now button stays visible until synced
-      if (!isOnline) {
-        if (!offlineToastShownThisDrop) {
-          offlineToastShownThisDrop = true;
-          showToast('No signal — saved locally. Tap Sync Now when online.');
-        }
-        return;
-      }
-
-      // 3. If online with Firestore active, sync in background and hide Sync Now once complete
-      if (db && currentUser) {
-        await pushStateToCloud(true);
-      }
     }
 
-    async function manualSyncNow() {
-      const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
-      if (!isOnline) {
-        refreshSyncUI();
-        showToast('Still offline — changes stay safely queued on your device.');
-        return;
-      }
-
-      isSyncing = true;
-      refreshSyncUI();
-
-      try {
-        safeStorageSet(LOCAL_STORAGE_KEY, JSON.stringify(state));
-
-        if (db && currentUser) {
-          const ok = await pushStateToCloud(true);
-          if (ok) {
-            showToast('Synced! All changes updated.');
-          } else {
-            showToast('Network unstable — changes remain queued locally.');
-          }
-        } else {
-          await new Promise(r => setTimeout(r, 260));
-          syncMeta.pendingSync = false;
-          syncMeta.pendingChangeCount = 0;
-          syncMeta.lastSyncedAt = new Date().toISOString();
-          saveSyncMeta();
-          showToast('Local changes synced & verified!');
-        }
-      } finally {
-        isSyncing = false;
-        refreshSyncUI();
-      }
+    function resetCorruptCache() {
+      safeStorageRemove(LOCAL_STORAGE_KEY);
+      safeStorageRemove(SYNC_META_STORAGE_KEY);
+      safeStorageRemove(CUSTOM_FB_CONFIG_KEY);
+      window.location.reload();
     }
 
-    // ==================== DATE & SMART MUSCLE-SPACING SCHEDULER ====================
-    function getTodayDateString() {
-      const now = new Date();
-      return formatDateISO(now);
-    }
-
-    function formatDateISO(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-
-    function getMondayOfWeek(refDate) {
-      const d = new Date(refDate);
-      const day = d.getDay(); // 0=Sun, 1=Mon...
-      // If today is Saturday Dec 5, 2026 and UB is already logged, or Sunday Dec 6 (Rest),
-      // let's check whether the current week's 5 workouts are already complete so we show the upcoming Monday week cleanly!
-      const diffToMonday = day === 0 ? -6 : 1 - day;
-      d.setDate(d.getDate() + diffToMonday);
-      d.setHours(0, 0, 0, 0);
-      return d;
-    }
-
-    // Computes the 7-day rolling schedule (Mon–Sun) enforcing:
-    // 1. Sunday ALWAYS locked Rest
-    // 2. Upper-body spacing: SA, UA, UB are treated as one upper-body fatigue group (never SA right before UA/UB, never UA & UB back-to-back)
-    // 3. Lower-body spacing: LA and LB never back-to-back
-    // 4. Wednesday recovery buffer absorbs Mon/Tue skips automatically
-    function computeRollingWeekSchedule() {
-      const now = new Date();
-      const todayStr = formatDateISO(now);
-      let monday = getMondayOfWeek(now);
-
-      // Check if all 5 sessions of this calendar week (Mon..Sat) are already logged in history
-      const weekEnd = new Date(monday);
-      weekEnd.setDate(monday.getDate() + 6);
-      const monStr = formatDateISO(monday);
-      const sunStr = formatDateISO(weekEnd);
-
-      const completedThisWeek = state.history.filter(h => h.date >= monStr && h.date <= sunStr);
-      const uniqueSessionsDone = new Set(completedThisWeek.map(h => h.session));
-
-      // If all 5 sessions (SA, LA, UA, LB, UB) are already completed for this week (e.g., Sat Dec 5 after UB is logged, or Sun Dec 6),
-      // advance the rolling schedule preview to Monday Dec 7 so the user sees their active upcoming week!
-      if (uniqueSessionsDone.size >= 5 && (now.getDay() === 6 || now.getDay() === 0)) {
-        monday.setDate(monday.getDate() + 7);
-      }
-
-      const days = [];
-      const baseSlots = [
-        { offset: 0, dayName: 'Monday', defaultSession: 'SA' },
-        { offset: 1, dayName: 'Tuesday', defaultSession: 'LA' },
-        { offset: 2, dayName: 'Wednesday', defaultSession: 'RECOVERY' },
-        { offset: 3, dayName: 'Thursday', defaultSession: 'UA' },
-        { offset: 4, dayName: 'Friday', defaultSession: 'LB' },
-        { offset: 5, dayName: 'Saturday', defaultSession: 'UB' },
-        { offset: 6, dayName: 'Sunday', defaultSession: 'REST' }
+    // ==================== SCHEDULE & SMART MUSCLE-SPACING ENGINE ====================
+    function getDefaultWeekSchedule() {
+      return [
+        { dayIndex: 0, dayLabel: 'Mon', dateStr: 'Dec 7', slotType: 'workout', sessionKey: 'SA', status: 'upcoming' },
+        { dayIndex: 1, dayLabel: 'Tue', dateStr: 'Dec 8', slotType: 'workout', sessionKey: 'LA', status: 'upcoming' },
+        { dayIndex: 2, dayLabel: 'Wed', dateStr: 'Dec 9', slotType: 'recovery', sessionKey: null, status: 'recovery' },
+        { dayIndex: 3, dayLabel: 'Thu', dateStr: 'Dec 10', slotType: 'workout', sessionKey: 'UA', status: 'upcoming' },
+        { dayIndex: 4, dayLabel: 'Fri', dateStr: 'Dec 11', slotType: 'workout', sessionKey: 'LB', status: 'upcoming' },
+        { dayIndex: 5, dayLabel: 'Sat', dateStr: 'Dec 12', slotType: 'workout', sessionKey: 'UB', status: 'upcoming' },
+        { dayIndex: 6, dayLabel: 'Sun', dateStr: 'Dec 13', slotType: 'rest', sessionKey: null, status: 'locked_rest' }
       ];
-
-      for (const slot of baseSlots) {
-        const d = new Date(monday);
-        d.setDate(monday.getDate() + slot.offset);
-        const dateStr = formatDateISO(d);
-        const override = state.scheduleOverrides[dateStr];
-        const logged = state.history.find(h => h.date === dateStr);
-
-        days.push({
-          dateStr,
-          dateObj: d,
-          displayDate: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-          dayName: slot.dayName,
-          isToday: dateStr === todayStr,
-          isPast: dateStr < todayStr,
-          session: logged ? logged.session : slot.defaultSession,
-          status: logged ? 'completed' : (override && override.status === 'skipped' ? 'skipped' : (slot.defaultSession === 'REST' ? 'rest_locked' : (slot.defaultSession === 'RECOVERY' ? 'recovery' : 'scheduled'))),
-          shiftNote: ''
-        });
-      }
-
-      // Apply Smart Skip Re-arrangement if any training day in this week is marked 'skipped'
-      const skippedIndices = days.map((d, idx) => d.status === 'skipped' ? idx : -1).filter(idx => idx !== -1);
-
-      if (skippedIndices.length > 0) {
-        // Collect uncompleted sessions that were displaced from skipped days
-        const displacedQueue = [];
-        skippedIndices.forEach(idx => {
-          const orig = baseSlots[idx].defaultSession;
-          if (SESSION_KEYS.includes(orig)) {
-            displacedQueue.push(orig);
-          }
-        });
-
-        // Re-assign remaining non-past, non-skipped days (excluding Sunday idx 6) respecting muscle spacing
-        for (let i = 0; i < 6; i++) {
-          if (days[i].status === 'completed' || days[i].status === 'skipped') continue;
-          if (days[i].isPast) continue;
-
-          if (displacedQueue.length > 0) {
-            const candidate = displacedQueue[0];
-            const prevDay = i > 0 ? days[i - 1] : null;
-            const nextDay = i < 5 ? days[i + 1] : null;
-
-            const isConflict = checkMuscleConflict(candidate, prevDay, nextDay);
-            if (!isConflict) {
-              const assigned = displacedQueue.shift();
-              days[i].session = assigned;
-              days[i].status = 'scheduled';
-              days[i].shiftNote = `Shifted (${assigned}) with muscle spacing`;
-            }
-          }
-        }
-
-        // Handle any remaining late-week displaced sessions (Thu–Sat skips)
-        if (displacedQueue.length > 0) {
-          days[6].shiftNote = state.lateSkipPolicy === 'roll'
-            ? `Sunday Locked Rest · ${displacedQueue.join(', ')} rolls to Monday`
-            : `Sunday Locked Rest · ${displacedQueue.join(', ')} dropped for week`;
-        }
-      }
-
-      // Mark the very first upcoming 'scheduled' day as 'next_up'
-      const nextIdx = days.findIndex(d => d.status === 'scheduled');
-      if (nextIdx !== -1) {
-        days[nextIdx].isNextUp = true;
-      }
-
-      return days;
     }
 
-    function checkMuscleConflict(candidateKey, prevDay, nextDay) {
-      if (!SESSION_KEYS.includes(candidateKey)) return false;
-      const candGroup = state.program[candidateKey]?.group;
-
-      // Check previous day
-      if (prevDay && prevDay.status !== 'skipped' && SESSION_KEYS.includes(prevDay.session)) {
-        const prevGroup = state.program[prevDay.session]?.group;
-        // Never back-to-back lower body (LA + LB)
-        if (candGroup === 'lower' && prevGroup === 'lower') return true;
-        // Never back-to-back heavy upper (UA + UB) or SA immediately followed by UA/UB
-        if (candGroup === 'upper' && prevGroup === 'upper') {
-          if (prevDay.session === 'SA' && (candidateKey === 'UA' || candidateKey === 'UB')) return true;
-          if ((prevDay.session === 'UA' && candidateKey === 'UB') || (prevDay.session === 'UB' && candidateKey === 'UA')) return true;
+    function ensureScheduleInitialized() {
+      if (!Array.isArray(state.schedule) || state.schedule.length !== 7) {
+        state.schedule = getDefaultWeekSchedule();
+      }
+      // Clear expired skip-undo banner if day rolled over
+      if (state.skippedToday) {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        if (state.skippedToday.date !== todayStr) {
+          state.skippedToday = null;
         }
       }
-
-      // Check next day if already fixed/completed
-      if (nextDay && (nextDay.status === 'completed' || nextDay.status === 'scheduled') && SESSION_KEYS.includes(nextDay.session)) {
-        const nextGroup = state.program[nextDay.session]?.group;
-        if (candGroup === 'lower' && nextGroup === 'lower') return true;
-        if (candGroup === 'upper' && nextGroup === 'upper') {
-          if (candidateKey === 'SA' && (nextDay.session === 'UA' || nextDay.session === 'UB')) return true;
-          if ((candidateKey === 'UA' && nextDay.session === 'UB') || (candidateKey === 'UB' && nextDay.session === 'UA')) return true;
-        }
-      }
-
-      return false;
     }
 
-    function ensureDraftsInitialized() {
-      const week = computeRollingWeekSchedule();
-      const nextDay = week.find(d => d.isNextUp || d.isToday);
-      if (nextDay && SESSION_KEYS.includes(nextDay.session) && !state.userManuallySelectedSession) {
-        state.selectedSession = nextDay.session;
+    function isValidMuscleSequence(sequence) {
+      // sequence is array of { dayIndex, sessionKey } for Mon-Sat (Sun is always Rest)
+      for (let i = 1; i < sequence.length; i++) {
+        const prev = sequence[i - 1];
+        const curr = sequence[i];
+        if (curr.dayIndex - prev.dayIndex === 1) {
+          const prevGrp = state.program[prev.sessionKey]?.group;
+          const currGrp = state.program[curr.sessionKey]?.group;
+          // No consecutive Lower days (LA + LB)
+          if (prevGrp === 'lower' && currGrp === 'lower') return false;
+          // No consecutive Upper days (SA/UA/UB adjacent, especially SA before UA/UB or UA/UB back-to-back)
+          if (prevGrp === 'upper' && currGrp === 'upper') return false;
+        }
+      }
+      return true;
+    }
+
+    function rearrangeRemainingWeek(skippedDayIdx) {
+      const days = state.schedule;
+      const targetSlot = days[skippedDayIdx];
+      if (!targetSlot || targetSlot.slotType !== 'workout') return;
+
+      const missedKey = targetSlot.sessionKey;
+      targetSlot.slotType = 'skipped';
+      targetSlot.status = 'skipped';
+      targetSlot.sessionKey = null;
+
+      // Collect remaining workout keys from skippedDayIdx + 1 through Saturday (index 5)
+      const remainingKeys = [missedKey];
+      for (let i = skippedDayIdx + 1; i <= 5; i++) {
+        if (days[i].slotType === 'workout' && days[i].sessionKey) {
+          remainingKeys.push(days[i].sessionKey);
+        }
       }
 
-      SESSION_KEYS.forEach(sKey => {
-        if (!state.drafts[sKey]) {
-          state.drafts[sKey] = {};
+      // Available days from skippedDayIdx + 1 through Saturday (index 5); Sunday (6) is locked Rest
+      const candidateDays = [];
+      for (let i = skippedDayIdx + 1; i <= 5; i++) {
+        candidateDays.push(i);
+      }
+
+      // Early week (Mon/Tue skipped): Wednesday recovery buffer absorbs shift so all workouts fit by Saturday
+      const bestAssignment = [];
+      let keyIdx = 0;
+
+      // Prior day before skippedDayIdx that still has a workout
+      let anchorDay = null;
+      for (let i = skippedDayIdx - 1; i >= 0; i--) {
+        if (days[i].slotType === 'workout' && days[i].sessionKey) {
+          anchorDay = { dayIndex: i, sessionKey: days[i].sessionKey };
+          break;
         }
-        state.program[sKey].exercises.forEach(ex => {
-          if (!state.drafts[sKey][ex.id]) {
-            state.drafts[sKey][ex.id] = {
-              weight: ex.weight,
-              sets: ex.sets,
-              reps: ex.reps,
-              status: 'pending', // 'pending' | 'done' | 'skipped'
-              formImproved: false,
-              rir: '2 RIR',
-              note: ''
-            };
-          }
-        });
+      }
+
+      for (const dIdx of candidateDays) {
+        if (keyIdx >= remainingKeys.length) {
+          days[dIdx].slotType = 'recovery';
+          days[dIdx].status = 'recovery';
+          days[dIdx].sessionKey = null;
+          continue;
+        }
+
+        const nextKey = remainingKeys[keyIdx];
+        const testSeq = anchorDay ? [anchorDay, ...bestAssignment, { dayIndex: dIdx, sessionKey: nextKey }] : [...bestAssignment, { dayIndex: dIdx, sessionKey: nextKey }];
+
+        if (isValidMuscleSequence(testSeq)) {
+          bestAssignment.push({ dayIndex: dIdx, sessionKey: nextKey });
+          days[dIdx].slotType = 'workout';
+          days[dIdx].status = 'upcoming';
+          days[dIdx].sessionKey = nextKey;
+          keyIdx++;
+        } else {
+          // Insert recovery spacing day to protect upper/lower fatigue
+          days[dIdx].slotType = 'recovery';
+          days[dIdx].status = 'recovery';
+          days[dIdx].sessionKey = null;
+        }
+      }
+
+      // If any session couldn't fit before locked Sunday
+      if (keyIdx < remainingKeys.length && state.lateSkipPolicy === 'roll') {
+        showToast(`Rolled ${remainingKeys.slice(keyIdx).join(', ')} to next Monday (Sunday locked)`);
+      }
+    }
+
+    function markTodaySkipped() {
+      ensureScheduleInitialized();
+      const idx = state.schedule.findIndex(d => d.slotType === 'workout' && d.sessionKey === state.activeSessionKey);
+      if (idx === -1) {
+        showToast('Select an active scheduled workout day first');
+        return;
+      }
+
+      const prevSchedule = JSON.parse(JSON.stringify(state.schedule));
+      const skippedKey = state.activeSessionKey;
+      rearrangeRemainingWeek(idx);
+
+      state.skippedToday = {
+        date: new Date().toISOString().slice(0, 10),
+        sessionKey: skippedKey,
+        previousSchedule: prevSchedule
+      };
+
+      // Advance activeSessionKey to next upcoming workout
+      const nextWorkout = state.schedule.find(d => d.slotType === 'workout' && d.status === 'upcoming');
+      if (nextWorkout) {
+        state.activeSessionKey = nextWorkout.sessionKey;
+      }
+
+      saveState();
+      renderAll();
+      showToast(`${skippedKey} skipped — schedule re-spaced`);
+    }
+
+    function undoSkipToday() {
+      if (!state.skippedToday || !state.skippedToday.previousSchedule) return;
+      state.schedule = state.skippedToday.previousSchedule;
+      state.activeSessionKey = state.skippedToday.sessionKey;
+      state.skippedToday = null;
+      saveState();
+      renderAll();
+      showToast('Skip undone — original schedule restored');
+    }
+
+    function resetWeeklySchedule() {
+      state.schedule = getDefaultWeekSchedule();
+      state.skippedToday = null;
+      state.activeSessionKey = 'SA';
+      saveState();
+      renderAll();
+      showToast('Default Mon–Sun schedule restored');
+    }
+
+    function updateLateSkipPolicy(policy) {
+      state.lateSkipPolicy = policy;
+      saveState();
+      showToast('Late-week skip policy updated');
+    }
+
+    // ==================== TODAY WORKOUT RENDERING & LOGGING ====================
+    function getDraftForExercise(ex) {
+      if (!state.drafts[ex.id]) {
+        state.drafts[ex.id] = {
+          weight: ex.weight,
+          sets: ex.sets,
+          reps: ex.reps,
+          done: false,
+          skipped: false,
+          formConfirmed: !ex.formPriority,
+          rir: '2 RIR',
+          note: ''
+        };
+      }
+      return state.drafts[ex.id];
+    }
+
+    function getExercisePRs(exId) {
+      let maxWeight = 0;
+      let maxVolume = 0;
+      state.history.forEach(h => {
+        const entry = h.entries?.[exId];
+        if (entry) {
+          if (entry.w > maxWeight) maxWeight = entry.w;
+          const vol = (entry.w || 0) * (entry.s || 0) * (entry.r || 0);
+          if (vol > maxVolume) maxVolume = vol;
+        }
       });
+      return { maxWeight, maxVolume };
     }
 
-    // ==================== NAVIGATION & UI RENDERING ====================
-    function switchTab(tabName) {
-      state.activeTab = tabName;
-      document.querySelectorAll('.screen-panel').forEach(el => el.classList.add('hidden'));
-      const activePanel = document.getElementById(`screen-${tabName}`);
-      if (activePanel) activePanel.classList.remove('hidden');
+    function renderTodayScreen() {
+      ensureScheduleInitialized();
+      const session = state.program[state.activeSessionKey] || state.program.SA;
+      const schedEntry = state.schedule.find(d => d.sessionKey === session.key);
 
-      // Show sticky timer bar only on Today screen
-      const timerBar = document.getElementById('stickyTimerBar');
-      if (timerBar) {
-        if (tabName === 'today') timerBar.classList.remove('hidden');
-        else timerBar.classList.add('hidden');
-      }
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isMatch = btn.getAttribute('data-tab') === tabName;
-        btn.className = btn.classList.contains('md:flex') || btn.closest('nav.hidden')
-          ? `nav-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${isMatch ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'}`
-          : `nav-btn min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${isMatch ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'}`;
-      });
-
-      if (tabName === 'schedule') renderScheduleScreen();
-      if (tabName === 'progress') renderProgressScreen();
-      if (tabName === 'program') renderProgramScreen();
-    }
-
-    function renderAll() {
-      updateFeatureVisibility();
-      renderTodayScreen();
-      renderScheduleScreen();
-      renderProgressScreen();
-      renderProgramScreen();
-      switchTab(state.activeTab);
-    }
-
-    function updateFeatureVisibility() {
-      // Header & Progress Streak card (Feature #4)
-      const headerStreak = document.getElementById('headerStreakPill');
-      const statStreak = document.getElementById('statStreakCard');
-      if (state.features.prMilestones) {
-        headerStreak.classList.remove('hidden');
-        headerStreak.classList.add('sm:flex');
-        statStreak.classList.remove('hidden');
+      // Undo Skip Banner
+      const undoBanner = document.getElementById('undoSkipBanner');
+      if (state.skippedToday) {
+        undoBanner.classList.remove('hidden');
+        document.getElementById('undoSkipTitle').textContent = `${state.skippedToday.sessionKey} marked skipped for today`;
       } else {
-        headerStreak.classList.add('hidden');
-        headerStreak.classList.remove('sm:flex');
-        statStreak.classList.add('hidden');
+        undoBanner.classList.add('hidden');
       }
 
-      // Session Readiness Bar (Feature #2)
+      document.getElementById('todaySessionBadge').textContent = schedEntry
+        ? `${schedEntry.dayLabel}, ${schedEntry.dateStr}`
+        : session.shortLabel;
+      document.getElementById('todayMuscleTag').textContent = session.muscleTag;
+      document.getElementById('todayWorkoutTitle').textContent = session.title;
+      document.getElementById('todayWorkoutFocus').textContent = session.focus;
+
+      // Session Pills
+      const pillsContainer = document.getElementById('todaySessionPills');
+      pillsContainer.innerHTML = SESSION_KEYS.map(key => {
+        const s = state.program[key];
+        const active = key === session.key;
+        return `<button type="button" onclick="selectActiveSession('${key}')" class="min-h-[36px] px-3 rounded-xl text-xs font-bold border transition shrink-0 ${
+          active
+            ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-500/20'
+            : 'bg-[#0B0F19] text-slate-300 border-[#232E47] hover:border-slate-500'
+        }">${s.shortLabel}</button>`;
+      }).join('');
+
+      // Feature #2: Readiness Bar
       const readinessBar = document.getElementById('readinessBar');
       if (state.features.rir) {
         readinessBar.classList.remove('hidden');
         document.querySelectorAll('.readiness-btn').forEach(btn => {
-          const active = btn.getAttribute('data-readiness') === state.readiness;
+          const isSelected = btn.dataset.readiness === state.readiness;
           btn.className = `readiness-btn min-h-[34px] px-3 rounded-lg text-xs font-bold border transition ${
-            active ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-[#0B0F19] text-slate-300 border-[#232E47]'
+            isSelected
+              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+              : 'bg-[#0B0F19] text-slate-400 border-[#232E47]'
           }`;
         });
       } else {
         readinessBar.classList.add('hidden');
       }
 
-      // InBody Section on Progress Screen (Feature #1)
-      const inbodyCard = document.getElementById('inbodySectionCard');
-      if (state.features.inbody) {
-        inbodyCard.classList.remove('hidden');
-      } else {
-        inbodyCard.classList.add('hidden');
-      }
-    }
-
-    // ==================== SCREEN 1: TODAY RENDERER ====================
-    function renderTodayScreen() {
-      const sKey = state.selectedSession;
-      const sessionMeta = state.program[sKey];
-      const week = computeRollingWeekSchedule();
-      const scheduledSlot = week.find(d => d.session === sKey);
-
-      // Same-day Undo Skip banner visibility
-      const todayStr = getTodayDateString();
-      const undoBanner = document.getElementById('undoSkipBanner');
-      if (state.lastSkipAction && state.lastSkipAction.dateStr === todayStr) {
-        undoBanner.classList.remove('hidden');
-        document.getElementById('undoSkipTitle').textContent = `${state.lastSkipAction.session} marked skipped for today`;
-      } else {
-        undoBanner.classList.add('hidden');
-      }
-
-      // Top Session Info
-      const badgeLabel = scheduledSlot
-        ? `${scheduledSlot.isNextUp ? 'Next Up' : 'Scheduled'} · ${scheduledSlot.dayName}, ${scheduledSlot.displayDate}`
-        : `${sessionMeta.dayName} Session`;
-      document.getElementById('todaySessionBadge').textContent = badgeLabel;
-      document.getElementById('todayMuscleTag').textContent = sessionMeta.muscleTag;
-      document.getElementById('todayWorkoutTitle').textContent = sessionMeta.title;
-      document.getElementById('todayWorkoutFocus').textContent = sessionMeta.focus;
-
-      // Session Switcher Pills
-      const pillsEl = document.getElementById('todaySessionPills');
-      pillsEl.innerHTML = '';
-      SESSION_KEYS.forEach(key => {
-        const meta = state.program[key];
-        const isSelected = key === sKey;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.onclick = () => {
-          state.selectedSession = key;
-          state.userManuallySelectedSession = true;
-          renderTodayScreen();
-        };
-        btn.className = `min-h-[38px] px-3 rounded-xl text-xs font-bold shrink-0 border transition ${
-          isSelected
-            ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-500/20'
-            : 'bg-[#0B0F19] text-slate-300 border-[#232E47] hover:border-slate-500'
-        }`;
-        btn.textContent = meta.shortLabel;
-        pillsEl.appendChild(btn);
-      });
-
       // Warm-ups
-      const wuGroup = sessionMeta.group === 'lower' ? 'lower' : 'upper';
-      const wuItems = state.warmups[wuGroup] || [];
-      document.getElementById('warmupCategoryLabel').textContent = wuGroup === 'lower' ? 'Lower Body Prep' : 'Upper / Delts Prep';
-      const checkedMap = state.warmupChecked[sKey] || {};
-      const wuDoneCount = wuItems.filter(item => checkedMap[item.id]).length;
-      document.getElementById('warmupProgressBadge').textContent = `(${wuDoneCount}/${wuItems.length})`;
+      const wuCategory = session.group === 'lower' ? 'lower' : 'upper';
+      document.getElementById('warmupCategoryLabel').textContent =
+        wuCategory === 'lower' ? 'Lower Body Mobility & Prep' : 'Upper / Delts Prep';
+      const wuItems = state.warmups[wuCategory] || [];
+      const wuCheckedCount = wuItems.filter(w => state.warmupChecked[w.id]).length;
+      document.getElementById('warmupProgressBadge').textContent = `(${wuCheckedCount}/${wuItems.length})`;
 
-      const wuBody = document.getElementById('warmupChecklistBody');
-      wuBody.innerHTML = '';
-      wuItems.forEach(item => {
-        const isChecked = !!checkedMap[item.id];
-        const row = document.createElement('label');
-        row.className = 'min-h-[42px] flex items-center justify-between gap-3 p-2 rounded-xl bg-[#0B0F19] border border-[#232E47] cursor-pointer hover:border-slate-600 transition';
-        row.innerHTML = `
-          <div class="flex items-center gap-2.5">
-            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleWarmupCheck('${sKey}', '${item.id}', this.checked)" class="w-4 h-4 rounded border-slate-600 text-emerald-500 bg-[#131A2A] focus:ring-emerald-500" />
-            <span class="text-xs sm:text-sm font-semibold ${isChecked ? 'line-through text-slate-500' : 'text-slate-200'}">${escapeHtml(item.title)}</span>
-          </div>
-          <span class="font-mono text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-lg shrink-0">${escapeHtml(item.prescription)}</span>
+      document.getElementById('warmupChecklistBody').innerHTML = wuItems.map(item => {
+        const checked = Boolean(state.warmupChecked[item.id]);
+        return `
+          <label class="flex items-center justify-between gap-3 p-2 rounded-xl bg-[#0B0F19]/80 border border-[#232E47] cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleWarmupCheck('${item.id}', this.checked)" class="w-4 h-4 rounded accent-emerald-500" />
+              <span class="text-xs font-semibold ${checked ? 'line-through text-slate-500' : 'text-slate-200'}">${item.title}</span>
+            </div>
+            <span class="font-mono text-[11px] font-bold text-amber-300 shrink-0">${item.prescription}</span>
+          </label>
         `;
-        wuBody.appendChild(row);
-      });
+      }).join('');
 
       // Exercise Cards
       const cardsContainer = document.getElementById('todayExerciseCards');
-      cardsContainer.innerHTML = '';
       let completedCount = 0;
 
-      sessionMeta.exercises.forEach(ex => {
-        const draft = state.drafts[sKey][ex.id];
-        const isDone = draft.status === 'done';
-        const isSkipped = draft.status === 'skipped';
-        if (isDone || isSkipped) completedCount++;
+      cardsContainer.innerHTML = session.exercises.map(ex => {
+        const draft = getDraftForExercise(ex);
+        if (draft.done || draft.skipped) completedCount++;
 
-        // Check PR milestone if Feature #4 is ON
-        const prLabel = state.features.prMilestones ? detectExercisePR(ex.id, draft.weight, draft.sets, draft.reps) : null;
+        const prs = getExercisePRs(ex.id);
+        const currentVol = (draft.weight || 0) * (draft.sets || 0) * (draft.reps || 0);
+        const isWeightPR = state.features.prMilestones && draft.weight > prs.maxWeight && prs.maxWeight > 0;
+        const isVolPR = state.features.prMilestones && !isWeightPR && currentVol > prs.maxVolume && prs.maxVolume > 0;
 
-        // Status pill styling
-        let badgeClasses = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
-        if (ex.formPriority && !draft.formImproved) {
-          badgeClasses = 'bg-amber-500/15 text-amber-300 border-amber-500/35';
-        } else if (ex.statusTone === 'blue') {
-          badgeClasses = 'bg-sky-500/15 text-sky-300 border-sky-500/30';
-        }
+        const toneMap = {
+          green: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+          amber: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+          blue: 'bg-sky-500/15 text-sky-300 border-sky-500/35'
+        };
+        const badgeStyle = toneMap[ex.statusTone] || toneMap.blue;
 
-        const displayStatusText = (ex.formPriority && draft.formImproved)
-          ? 'Form Improved Confirmed'
-          : ex.statusBadge;
+        const cardBorder = draft.done
+          ? 'border-emerald-500/70'
+          : draft.skipped
+          ? 'border-slate-700 opacity-65'
+          : ex.formPriority
+          ? 'border-amber-500/40'
+          : 'border-[#232E47]';
 
-        const targetRangeText = ex.isDuration
-          ? `${ex.targetSets}×${ex.targetMin}–${ex.targetMax}s`
-          : `${ex.targetSets}×${ex.targetMin}–${ex.targetMax}${ex.perSuffix}`;
-
-        const repsLabel = ex.isDuration ? 'Seconds' : (ex.perSuffix ? `Reps (${ex.perSuffix.replace('/', '')})` : 'Reps');
-        const repsStep = ex.isDuration ? 5 : 1;
-
-        const card = document.createElement('article');
-        card.className = `bg-[#131A2A] border ${isDone ? 'border-emerald-500/80 ring-1 ring-emerald-500/20' : (isSkipped ? 'border-slate-800 opacity-60' : (ex.formPriority ? 'border-amber-500/40' : 'border-[#232E47]'))} rounded-2xl p-4 shadow-md space-y-3 transition-all`;
-
-        card.innerHTML = `
-          <!-- Top Row: SVG Exercise Illustration + Title + Target -->
-          <div class="flex items-start gap-3">
-            ${getExerciseSvg(ex.pattern)}
-            <div class="flex-1 min-w-0">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#0B0F19] text-emerald-400 border border-[#232E47]">${ex.id}</span>
-                  <h3 class="text-sm sm:text-base font-extrabold text-white ${isSkipped ? 'line-through text-slate-400' : ''}">${escapeHtml(ex.name)}</h3>
+        return `
+          <article class="bg-[#131A2A] border ${cardBorder} rounded-2xl p-4 shadow-md space-y-3 transition">
+            <div class="flex items-start gap-3">
+              ${getExerciseSvg(ex.pattern)}
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="px-2 py-0.5 rounded-md font-mono text-xs font-extrabold bg-[#0B0F19] text-emerald-400 border border-[#232E47]">${ex.id}</span>
+                    <h3 class="text-sm sm:text-base font-extrabold text-white truncate ${draft.skipped ? 'line-through text-slate-400' : ''}">${ex.name}</h3>
+                  </div>
+                  <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-[#0B0F19] text-slate-300 border border-[#232E47]">
+                    ${ex.targetSets}×${ex.targetMin}–${ex.targetMax}${ex.isDuration ? 's' : ''}${ex.perSuffix || ''}
+                  </span>
                 </div>
-                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-[#0B0F19] text-slate-300 border border-[#232E47] shrink-0">
-                  ${targetRangeText}
-                </span>
-              </div>
 
-              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                <span class="text-[11px] text-slate-400">Last: <strong class="text-slate-200">${escapeHtml(ex.lastText)}</strong></span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClasses}">${escapeHtml(displayStatusText)}</span>
-                ${prLabel ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/50">🏆 ${prLabel}</span>` : ''}
-              </div>
-            </div>
-          </div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeStyle}">
+                    ${ex.statusBadge}
+                  </span>
+                  ${isWeightPR ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950">🏆 Weight PR</span>` : ''}
+                  ${isVolPR ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/90 text-slate-950">⚡ Volume PR</span>` : ''}
+                </div>
 
-          <!-- Steppers Grid: Weight, Sets, Reps/Seconds -->
-          <div class="grid grid-cols-3 gap-2">
-            <!-- Weight -->
-            <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2">
-              <div class="flex items-center justify-center gap-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">${escapeHtml(ex.unit)}</span>
-                ${state.features.plateCalc ? `<button type="button" onclick="openPlateCalcModal('${ex.name}', ${draft.weight}, '${ex.unit}')" class="text-[10px] font-bold text-sky-400 hover:text-sky-300 underline" title="Warm-up & Plate Helper">Calc</button>` : ''}
-              </div>
-              <div class="flex items-center justify-between mt-1.5 gap-1">
-                <button type="button" onclick="stepDraftValue('${sKey}', '${ex.id}', 'weight', -${ex.step})" class="w-9 h-9 rounded-lg bg-[#131A2A] hover:bg-[#192236] active:scale-90 text-slate-200 font-bold text-base border border-[#232E47] flex items-center justify-center">−</button>
-                <input type="number" step="any" value="${draft.weight}" onchange="setDraftValue('${sKey}', '${ex.id}', 'weight', parseFloat(this.value))" class="w-full text-center font-mono text-sm font-extrabold text-white bg-transparent focus:outline-none" />
-                <button type="button" onclick="stepDraftValue('${sKey}', '${ex.id}', 'weight', ${ex.step})" class="w-9 h-9 rounded-lg bg-[#131A2A] hover:bg-[#192236] active:scale-90 text-slate-200 font-bold text-base border border-[#232E47] flex items-center justify-center">+</button>
+                <p class="text-[11px] text-slate-400 mt-1">
+                  Last logged: <span class="text-slate-200 font-semibold">${ex.lastText}</span>
+                </p>
               </div>
             </div>
 
-            <!-- Sets -->
-            <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 text-center">Sets</div>
-              <div class="flex items-center justify-between mt-1.5 gap-1">
-                <button type="button" onclick="stepDraftValue('${sKey}', '${ex.id}', 'sets', -1)" class="w-9 h-9 rounded-lg bg-[#131A2A] hover:bg-[#192236] active:scale-90 text-slate-200 font-bold text-base border border-[#232E47] flex items-center justify-center">−</button>
-                <input type="number" value="${draft.sets}" onchange="setDraftValue('${sKey}', '${ex.id}', 'sets', parseInt(this.value, 10))" class="w-full text-center font-mono text-sm font-extrabold text-white bg-transparent focus:outline-none" />
-                <button type="button" onclick="stepDraftValue('${sKey}', '${ex.id}', 'sets', 1)" class="w-9 h-9 rounded-lg bg-[#131A2A] hover:bg-[#192236] active:scale-90 text-slate-200 font-bold text-base border border-[#232E47] flex items-center justify-center">+</button>
+            <!-- Steppers Grid -->
+            <div class="grid grid-cols-3 gap-2">
+              <!-- Weight -->
+              <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2">
+                <div class="flex items-center justify-between px-1">
+                  <span class="text-[10px] font-bold uppercase text-slate-400">${ex.unit}</span>
+                  ${state.features.plateCalc ? `<button type="button" onclick="openPlateCalcModal('${ex.id}')" class="text-[10px] font-bold text-sky-400 hover:underline">Calc</button>` : ''}
+                </div>
+                <div class="flex items-center justify-between mt-1 gap-1">
+                  <button type="button" onclick="stepDraft('${ex.id}', 'weight', -${ex.step})" class="w-8 h-8 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold">−</button>
+                  <input type="number" step="any" value="${draft.weight}" onchange="setDraftField('${ex.id}', 'weight', parseFloat(this.value))" class="w-full text-center font-mono text-sm font-extrabold text-white bg-transparent focus:outline-none" />
+                  <button type="button" onclick="stepDraft('${ex.id}', 'weight', ${ex.step})" class="w-8 h-8 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold">+</button>
+                </div>
+              </div>
+
+              <!-- Sets -->
+              <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2">
+                <div class="text-[10px] font-bold uppercase text-slate-400 text-center">Sets</div>
+                <div class="flex items-center justify-between mt-1 gap-1">
+                  <button type="button" onclick="stepDraft('${ex.id}', 'sets', -1)" class="w-8 h-8 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold">−</button>
+                  <input type="number" value="${draft.sets}" onchange="setDraftField('${ex.id}', 'sets', parseInt(this.value, 10))" class="w-full text-center font-mono text-sm font-extrabold text-white bg-transparent focus:outline-none" />
+                  <button type="button" onclick="stepDraft('${ex.id}', 'sets', 1)" class="w-8 h-8 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold">+</button>
+                </div>
+              </div>
+
+              <!-- Reps / Sec -->
+              <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2">
+                <div class="text-[10px] font-bold uppercase text-slate-400 text-center">${ex.isDuration ? 'Seconds' : 'Reps'}${ex.perSuffix || ''}</div>
+                <div class="flex items-center justify-between mt-1 gap-1">
+                  <button type="button" onclick="stepDraft('${ex.id}', 'reps', ${ex.isDuration ? -5 : -1})" class="w-8 h-8 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold">−</button>
+                  <input type="number" value="${draft.reps}" onchange="setDraftField('${ex.id}', 'reps', parseInt(this.value, 10))" class="w-full text-center font-mono text-sm font-extrabold text-white bg-transparent focus:outline-none" />
+                  <button type="button" onclick="stepDraft('${ex.id}', 'reps', ${ex.isDuration ? 5 : 1})" class="w-8 h-8 rounded-lg bg-[#131A2A] hover:bg-[#192236] border border-[#232E47] text-slate-200 font-bold">+</button>
+                </div>
               </div>
             </div>
 
-            <!-- Reps / Sec -->
-            <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 text-center truncate">${repsLabel}</div>
-              <div class="flex items-center justify-between mt-1.5 gap-1">
-                <button type="button" onclick="stepDraftValue('${sKey}', '${ex.id}', 'reps', -${repsStep})" class="w-9 h-9 rounded-lg bg-[#131A2A] hover:bg-[#192236] active:scale-90 text-slate-200 font-bold text-base border border-[#232E47] flex items-center justify-center">−</button>
-                <input type="number" value="${draft.reps}" onchange="setDraftValue('${sKey}', '${ex.id}', 'reps', parseInt(this.value, 10))" class="w-full text-center font-mono text-sm font-extrabold text-white bg-transparent focus:outline-none" />
-                <button type="button" onclick="stepDraftValue('${sKey}', '${ex.id}', 'reps', ${repsStep})" class="w-9 h-9 rounded-lg bg-[#131A2A] hover:bg-[#192236] active:scale-90 text-slate-200 font-bold text-base border border-[#232E47] flex items-center justify-center">+</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Optional Feature #2: Per-Set RIR Selector -->
-          ${state.features.rir ? `
-            <div class="flex items-center justify-between gap-2 bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 py-1.5">
-              <span class="text-[11px] font-semibold text-slate-400">Effort (RIR):</span>
-              <div class="flex items-center gap-1">
-                ${['0–1 RIR', '2 RIR', '3+ RIR'].map(rOpt => `
-                  <button type="button" onclick="setDraftRir('${sKey}', '${ex.id}', '${rOpt}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${draft.rir === rOpt ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-[#131A2A] text-slate-300 border-[#232E47]'}">${rOpt}</button>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
-
-          <!-- Action Toggles: Done, Skip, Form Improved Confirmation -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#232E47]/80">
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="toggleDraftStatus('${sKey}', '${ex.id}', 'done')" class="min-h-[38px] px-3 rounded-xl text-xs font-extrabold border transition ${isDone ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-[#0B0F19] text-slate-300 border-[#232E47] hover:border-emerald-500/50'}">
-                ✓ Done
-              </button>
-              <button type="button" onclick="toggleDraftStatus('${sKey}', '${ex.id}', 'skipped')" class="min-h-[38px] px-3 rounded-xl text-xs font-semibold border transition ${isSkipped ? 'bg-slate-600 text-white border-slate-500' : 'bg-[#0B0F19] text-slate-400 border-[#232E47] hover:text-slate-200'}">
-                Skip
-              </button>
-              ${ex.formPriority ? `
-                <button type="button" onclick="toggleFormImproved('${sKey}', '${ex.id}')" class="min-h-[38px] px-3 rounded-xl text-xs font-bold border transition ${draft.formImproved ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-amber-500/15 text-amber-300 border-amber-500/40'}">
-                  ${draft.formImproved ? '✓ Form Improved' : 'Confirm Form Improved'}
+            <!-- Action Controls Row -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#232E47]/70">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="toggleDraftDone('${ex.id}')" class="min-h-[34px] px-3 rounded-lg text-xs font-extrabold border transition ${
+                  draft.done
+                    ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                    : 'bg-[#0B0F19] text-slate-300 border-[#232E47] hover:border-emerald-500/40'
+                }">
+                  ${draft.done ? '✓ Done' : 'Mark Done'}
                 </button>
+
+                <button type="button" onclick="toggleDraftSkip('${ex.id}')" class="min-h-[34px] px-2.5 rounded-lg text-xs font-semibold border transition ${
+                  draft.skipped
+                    ? 'bg-slate-600 text-white border-slate-500'
+                    : 'bg-[#0B0F19] text-slate-400 border-[#232E47]'
+                }">
+                  Skip
+                </button>
+
+                ${ex.formPriority ? `
+                  <button type="button" onclick="toggleDraftFormConfirmed('${ex.id}')" class="min-h-[34px] px-2.5 rounded-lg text-xs font-bold border transition ${
+                    draft.formConfirmed
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                      : 'bg-amber-500/15 text-amber-300 border-amber-500/45'
+                  }">
+                    ${draft.formConfirmed ? '✓ Form Confirmed' : '🟡 Confirm Form'}
+                  </button>
+                ` : ''}
+
+                ${state.features.rir ? `
+                  <select onchange="setDraftField('${ex.id}', 'rir', this.value)" class="min-h-[34px] bg-[#0B0F19] border border-[#232E47] rounded-lg px-2 text-[11px] font-bold text-slate-200 focus:outline-none">
+                    <option value="0-1 RIR" ${draft.rir === '0-1 RIR' ? 'selected' : ''}>0–1 RIR</option>
+                    <option value="2 RIR" ${draft.rir === '2 RIR' ? 'selected' : ''}>2 RIR</option>
+                    <option value="3+ RIR" ${draft.rir === '3+ RIR' ? 'selected' : ''}>3+ RIR</option>
+                  </select>
+                ` : ''}
+              </div>
+
+              ${state.features.setupCues && ex.cue ? `
+                <details class="w-full text-[11px] text-slate-300 bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 py-2">
+                  <summary class="font-bold text-sky-300 cursor-pointer">Setup &amp; Form Cues</summary>
+                  <p class="mt-1 text-slate-400 leading-relaxed">${ex.cue}</p>
+                </details>
               ` : ''}
             </div>
-
-            ${state.features.setupCues ? `
-              <button type="button" onclick="toggleCueDrawer('${ex.id}')" class="min-h-[38px] px-2.5 rounded-xl text-xs font-semibold bg-[#0B0F19] text-sky-300 border border-[#232E47] hover:border-sky-500/40 transition">
-                Setup / Cues ▾
-              </button>
-            ` : ''}
-          </div>
-
-          <!-- Optional Feature #5: Expandable Setup & Form Cues Drawer -->
-          ${state.features.setupCues ? `
-            <div id="cueDrawer-${ex.id}" class="hidden bg-[#0B0F19] border border-sky-500/25 rounded-xl p-3 text-xs text-slate-300">
-              <span class="font-bold text-sky-300">Technique &amp; Machine Setup:</span> ${escapeHtml(ex.cue)}
-            </div>
-          ` : ''}
+          </article>
         `;
-
-        cardsContainer.appendChild(card);
-      });
+      }).join('');
 
       // Update Progress Ring
-      const total = sessionMeta.exercises.length;
-      const pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+      const totalCount = session.exercises.length;
+      const pct = totalCount ? Math.round((completedCount / totalCount) * 100) : 0;
       document.getElementById('todayCompletedCount').textContent = completedCount;
-      document.getElementById('todayTotalCount').textContent = total;
+      document.getElementById('todayTotalCount').textContent = totalCount;
       document.getElementById('todayProgressPct').textContent = `${pct}%`;
       const circumference = 87.96;
       document.getElementById('todayProgressRing').style.strokeDashoffset = circumference - (pct / 100) * circumference;
     }
 
-    // ==================== TODAY INTERACTION HANDLERS ====================
+    function selectActiveSession(key) {
+      state.activeSessionKey = key;
+      saveState();
+      renderTodayScreen();
+    }
+
+    function stepDraft(exId, field, delta) {
+      const session = state.program[state.activeSessionKey];
+      const ex = session.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      const draft = getDraftForExercise(ex);
+      const next = Math.max(0, Math.round(((parseFloat(draft[field]) || 0) + delta) * 100) / 100);
+      draft[field] = next;
+      draft.done = true;
+      draft.skipped = false;
+      saveState();
+      renderTodayScreen();
+    }
+
+    function setDraftField(exId, field, val) {
+      const session = state.program[state.activeSessionKey];
+      const ex = session.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      const draft = getDraftForExercise(ex);
+      if (typeof val === 'number' && !isNaN(val) && val >= 0) {
+        draft[field] = val;
+        draft.done = true;
+        draft.skipped = false;
+      } else if (typeof val === 'string') {
+        draft[field] = val;
+      }
+      saveState();
+      renderTodayScreen();
+    }
+
+    function toggleDraftDone(exId) {
+      const session = state.program[state.activeSessionKey];
+      const ex = session.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      const draft = getDraftForExercise(ex);
+      draft.done = !draft.done;
+      if (draft.done) draft.skipped = false;
+      saveState();
+      renderTodayScreen();
+    }
+
+    function toggleDraftSkip(exId) {
+      const session = state.program[state.activeSessionKey];
+      const ex = session.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      const draft = getDraftForExercise(ex);
+      draft.skipped = !draft.skipped;
+      if (draft.skipped) draft.done = false;
+      saveState();
+      renderTodayScreen();
+    }
+
+    function toggleDraftFormConfirmed(exId) {
+      const session = state.program[state.activeSessionKey];
+      const ex = session.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      const draft = getDraftForExercise(ex);
+      draft.formConfirmed = !draft.formConfirmed;
+      saveState();
+      renderTodayScreen();
+    }
+
+    function toggleWarmupCheck(id, checked) {
+      state.warmupChecked[id] = checked;
+      saveState();
+      renderTodayScreen();
+    }
+
     function toggleWarmupDrawer() {
       document.getElementById('warmupChecklistBody').classList.toggle('hidden');
       document.getElementById('warmupChevron').classList.toggle('rotate-180');
     }
 
-    function toggleWarmupCheck(sKey, wuId, checked) {
-      if (!state.warmupChecked[sKey]) state.warmupChecked[sKey] = {};
-      state.warmupChecked[sKey][wuId] = checked;
-      persistState();
+    function setReadiness(level) {
+      state.readiness = level;
+      saveState();
       renderTodayScreen();
-    }
-
-    function stepDraftValue(sKey, exId, field, delta) {
-      const draft = state.drafts[sKey][exId];
-      let next = (parseFloat(draft[field]) || 0) + delta;
-      if (next < 0) next = 0;
-      draft[field] = Math.round(next * 100) / 100;
-      if (draft.status === 'pending') draft.status = 'done';
-      persistState();
-      renderTodayScreen();
-    }
-
-    function setDraftValue(sKey, exId, field, val) {
-      if (isNaN(val) || val < 0) return;
-      const draft = state.drafts[sKey][exId];
-      draft[field] = val;
-      if (draft.status === 'pending') draft.status = 'done';
-      persistState();
-      renderTodayScreen();
-    }
-
-    function toggleDraftStatus(sKey, exId, targetStatus) {
-      const draft = state.drafts[sKey][exId];
-      draft.status = draft.status === targetStatus ? 'pending' : targetStatus;
-      persistState();
-      renderTodayScreen();
-    }
-
-    function toggleFormImproved(sKey, exId) {
-      const draft = state.drafts[sKey][exId];
-      draft.formImproved = !draft.formImproved;
-      if (draft.status === 'pending') draft.status = 'done';
-      persistState();
-      renderTodayScreen();
-    }
-
-    function setDraftRir(sKey, exId, rirVal) {
-      state.drafts[sKey][exId].rir = rirVal;
-      persistState();
-      renderTodayScreen();
-    }
-
-    function setReadiness(val) {
-      state.readiness = val;
-      persistState();
-      updateFeatureVisibility();
-    }
-
-    function toggleCueDrawer(exId) {
-      const el = document.getElementById(`cueDrawer-${exId}`);
-      if (el) el.classList.toggle('hidden');
     }
 
     function resetCurrentDraft() {
-      const sKey = state.selectedSession;
-      state.program[sKey].exercises.forEach(ex => {
-        state.drafts[sKey][ex.id] = {
-          weight: ex.weight,
-          sets: ex.sets,
-          reps: ex.reps,
-          status: 'pending',
-          formImproved: false,
-          rir: '2 RIR',
-          note: ''
-        };
+      const session = state.program[state.activeSessionKey];
+      session.exercises.forEach(ex => {
+        delete state.drafts[ex.id];
       });
-      state.warmupChecked[sKey] = {};
-      persistState();
+      saveState();
       renderTodayScreen();
-      showToast(`${sKey} inputs reset to targets`);
+      showToast('Session inputs reset');
     }
 
     function saveWorkoutSession() {
-      const sKey = state.selectedSession;
-      const sessionMeta = state.program[sKey];
-      const todayStr = getTodayDateString();
-      const newEntries = {};
-      let loggedCount = 0;
+      const session = state.program[state.activeSessionKey];
+      const entries = {};
+      const todayStr = new Date().toISOString().slice(0, 10);
 
-      sessionMeta.exercises.forEach(ex => {
-        const draft = state.drafts[sKey][ex.id];
-        if (draft.status === 'done') {
-          loggedCount++;
-          newEntries[ex.id] = {
+      session.exercises.forEach(ex => {
+        const draft = getDraftForExercise(ex);
+        if (!draft.skipped) {
+          entries[ex.id] = {
             w: draft.weight,
             s: draft.sets,
-            r: draft.reps,
-            rir: state.features.rir ? draft.rir : undefined
+            r: draft.reps
           };
+          // Update baseline & double-progression cue for next session
+          const repsLabel = ex.isDuration ? `${draft.reps}s` : `${draft.reps}${ex.perSuffix || ''}`;
+          ex.lastText = `${draft.weight} ${ex.unit}, ${draft.sets}×${repsLabel}`;
+          ex.weight = draft.weight;
+          ex.sets = draft.sets;
+          ex.reps = draft.reps;
 
-          // Update Last Recorded & progression guidance
-          const unitDisplay = ex.unit;
-          const repSuffix = ex.isDuration ? 's' : ex.perSuffix;
-          ex.lastText = `${draft.weight} ${unitDisplay}, ${draft.sets}×${draft.reps}${repSuffix}`;
-
-          // Clear formPriority ONLY if explicitly confirmed by user
-          if (ex.formPriority && draft.formImproved) {
+          if (ex.formPriority && draft.formConfirmed) {
             ex.formPriority = false;
-            ex.statusBadge = 'Form Confirmed · Ready';
-            ex.statusTone = 'green';
           }
 
-          // Calculate next double-progression target
           if (!ex.formPriority && draft.reps >= ex.targetMax) {
-            ex.weight = Math.round((draft.weight + ex.step) * 100) / 100;
-            ex.reps = ex.targetMin;
-            ex.statusBadge = `Top Hit · Try ${ex.weight} ${ex.unit}`;
+            ex.statusBadge = `Top of Range · Ready +${ex.step} kg`;
             ex.statusTone = 'green';
-          } else if (!ex.formPriority && draft.reps < ex.targetMax) {
-            ex.weight = draft.weight;
-            ex.reps = Math.min(ex.targetMax, draft.reps + (ex.isDuration ? 5 : 1));
+          } else if (ex.formPriority) {
+            ex.statusBadge = 'Form Focus · Hold Load';
+            ex.statusTone = 'amber';
+          } else {
             ex.statusBadge = 'Building Reps';
             ex.statusTone = 'blue';
-          } else {
-            ex.weight = draft.weight;
-            ex.reps = draft.reps;
           }
         }
+        delete state.drafts[ex.id];
       });
 
-      if (loggedCount === 0) {
-        showToast('Mark at least one exercise Done before saving');
+      state.history.push({
+        date: todayStr,
+        session: session.key,
+        readiness: state.readiness,
+        entries
+      });
+
+      const schedSlot = state.schedule.find(d => d.sessionKey === session.key);
+      if (schedSlot) schedSlot.status = 'completed';
+
+      // Auto-advance Today tab to the next upcoming workout in the schedule
+      const nextUpcoming = state.schedule.find(d => d.slotType === 'workout' && d.status !== 'completed');
+      if (nextUpcoming && nextUpcoming.sessionKey) {
+        state.activeSessionKey = nextUpcoming.sessionKey;
+      } else {
+        const currIdx = SESSION_KEYS.indexOf(session.key);
+        state.activeSessionKey = SESSION_KEYS[(currIdx + 1) % SESSION_KEYS.length];
+      }
+
+      saveState();
+      renderAll();
+      showToast(`${session.key} saved! Next up: ${state.activeSessionKey} (tap Past Logs anytime)`);
+    }
+
+    function openPastLogsModal(filterKey = 'ALL') {
+      const filterSelect = document.getElementById('pastLogsFilterSelect');
+      if (filterSelect) filterSelect.value = filterKey;
+      renderPastLogsModal();
+      const modal = document.getElementById('pastLogsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePastLogsModal() {
+      const modal = document.getElementById('pastLogsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderPastLogsModal() {
+      const filterVal = document.getElementById('pastLogsFilterSelect')?.value || 'ALL';
+      const container = document.getElementById('pastLogsListContainer');
+      const countBadge = document.getElementById('pastLogsCountBadge');
+      if (!container) return;
+
+      const filtered = [...state.history]
+        .reverse()
+        .filter(item => filterVal === 'ALL' || item.session === filterVal);
+
+      if (countBadge) {
+        countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'Log' : 'Logs'}`;
+      }
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-8">No completed workouts found for this filter.</div>`;
         return;
       }
 
-      // Replace or append today's entry in history
-      const existingIdx = state.history.findIndex(h => h.date === todayStr && h.session === sKey);
-      const record = {
-        date: todayStr,
-        session: sKey,
-        readiness: state.features.rir ? state.readiness : undefined,
-        entries: newEntries
-      };
-      if (existingIdx !== -1) state.history[existingIdx] = record;
-      else state.history.push(record);
+      container.innerHTML = filtered.map((log, idx) => {
+        const sessMeta = state.program[log.session] || { title: log.session, muscleTag: '' };
+        const entryPairs = Object.entries(log.entries || {});
+        const rowsHtml = entryPairs.map(([exId, val]) => {
+          const exDef = sessMeta.exercises?.find(e => e.id === exId);
+          const exName = exDef ? exDef.name : exId;
+          const unit = exDef ? exDef.unit : 'kg';
+          const repsTxt = exDef?.isDuration ? `${val.r}s` : `${val.r}${exDef?.perSuffix || ''}`;
+          return `
+            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-[#232E47]/60 last:border-none text-xs">
+              <div class="min-w-0 flex-1">
+                <span class="font-mono font-bold text-emerald-400 mr-1.5">${exId}</span>
+                <span class="text-slate-200 font-medium">${exName}</span>
+              </div>
+              <div class="font-mono font-bold text-white shrink-0">
+                ${val.s}×${repsTxt} · <span class="text-emerald-300">${val.w} ${unit}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
 
-      // Reset draft to new next-session targets
-      resetCurrentDraft();
-      persistState();
-      renderAll();
-      showToast(`${sessionMeta.title} logged & next targets updated!`);
+        return `
+          <details ${idx === 0 ? 'open' : ''} class="bg-[#0B0F19] border border-[#232E47] rounded-2xl overflow-hidden">
+            <summary class="p-3.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-[#192236]/50 transition">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded-md font-mono text-xs font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">${log.session}</span>
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-extrabold text-white truncate">${sessMeta.title.replace(/^.+?—\s*/, '')}</div>
+                  <div class="font-mono text-[11px] text-slate-400">${log.date}${log.readiness ? ` · ${log.readiness}` : ''}</div>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold text-slate-400 shrink-0">${entryPairs.length} exercises ▾</span>
+            </summary>
+            <div class="px-3.5 pb-3 pt-1 border-t border-[#232E47]/80">
+              ${rowsHtml || '<div class="text-xs text-slate-500 py-2">No exercise entries recorded.</div>'}
+            </div>
+          </details>
+        `;
+      }).join('');
+    }
+
+    function buildCompactSessionText() {
+      const session = state.program[state.activeSessionKey];
+      return session.exercises.map(ex => {
+        const draft = getDraftForExercise(ex);
+        if (draft.skipped) return `${ex.id} skipped`;
+        const repsPart = ex.isDuration ? `${draft.reps}s` : `${draft.reps}`;
+        const formTag = ex.formPriority
+          ? (draft.formConfirmed ? ' form improved' : ' improve form')
+          : '';
+        const rirTag = state.features.rir ? ` (${draft.rir})` : '';
+        return `${ex.id} ${draft.sets}*${repsPart} ${draft.weight}${ex.unit}${formTag}${rirTag}`;
+      }).join('\n');
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(ta);
     }
 
     function copySessionSummary() {
-      const sKey = state.selectedSession;
-      const sessionMeta = state.program[sKey];
-      const lines = sessionMeta.exercises.map(ex => {
-        const d = state.drafts[sKey][ex.id];
-        if (d.status === 'skipped') return `${ex.id} skipped`;
-        if (d.status === 'pending') return `${ex.id} not recorded`;
-        const repPart = ex.isDuration ? `${d.reps}s` : `${d.reps}`;
-        const formTag = ex.formPriority
-          ? (d.formImproved ? ' form improved' : ' improve form')
-          : '';
-        return `${ex.id} ${d.sets}*${repPart} ${d.weight}${ex.unit}${formTag}`;
-      });
-      copyToClipboard(lines.join('\n'), 'Session log copied! Paste into chat.');
+      const txt = buildCompactSessionText();
+      copyTextFallback(txt);
+      showToast('Compact session log copied!');
     }
 
-    // ==================== PR DETECTION (FEATURE #4) ====================
-    function detectExercisePR(exId, weight, sets, reps) {
-      const pastPoints = state.history
-        .map(h => h.entries && h.entries[exId])
-        .filter(Boolean);
-      if (pastPoints.length === 0) return null;
-
-      const maxWeight = Math.max(...pastPoints.map(p => p.w));
-      const maxVol = Math.max(...pastPoints.map(p => p.w * p.s * p.r));
-      const curVol = weight * sets * reps;
-
-      if (weight > maxWeight) return 'New Weight PR';
-      if (curVol > maxVol) return 'New Volume PR';
-      return null;
-    }
-
-    // ==================== SCREEN 2: SCHEDULE & SMART SKIP ENGINE ====================
+    // ==================== SCHEDULE SCREEN ====================
     function renderScheduleScreen() {
+      ensureScheduleInitialized();
       document.getElementById('lateSkipPolicySelect').value = state.lateSkipPolicy;
-      const week = computeRollingWeekSchedule();
+
       const container = document.getElementById('rollingWeekContainer');
-      container.innerHTML = '';
-
-      week.forEach(day => {
-        const isTraining = SESSION_KEYS.includes(day.session);
-        const meta = isTraining ? state.program[day.session] : null;
-
-        let cardStyle = 'bg-[#131A2A] border-[#232E47]';
-        let statusPill = '';
-        let barColor = 'bg-slate-700';
-        let barWidth = '0%';
-
-        if (day.status === 'completed') {
-          cardStyle = 'bg-[#131A2A] border-emerald-500/60';
-          statusPill = `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Completed</span>`;
-          barColor = 'bg-emerald-500';
-          barWidth = '100%';
-        } else if (day.isNextUp) {
-          cardStyle = 'bg-[#131A2A] border-emerald-400 ring-1 ring-emerald-500/30';
-          statusPill = `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500 text-slate-950">Next Up</span>`;
-          barColor = 'bg-emerald-400';
-          barWidth = '20%';
-        } else if (day.status === 'skipped') {
-          cardStyle = 'bg-[#131A2A]/70 border-amber-500/40 opacity-80';
-          statusPill = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Skipped</span>`;
-          barColor = 'bg-amber-500';
-          barWidth = '100%';
-        } else if (day.status === 'rest_locked') {
-          cardStyle = 'bg-[#0F1422] border-[#232E47]';
-          statusPill = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">🔒 Rest Locked</span>`;
-        } else if (day.status === 'recovery') {
-          cardStyle = 'bg-[#0F1422] border-sky-500/25';
-          statusPill = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/10 text-sky-300 border border-sky-500/25">Recovery Buffer</span>`;
-        } else {
-          statusPill = `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0B0F19] text-slate-300 border border-[#232E47]">Scheduled</span>`;
+      container.innerHTML = state.schedule.map(day => {
+        if (day.slotType === 'rest') {
+          return `
+            <div class="bg-[#131A2A]/70 border border-[#232E47] rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 text-center">
+                  <div class="text-xs font-extrabold text-slate-400">${day.dayLabel}</div>
+                  <div class="text-[11px] font-mono text-slate-500">${day.dateStr}</div>
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-slate-300">Mandatory Rest Day</div>
+                  <div class="text-xs text-slate-500">Locked — never overwritten by schedule shifts</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">🔒 Rest</span>
+            </div>
+          `;
         }
 
-        const titleText = isTraining
-          ? meta.title
-          : (day.status === 'rest_locked' ? 'Mandatory Sunday Rest' : 'Active Recovery Day');
-
-        const muscleTagHtml = isTraining
-          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${meta.group === 'upper' ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30' : 'bg-teal-500/15 text-teal-300 border border-teal-500/30'}">${meta.muscleTag} (${meta.group.toUpperCase()})</span>`
-          : `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-400">Non-Training</span>`;
-
-        const card = document.createElement('div');
-        card.className = `${cardStyle} border rounded-2xl p-3.5 shadow-sm transition`;
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-3">
-            <div class="space-y-1 min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-extrabold text-white">${day.dayName}</span>
-                <span class="font-mono text-xs text-slate-400">${day.displayDate}</span>
-                ${day.isToday ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-extrabold">TODAY</span>` : ''}
-                ${muscleTagHtml}
+        if (day.slotType === 'recovery') {
+          return `
+            <div class="bg-[#131A2A] border border-sky-500/25 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 text-center">
+                  <div class="text-xs font-extrabold text-sky-300">${day.dayLabel}</div>
+                  <div class="text-[11px] font-mono text-slate-400">${day.dateStr}</div>
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-white">Active Recovery / Mobility</div>
+                  <div class="text-xs text-slate-400">Buffer slot for early-week muscle spacing</div>
+                </div>
               </div>
-              <div class="text-sm sm:text-base font-extrabold text-slate-100 truncate">${titleText}</div>
-              ${day.shiftNote ? `<div class="text-[11px] text-amber-300 font-medium">↻ ${escapeHtml(day.shiftNote)}</div>` : ''}
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">Recovery</span>
             </div>
+          `;
+        }
 
-            <div class="flex items-center gap-2 shrink-0">
-              ${statusPill}
-              ${isTraining && day.status !== 'completed' && day.status !== 'skipped' ? `
-                <button onclick="skipSpecificDate('${day.dateStr}', '${day.session}')" class="min-h-[36px] px-2.5 rounded-xl text-[11px] font-bold bg-[#0B0F19] hover:bg-amber-500/15 text-slate-300 hover:text-amber-300 border border-[#232E47] transition">
-                  Skip
-                </button>
-              ` : ''}
+        if (day.slotType === 'skipped') {
+          return `
+            <div class="bg-[#131A2A]/60 border border-amber-500/30 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 text-center">
+                  <div class="text-xs font-extrabold text-amber-300">${day.dayLabel}</div>
+                  <div class="text-[11px] font-mono text-slate-500">${day.dateStr}</div>
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-amber-200">Skipped Day</div>
+                  <div class="text-xs text-slate-400">Workout shifted with upper/lower recovery protection</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">Skipped</span>
             </div>
+          `;
+        }
+
+        const sess = state.program[day.sessionKey];
+        const isDone = day.status === 'completed';
+        return `
+          <div class="bg-[#131A2A] border ${isDone ? 'border-emerald-500/50' : 'border-[#232E47]'} rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 text-center shrink-0">
+                <div class="text-xs font-extrabold text-white">${day.dayLabel}</div>
+                <div class="text-[11px] font-mono text-slate-400">${day.dateStr}</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-[#0B0F19] text-emerald-400 border border-[#232E47]">${sess.key}</span>
+                  <span class="text-sm font-extrabold text-white truncate">${sess.title.replace(/^.+?—\s*/, '')}</span>
+                </div>
+                <div class="text-xs text-slate-400 truncate mt-0.5">${sess.muscleTag} · ${sess.exercises.length} exercises</div>
+              </div>
+            </div>
+            <button type="button" onclick="selectActiveSession('${sess.key}'); switchTab('today');" class="min-h-[34px] px-3 rounded-xl text-xs font-bold shrink-0 ${
+              isDone
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'
+                : 'bg-[#0B0F19] hover:bg-[#192236] text-slate-200 border border-[#232E47]'
+            }">
+              ${isDone ? '✓ Logged' : 'Open'}
+            </button>
           </div>
-
-          ${isTraining ? `
-            <div class="mt-2.5 h-1.5 w-full bg-[#0B0F19] rounded-full overflow-hidden">
-              <div class="h-full ${barColor} transition-all duration-300" style="width: ${barWidth}"></div>
-            </div>
-          ` : ''}
         `;
-        container.appendChild(card);
-      });
+      }).join('');
     }
 
-    function markTodaySkipped() {
-      const week = computeRollingWeekSchedule();
-      const targetDay = week.find(d => d.isToday) || week.find(d => d.isNextUp);
-      if (!targetDay || !SESSION_KEYS.includes(targetDay.session)) {
-        showToast('Today is already a Rest/Recovery day');
-        return;
-      }
-      skipSpecificDate(targetDay.dateStr, targetDay.session);
-    }
-
-    function skipSpecificDate(dateStr, sessionKey) {
-      const prevSnapshot = JSON.parse(JSON.stringify(state.scheduleOverrides));
-      state.scheduleOverrides[dateStr] = { status: 'skipped', session: sessionKey };
-      state.lastSkipAction = {
-        dateStr: getTodayDateString(),
-        targetDate: dateStr,
-        session: sessionKey,
-        previousScheduleSnapshot: prevSnapshot
-      };
-      persistState();
-      renderAll();
-      showToast(`Skipped ${sessionKey} — schedule re-spaced with recovery rules`);
-    }
-
-    function undoSkipToday() {
-      if (!state.lastSkipAction) return;
-      state.scheduleOverrides = state.lastSkipAction.previousScheduleSnapshot || {};
-      state.lastSkipAction = null;
-      persistState();
-      renderAll();
-      showToast('Skip undone — original schedule restored!');
-    }
-
-    function resetWeeklySchedule() {
-      state.scheduleOverrides = {};
-      state.lastSkipAction = null;
-      persistState();
-      renderAll();
-      showToast('Weekly schedule restored to default split');
-    }
-
-    function updateLateSkipPolicy(policy) {
-      state.lateSkipPolicy = policy;
-      persistState();
-      renderScheduleScreen();
-    }
-
-    // ==================== SCREEN 3: PROGRESS CHARTS & WEEKLY EXPORT ====================
+    // ==================== PROGRESS SCREEN & CHARTS ====================
     function renderProgressScreen() {
-      // Summary Stats
+      // Stats
       document.getElementById('statTotalSessions').textContent = state.history.length;
-      let activeFormCount = 0;
+      let formFlags = 0;
       SESSION_KEYS.forEach(k => {
-        state.program[k].exercises.forEach(e => {
-          if (e.formPriority) activeFormCount++;
+        state.program[k].exercises.forEach(ex => {
+          if (ex.formPriority) formFlags++;
         });
       });
-      document.getElementById('statFormFlags').textContent = activeFormCount;
+      document.getElementById('statFormFlags').textContent = formFlags;
 
-      // Populate Exercise Selector if empty or needs refresh
+      const streakCard = document.getElementById('statStreakCard');
+      if (state.features.prMilestones) {
+        streakCard.classList.remove('hidden');
+        document.getElementById('headerStreakPill').classList.remove('hidden');
+      } else {
+        streakCard.classList.add('hidden');
+        document.getElementById('headerStreakPill').classList.add('hidden');
+      }
+
+      // Exercise Selector
       const exSelect = document.getElementById('chartExerciseSelect');
-      const currentVal = exSelect.value;
-      exSelect.innerHTML = '';
-      SESSION_KEYS.forEach(sKey => {
-        const optGroup = document.createElement('optgroup');
-        optGroup.label = state.program[sKey].title;
-        state.program[sKey].exercises.forEach(ex => {
-          const opt = document.createElement('option');
-          opt.value = ex.id;
-          opt.textContent = `${ex.id} — ${ex.name}`;
-          optGroup.appendChild(opt);
+      const prevVal = exSelect.value;
+      const options = [];
+      SESSION_KEYS.forEach(k => {
+        state.program[k].exercises.forEach(ex => {
+          options.push(`<option value="${ex.id}">${ex.id} — ${ex.name} (${k})</option>`);
         });
-        exSelect.appendChild(optGroup);
       });
-      if (currentVal) exSelect.value = currentVal;
+      exSelect.innerHTML = options.join('');
+      if (prevVal) exSelect.value = prevVal;
 
       renderProgressChart();
-      renderInBodyHistory();
-      updateWeeklyExportPreview();
+
+      // InBody Card
+      const inbodyCard = document.getElementById('inbodySectionCard');
+      if (state.features.inbody) {
+        inbodyCard.classList.remove('hidden');
+        renderInBodyHistory();
+      } else {
+        inbodyCard.classList.add('hidden');
+      }
+
+      // Weekly Report Preview
+      document.getElementById('weeklyExportPreview').value = buildWeeklyGeminiReport();
     }
 
     function renderProgressChart() {
-      const exId = document.getElementById('chartExerciseSelect').value || 'UB1';
+      const exId = document.getElementById('chartExerciseSelect').value || 'SA1';
       const metric = document.getElementById('chartMetricSelect').value || 'weight';
+      const points = [];
 
-      // Gather chronological data points for exId
-      const points = state.history
-        .filter(h => h.entries && h.entries[exId])
-        .sort((a, b) => a.date.localeCompare(b.date))
-        .map(h => {
-          const e = h.entries[exId];
-          const val = metric === 'weight' ? e.w : (metric === 'volume' ? Math.round(e.w * e.s * e.r) : e.r);
-          return {
-            date: h.date.slice(5), // MM-DD
-            fullDate: h.date,
-            val,
-            label: `${e.w}kg · ${e.s}×${e.r}`
-          };
-        });
+      state.history.forEach(h => {
+        const entry = h.entries?.[exId];
+        if (entry) {
+          const val = metric === 'weight'
+            ? entry.w
+            : metric === 'volume'
+            ? Math.round(entry.w * entry.s * entry.r)
+            : entry.r;
+          points.push({ date: h.date.slice(5), val, raw: entry });
+        }
+      });
 
       const container = document.getElementById('chartContainer');
-      const historyPills = document.getElementById('chartHistoryList');
+      const listContainer = document.getElementById('chartHistoryList');
 
-      if (points.length === 0) {
-        container.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">No logged data points for ${exId} yet.</div>`;
-        historyPills.innerHTML = '';
+      if (!points.length) {
+        container.innerHTML = `<div class="text-xs text-slate-400 py-8 text-center">No logged history for ${exId} yet.</div>`;
+        listContainer.innerHTML = '';
         return;
       }
 
-      // Render crisp SVG Line + Area Chart
-      const width = 560;
-      const height = 190;
-      const padX = 44;
-      const padY = 26;
+      const width = 520;
+      const height = 160;
+      const padX = 36;
+      const padY = 24;
       const vals = points.map(p => p.val);
-      const minVal = Math.min(...vals);
-      const maxVal = Math.max(...vals);
-      const span = maxVal === minVal ? (maxVal * 0.2 || 5) : (maxVal - minVal);
-      const yLow = Math.max(0, minVal - span * 0.25);
-      const yHigh = maxVal + span * 0.25;
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const span = maxV - minV || 1;
 
-      const coords = points.map((p, i) => {
+      const coords = points.map((p, idx) => {
         const x = points.length === 1
           ? width / 2
-          : padX + (i / (points.length - 1)) * (width - padX * 2);
-        const y = height - padY - ((p.val - yLow) / (yHigh - yLow)) * (height - padY * 2);
-        return { x, y, ...p };
+          : padX + (idx / (points.length - 1)) * (width - padX * 2);
+        const y = height - padY - ((p.val - minV) / span) * (height - padY * 2);
+        return { ...p, x, y };
       });
 
-      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
-      const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${height - padY} L ${coords[0].x.toFixed(1)} ${height - padY} Z`;
+      const polyline = coords.map(c => `${c.x},${c.y}`).join(' ');
+      const circles = coords.map(c => `
+        <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#10B981" stroke="#0B0F19" stroke-width="2" />
+        <text x="${c.x}" y="${c.y - 9}" fill="#F8FAFC" font-size="10" font-family="monospace" font-weight="bold" text-anchor="middle">${c.val}</text>
+        <text x="${c.x}" y="${height - 6}" fill="#94A3B8" font-size="9" font-family="monospace" text-anchor="middle">${c.date}</text>
+      `).join('');
 
       container.innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" class="w-full h-44 sm:h-52 overflow-visible">
-          <defs>
-            <linearGradient id="emeraldGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#10B981" stop-opacity="0.35"/>
-              <stop offset="100%" stop-color="#10B981" stop-opacity="0.0"/>
-            </linearGradient>
-          </defs>
-          <!-- Horizontal Grid Lines -->
-          <line x1="${padX}" y1="${padY}" x2="${width - padX}" y2="${padY}" stroke="#1E293B" stroke-dasharray="4 4"/>
-          <line x1="${padX}" y1="${height / 2}" x2="${width - padX}" y2="${height / 2}" stroke="#1E293B" stroke-dasharray="4 4"/>
-          <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="#1E293B"/>
-
-          <!-- Area & Line -->
-          ${coords.length > 1 ? `<path d="${areaPath}" fill="url(#emeraldGrad)"/>` : ''}
-          ${coords.length > 1 ? `<path d="${linePath}" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
-
-          <!-- Data Nodes & Labels -->
-          ${coords.map(c => `
-            <circle cx="${c.x}" cy="${c.y}" r="5" fill="#0B0F19" stroke="#10B981" stroke-width="3"/>
-            <text x="${c.x}" y="${c.y - 11}" fill="#F8FAFC" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle">${c.val}</text>
-            <text x="${c.x}" y="${height - 6}" fill="#94A3B8" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">${c.date}</text>
-          `).join('')}
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-40">
+          <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="#232E47" stroke-width="1" />
+          ${coords.length > 1 ? `<polyline fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polyline}" />` : ''}
+          ${circles}
         </svg>
       `;
 
-      historyPills.innerHTML = points.slice().reverse().map(p => `
-        <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-          <span class="font-mono text-slate-400">${p.date}</span>
-          <span class="font-mono font-bold text-emerald-300">${p.label}</span>
+      listContainer.innerHTML = points.slice(-6).reverse().map(p => `
+        <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2.5 text-xs">
+          <div class="font-mono text-[11px] text-slate-400">${p.date}</div>
+          <div class="font-mono font-bold text-white mt-0.5">${p.raw.w} kg · ${p.raw.s}×${p.raw.r}</div>
         </div>
       `).join('');
     }
@@ -2262,81 +2332,67 @@
       const visceral = parseInt(document.getElementById('inbodyVisceral').value, 10);
 
       if (isNaN(weight) && isNaN(smm) && isNaN(pbf)) {
-        showToast('Enter at least one InBody metric to save');
+        showToast('Enter at least one InBody metric first');
         return;
       }
 
       state.inbodyLogs.push({
-        date: getTodayDateString(),
+        date: new Date().toISOString().slice(0, 10),
         weight: isNaN(weight) ? null : weight,
         smm: isNaN(smm) ? null : smm,
         pbf: isNaN(pbf) ? null : pbf,
         visceral: isNaN(visceral) ? null : visceral
       });
 
-      persistState();
-      renderInBodyHistory();
-      updateWeeklyExportPreview();
-      showToast('InBody snapshot saved & added to Weekly Export!');
+      saveState();
+      renderProgressScreen();
+      showToast('InBody snapshot saved!');
     }
 
     function renderInBodyHistory() {
-      const statusText = document.getElementById('inbodyLastSavedText');
+      const textEl = document.getElementById('inbodyLastSavedText');
       const pillsEl = document.getElementById('inbodyHistoryPills');
-      if (!state.inbodyLogs || state.inbodyLogs.length === 0) {
-        statusText.textContent = 'No InBody snapshot saved yet.';
+      if (!state.inbodyLogs.length) {
+        textEl.textContent = 'No InBody snapshot saved yet.';
         pillsEl.innerHTML = '';
         return;
       }
       const latest = state.inbodyLogs[state.inbodyLogs.length - 1];
-      statusText.textContent = `Latest (${latest.date}): ${latest.weight ?? '—'} kg · SMM ${latest.smm ?? '—'} kg · PBF ${latest.pbf ?? '—'}%`;
-      pillsEl.innerHTML = state.inbodyLogs.slice(-4).map(item => `
-        <span class="px-2.5 py-1 rounded-lg bg-[#0B0F19] border border-[#232E47] text-[11px] font-mono text-slate-300">
-          ${item.date}: ${item.weight ?? '—'}kg | SMM ${item.smm ?? '—'}kg | ${item.pbf ?? '—'}%
+      textEl.textContent = `Latest (${latest.date}): ${latest.weight ?? '—'} kg | SMM ${latest.smm ?? '—'} kg | PBF ${latest.pbf ?? '—'}%`;
+      pillsEl.innerHTML = state.inbodyLogs.slice(-4).reverse().map(entry => `
+        <span class="px-2.5 py-1 rounded-lg bg-[#0B0F19] border border-[#232E47] font-mono text-[11px] text-slate-300">
+          ${entry.date}: ${entry.weight ?? '—'}kg · SMM ${entry.smm ?? '—'} · BF ${entry.pbf ?? '—'}%
         </span>
       `).join('');
     }
 
-    function buildWeeklyReportText() {
-      const recentSessions = state.history.slice(-5);
+    function buildWeeklyGeminiReport() {
+      const recent = state.history.slice(-5);
       const lines = [
-        `=== WEEKLY WORKOUT & PROGRESSION REPORT (${getTodayDateString()}) ===`,
-        `Logged Sessions Included: ${recentSessions.map(s => `${s.session} (${s.date})`).join(', ')}`,
-        ``
+        `=== WEEKLY WORKOUT CHECK-IN REPORT ===`,
+        `Generated: ${new Date().toISOString().slice(0, 10)}`,
+        `Recent Sessions Logged: ${recent.length}`
       ];
 
-      recentSessions.forEach(rec => {
-        lines.push(`[${rec.session} — ${rec.date}]${rec.readiness ? ` (Readiness: ${rec.readiness})` : ''}`);
-        Object.entries(rec.entries).forEach(([exId, val]) => {
-          lines.push(`  ${exId}: ${val.s}×${val.r} @ ${val.w} kg${val.rir ? ` (${val.rir})` : ''}`);
-        });
+      recent.forEach(s => {
+        const items = Object.entries(s.entries || {})
+          .map(([id, v]) => `${id} ${v.s}*${v.r} ${v.w}kg`)
+          .join(', ');
+        lines.push(`• ${s.date} (${s.session}): ${items}`);
       });
 
-      const activeForms = [];
-      SESSION_KEYS.forEach(k => {
-        state.program[k].exercises.forEach(ex => {
-          if (ex.formPriority) activeForms.push(`${ex.id} (${ex.name} @ ${ex.weight} ${ex.unit})`);
-        });
-      });
-
-      lines.push(``);
-      lines.push(`Active Form-Priority Holds (${activeForms.length}): ${activeForms.join('; ') || 'None'}`);
-
-      if (state.features.inbody && state.inbodyLogs.length > 0) {
-        const latest = state.inbodyLogs[state.inbodyLogs.length - 1];
-        lines.push(`Latest InBody (${latest.date}): Weight=${latest.weight ?? 'N/A'}kg, SMM=${latest.smm ?? 'N/A'}kg, BodyFat=${latest.pbf ?? 'N/A'}%, Visceral=${latest.visceral ?? 'N/A'}`);
+      if (state.features.inbody && state.inbodyLogs.length) {
+        const ib = state.inbodyLogs[state.inbodyLogs.length - 1];
+        lines.push(`• Latest InBody (${ib.date}): Weight=${ib.weight ?? 'N/A'}kg, SMM=${ib.smm ?? 'N/A'}kg, PBF=${ib.pbf ?? 'N/A'}%, Visceral=${ib.visceral ?? 'N/A'}`);
       }
 
       return lines.join('\n');
     }
 
-    function updateWeeklyExportPreview() {
-      const box = document.getElementById('weeklyExportPreview');
-      if (box) box.value = buildWeeklyReportText();
-    }
-
     function copyWeeklyGeminiReport() {
-      copyToClipboard(buildWeeklyReportText(), 'Weekly report copied! Paste into Gemini chat with your InBody scan.');
+      const txt = buildWeeklyGeminiReport();
+      copyTextFallback(txt);
+      showToast('Weekly report copied — paste in chat!');
     }
 
     function downloadJsonBackup() {
@@ -2344,164 +2400,152 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `workout_log_backup_${getTodayDateString()}.json`;
+      a.download = `workout-log-backup-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Downloaded .JSON backup file');
+      showToast('JSON backup downloaded');
     }
 
-    // ==================== SCREEN 4: PROGRAM, WARMUPS & FEATURE TOGGLES ====================
+    // ==================== PROGRAM & SETTINGS SCREEN ====================
     function renderProgramScreen() {
-      // 1. Modular Feature Toggles
-      const toggleContainer = document.getElementById('featureTogglesList');
-      toggleContainer.innerHTML = '';
-      FEATURE_DEFINITIONS.forEach(feat => {
-        const isOn = !!state.features[feat.key];
-        const row = document.createElement('div');
-        row.className = 'py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3';
-        row.innerHTML = `
-          <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-bold text-white">${feat.title}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${feat.desc}</div>
+      // Feature Toggles
+      const togglesContainer = document.getElementById('featureTogglesList');
+      togglesContainer.innerHTML = FEATURE_DEFINITIONS.map(f => {
+        const enabled = Boolean(state.features[f.key]);
+        return `
+          <div class="py-3 flex items-start justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="text-xs sm:text-sm font-bold text-white">${f.title}</div>
+              <p class="text-[11px] text-slate-400 leading-relaxed">${f.desc}</p>
+            </div>
+            <button type="button" onclick="toggleFeatureFlag('${f.key}')" class="w-12 h-7 rounded-full p-1 transition shrink-0 ${
+              enabled ? 'bg-emerald-500' : 'bg-slate-700'
+            }" aria-pressed="${enabled}">
+              <div class="w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                enabled ? 'translate-x-5' : 'translate-x-0'
+              }"></div>
+            </button>
           </div>
-          <button type="button" role="switch" aria-checked="${isOn}" onclick="toggleFeatureFlag('${feat.key}')" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${isOn ? 'bg-emerald-500' : 'bg-slate-700'}">
-            <span class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ${isOn ? 'translate-x-5' : 'translate-x-0'}"></span>
-          </button>
         `;
-        toggleContainer.appendChild(row);
-      });
+      }).join('');
 
       renderWarmupEditor();
       renderProgramEditor();
+      updateCloudBadgeUI();
     }
 
     function toggleFeatureFlag(key) {
       state.features[key] = !state.features[key];
-      persistState();
+      saveState();
       renderAll();
-      showToast(`${state.features[key] ? 'Enabled' : 'Disabled'} feature`);
+      showToast('Feature setting updated');
     }
 
     function renderWarmupEditor() {
       const group = document.getElementById('warmupGroupSelect').value || 'upper';
-      const list = document.getElementById('warmupEditorList');
-      list.innerHTML = '';
-      (state.warmups[group] || []).forEach((item, idx) => {
-        const row = document.createElement('div');
-        row.className = 'bg-[#0B0F19] border border-[#232E47] rounded-xl p-2.5 flex items-center justify-between gap-2';
-        row.innerHTML = `
-          <div class="flex-1 min-w-0">
-            <input type="text" value="${escapeHtml(item.title)}" onchange="updateWarmupItem('${group}', ${idx}, 'title', this.value)" class="w-full text-xs font-bold text-white bg-transparent focus:outline-none" />
-            <input type="text" value="${escapeHtml(item.prescription)}" onchange="updateWarmupItem('${group}', ${idx}, 'prescription', this.value)" class="w-full text-[11px] font-mono text-amber-300 bg-transparent focus:outline-none mt-0.5" />
+      const list = state.warmups[group] || [];
+      document.getElementById('warmupEditorList').innerHTML = list.map((item, idx) => `
+        <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${item.title}</div>
+            <div class="font-mono text-[11px] text-amber-300">${item.prescription}</div>
           </div>
-          <button type="button" onclick="deleteWarmupItem('${group}', ${idx})" class="min-h-[36px] px-2.5 rounded-lg text-xs font-bold text-red-400 hover:bg-red-950/40">Remove</button>
-        `;
-        list.appendChild(row);
-      });
-    }
-
-    function updateWarmupItem(group, idx, field, val) {
-      if (!val.trim()) return;
-      state.warmups[group][idx][field] = val.trim();
-      persistState();
-      renderTodayScreen();
+          <button type="button" onclick="removeWarmupItem('${group}', ${idx})" class="min-h-[32px] px-2.5 rounded-lg text-xs font-bold text-red-400 hover:bg-red-950/40">
+            Remove
+          </button>
+        </div>
+      `).join('');
     }
 
     function addWarmupItem() {
       const group = document.getElementById('warmupGroupSelect').value || 'upper';
       const title = document.getElementById('newWarmupTitle').value.trim();
-      const pres = document.getElementById('newWarmupPrescription').value.trim() || '1×10 reps';
+      const prescription = document.getElementById('newWarmupPrescription').value.trim() || '1×12 reps';
       if (!title) {
         showToast('Enter a warm-up drill name');
         return;
       }
-      state.warmups[group].push({ id: `wu_${Date.now()}`, title, prescription: pres });
+      state.warmups[group].push({ id: 'wu_' + Date.now(), title, prescription });
       document.getElementById('newWarmupTitle').value = '';
       document.getElementById('newWarmupPrescription').value = '';
-      persistState();
-      renderWarmupEditor();
-      renderTodayScreen();
-      showToast('Warm-up item added');
+      saveState();
+      renderAll();
+      showToast('Warm-up drill added');
     }
 
-    function deleteWarmupItem(group, idx) {
+    function removeWarmupItem(group, idx) {
       state.warmups[group].splice(idx, 1);
-      persistState();
-      renderWarmupEditor();
-      renderTodayScreen();
+      saveState();
+      renderAll();
+      showToast('Warm-up drill removed');
     }
 
     function renderProgramEditor() {
       const dayKey = document.getElementById('programDaySelect').value || 'SA';
-      const container = document.getElementById('programExerciseEditorList');
-      container.innerHTML = '';
-
-      state.program[dayKey].exercises.forEach((ex, idx) => {
-        const row = document.createElement('div');
-        row.className = 'bg-[#0B0F19] border border-[#232E47] rounded-xl p-3 space-y-2';
-        row.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 flex-1 min-w-0">
-              <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-[#131A2A] text-emerald-400 border border-[#232E47]">${ex.id}</span>
-              <input type="text" value="${escapeHtml(ex.name)}" onchange="editProgramExercise('${dayKey}', ${idx}, 'name', this.value)" class="flex-1 min-w-0 text-xs sm:text-sm font-bold text-white bg-transparent focus:outline-none border-b border-transparent focus:border-emerald-500" />
+      const session = state.program[dayKey];
+      document.getElementById('programExerciseEditorList').innerHTML = session.exercises.map((ex, idx) => `
+        <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="font-mono text-xs font-extrabold text-emerald-400">${ex.id}</span>
+              <span class="text-xs sm:text-sm font-bold text-white truncate">${ex.name}</span>
             </div>
-            <button type="button" onclick="removeProgramExercise('${dayKey}', ${idx})" class="text-xs font-bold text-red-400 hover:text-red-300 px-2 py-1">Delete</button>
+            <div class="text-[11px] text-slate-400 mt-0.5">
+              Target: ${ex.targetSets}×${ex.targetMin}–${ex.targetMax} · Current: ${ex.weight} ${ex.unit}
+            </div>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-1.5 text-slate-400">
-              <span>Sets:</span>
-              <input type="number" value="${ex.targetSets}" onchange="editProgramExercise('${dayKey}', ${idx}, 'targetSets', parseInt(this.value,10))" class="w-10 text-center font-mono font-bold text-white bg-[#131A2A] border border-[#232E47] rounded px-1 py-0.5" />
-              <span>Range:</span>
-              <input type="number" value="${ex.targetMin}" onchange="editProgramExercise('${dayKey}', ${idx}, 'targetMin', parseInt(this.value,10))" class="w-11 text-center font-mono font-bold text-white bg-[#131A2A] border border-[#232E47] rounded px-1 py-0.5" />
-              <span>–</span>
-              <input type="number" value="${ex.targetMax}" onchange="editProgramExercise('${dayKey}', ${idx}, 'targetMax', parseInt(this.value,10))" class="w-11 text-center font-mono font-bold text-white bg-[#131A2A] border border-[#232E47] rounded px-1 py-0.5" />
-            </div>
-
-            <button type="button" onclick="toggleProgramFormFlag('${dayKey}', ${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${ex.formPriority ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-[#131A2A] text-slate-400 border-[#232E47]'}">
-              ${ex.formPriority ? '🟡 Form Priority ON' : 'Form Priority OFF'}
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="toggleProgramFormFlag('${dayKey}', ${idx})" class="min-h-[32px] px-2.5 rounded-lg text-[11px] font-bold border ${
+              ex.formPriority
+                ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                : 'bg-[#131A2A] text-slate-400 border-[#232E47]'
+            }">
+              ${ex.formPriority ? '🟡 Form Flag' : 'Normal'}
+            </button>
+            <button type="button" onclick="removeProgramExercise('${dayKey}', ${idx})" class="min-h-[32px] px-2.5 rounded-lg text-[11px] font-bold text-red-400 hover:bg-red-950/40">
+              Delete
             </button>
           </div>
-        `;
-        container.appendChild(row);
-      });
-    }
-
-    function editProgramExercise(dayKey, idx, field, val) {
-      if (!val) return;
-      state.program[dayKey].exercises[idx][field] = val;
-      persistState();
-      renderTodayScreen();
-      showToast('Exercise updated');
+        </div>
+      `).join('');
     }
 
     function toggleProgramFormFlag(dayKey, idx) {
       const ex = state.program[dayKey].exercises[idx];
       ex.formPriority = !ex.formPriority;
-      ex.statusBadge = ex.formPriority ? 'Form Focus · Hold Load' : 'Ready to Progress';
-      ex.statusTone = ex.formPriority ? 'amber' : 'green';
-      persistState();
-      renderProgramEditor();
-      renderTodayScreen();
+      ex.statusBadge = ex.formPriority ? 'Form Focus · Hold Load' : 'Building Reps';
+      ex.statusTone = ex.formPriority ? 'amber' : 'blue';
+      saveState();
+      renderAll();
+      showToast(`${ex.id} form priority updated`);
+    }
+
+    function removeProgramExercise(dayKey, idx) {
+      state.program[dayKey].exercises.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast('Exercise removed from template');
     }
 
     function addExerciseToProgram() {
       const dayKey = document.getElementById('programDaySelect').value || 'SA';
       const id = document.getElementById('newExId').value.trim().toUpperCase();
       const name = document.getElementById('newExName').value.trim();
-      const rangeStr = document.getElementById('newExTarget').value.trim() || '2×10-15';
+      const targetRaw = document.getElementById('newExTarget').value.trim() || '2×10-15';
+
       if (!id || !name) {
-        showToast('Enter both Exercise ID and Name');
+        showToast('Enter exercise ID and name');
         return;
       }
 
-      const match = rangeStr.match(/(\d+)\s*[x×*]\s*(\d+)\s*[-–]\s*(\d+)/i);
+      const match = targetRaw.match(/(\d+)\s*[x×*]\s*(\d+)\s*[-–]\s*(\d+)/i);
       const targetSets = match ? parseInt(match[1], 10) : 2;
       const targetMin = match ? parseInt(match[2], 10) : 10;
       const targetMax = match ? parseInt(match[3], 10) : 15;
 
-      const newEx = {
+      state.program[dayKey].exercises.push({
         id,
         name,
         pattern: 'press',
@@ -2515,90 +2559,72 @@
         weight: 10,
         sets: targetSets,
         reps: targetMin,
-        lastText: 'Not recorded',
-        statusBadge: 'New Exercise',
+        lastText: 'New exercise',
+        statusBadge: 'Building Reps',
         statusTone: 'blue',
         formPriority: false,
-        cue: 'Focus on controlled eccentric and full range of motion.'
-      };
+        cue: 'Focus on controlled tempo and full range of motion.'
+      });
 
-      state.program[dayKey].exercises.push(newEx);
-      state.drafts[dayKey][id] = { weight: 10, sets: targetSets, reps: targetMin, status: 'pending', formImproved: false, rir: '2 RIR', note: '' };
       document.getElementById('newExId').value = '';
       document.getElementById('newExName').value = '';
       document.getElementById('newExTarget').value = '';
-      persistState();
-      renderProgramEditor();
-      renderTodayScreen();
-      showToast(`Added ${id} to ${dayKey}`);
-    }
-
-    function removeProgramExercise(dayKey, idx) {
-      const removed = state.program[dayKey].exercises.splice(idx, 1)[0];
-      if (removed && state.drafts[dayKey]) {
-        delete state.drafts[dayKey][removed.id];
-      }
-      persistState();
-      renderProgramEditor();
-      renderTodayScreen();
-      showToast('Exercise removed (past history preserved)');
-    }
-
-    function handleJsonFileUpload(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        document.getElementById('importJsonInput').value = e.target.result;
-        showToast('JSON file loaded — tap Apply Update');
-      };
-      reader.readAsText(file);
+      saveState();
+      renderAll();
+      showToast(`${id} added to ${dayKey}`);
     }
 
     function applyJsonImport() {
       const raw = document.getElementById('importJsonInput').value.trim();
       if (!raw) {
-        showToast('Paste JSON data first');
+        showToast('Paste JSON backup or patch first');
         return;
       }
       try {
         const parsed = JSON.parse(raw);
-        mergeLoadedState(parsed);
-        ensureDraftsInitialized();
-        persistState();
+        if (parsed.program) state.program = { ...state.program, ...parsed.program };
+        if (parsed.warmups) state.warmups = { ...state.warmups, ...parsed.warmups };
+        if (Array.isArray(parsed.history)) state.history = parsed.history;
+        if (parsed.features) state.features = { ...state.features, ...parsed.features };
+        saveState();
         renderAll();
-        document.getElementById('importJsonInput').value = '';
-        showToast('Configuration & backup applied!');
-      } catch (err) {
-        showToast('Invalid JSON format — check syntax');
+        showToast('JSON update applied successfully!');
+      } catch (e) {
+        showToast('Invalid JSON format');
       }
     }
 
-    // ==================== PLATE & WARM-UP RAMP MODAL (FEATURE #3) ====================
-    function openPlateCalcModal(exName, weight, unit) {
-      const modal = document.getElementById('plateCalcModal');
-      document.getElementById('plateCalcTitle').textContent = `${exName} (${weight} ${unit})`;
-      const w50 = Math.round((weight * 0.5) * 2) / 2;
-      const w75 = Math.round((weight * 0.75) * 2) / 2;
+    function handleJsonFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('importJsonInput').value = e.target.result;
+        applyJsonImport();
+      };
+      reader.readAsText(file);
+    }
 
-      let plateMathHtml = '';
-      if (unit.includes('each side')) {
-        plateMathHtml = `<div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3"><div class="font-bold text-white mb-1">Per-Side Plate Load</div><p class="text-slate-400">Load <strong class="text-emerald-400">${weight} kg</strong> on each side of the bar/machine.</p></div>`;
-      } else if (unit.includes('each')) {
-        plateMathHtml = `<div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3"><div class="font-bold text-white mb-1">Dumbbell Selection</div><p class="text-slate-400">Pick up two <strong class="text-emerald-400">${weight} kg</strong> dumbbells (${weight * 2} kg total).</p></div>`;
-      } else {
-        plateMathHtml = `<div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3"><div class="font-bold text-white mb-1">Stack / Total Load</div><p class="text-slate-400">Set pin or total load to <strong class="text-emerald-400">${weight} kg</strong>.</p></div>`;
-      }
+    // ==================== PLATE & WARM-UP CALCULATOR MODAL ====================
+    function openPlateCalcModal(exId) {
+      const session = state.program[state.activeSessionKey];
+      const ex = session.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      const draft = getDraftForExercise(ex);
+      const w = draft.weight || 0;
+      const ramp1 = Math.max(2.5, Math.round((w * 0.5) / 2.5) * 2.5);
+      const ramp2 = Math.max(2.5, Math.round((w * 0.75) / 2.5) * 2.5);
 
+      document.getElementById('plateCalcTitle').textContent = `${ex.id} · ${ex.name} (${w} ${ex.unit})`;
       document.getElementById('plateCalcBody').innerHTML = `
         <div class="bg-[#0B0F19] border border-[#232E47] rounded-xl p-3 space-y-1.5">
           <div class="font-bold text-white">Suggested 2-Step Warm-Up Ramp</div>
-          <div class="flex justify-between font-mono text-xs text-slate-300"><span>Warm-up 1 (50%)</span><span>${w50} ${unit} × 8 reps</span></div>
-          <div class="flex justify-between font-mono text-xs text-slate-300"><span>Warm-up 2 (75%)</span><span>${w75} ${unit} × 4 reps</span></div>
-          <div class="flex justify-between font-mono text-xs text-emerald-400 font-bold"><span>Working Sets</span><span>${weight} ${unit}</span></div>
+          <div class="flex justify-between font-mono text-slate-300"><span>Set 1 (50%):</span><span class="text-emerald-300 font-bold">${ramp1} ${ex.unit} × 8 reps</span></div>
+          <div class="flex justify-between font-mono text-slate-300"><span>Set 2 (75%):</span><span class="text-emerald-300 font-bold">${ramp2} ${ex.unit} × 4 reps</span></div>
+          <div class="flex justify-between font-mono text-slate-300"><span>Working Sets:</span><span class="text-white font-bold">${w} ${ex.unit} × ${draft.reps}</span></div>
         </div>
-        ${plateMathHtml}
       `;
+      const modal = document.getElementById('plateCalcModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
@@ -2609,12 +2635,40 @@
       modal.classList.remove('flex');
     }
 
-    // ==================== REST TIMER & WEB AUDIO CHIME ====================
+    // ==================== NAVIGATION, REST TIMER & TOAST ====================
+    let activeTab = 'today';
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.screen-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `screen-${tabName}`);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tabName;
+        if (btn.closest('nav.md\\:flex')) {
+          btn.className = `nav-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
+            isCurrent ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'
+          }`;
+        } else {
+          btn.className = `nav-btn min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${
+            isCurrent ? 'bg-emerald-500/15 text-emerald-400' : 'text-slate-400 hover:text-slate-200'
+          }`;
+        }
+      });
+
+      const timerBar = document.getElementById('stickyTimerBar');
+      if (timerBar) {
+        timerBar.classList.toggle('hidden', tabName !== 'today');
+      }
+      const scrollArea = document.getElementById('mainScrollArea');
+      if (scrollArea) scrollArea.scrollTop = 0;
+    }
+
     let restInterval = null;
     let restSeconds = 0;
     let restPaused = false;
 
-    function playGentleChime() {
+    function playRestChime() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -2624,13 +2678,13 @@
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-          gain.gain.setValueAtTime(0.14, now + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
+          osc.frequency.setValueAtTime(freq, now + idx * 0.15);
+          gain.gain.setValueAtTime(0.14, now + idx * 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.15 + 0.35);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + idx * 0.16);
-          osc.stop(now + idx * 0.16 + 0.36);
+          osc.start(now + idx * 0.15);
+          osc.stop(now + idx * 0.15 + 0.36);
         });
       } catch (e) {}
     }
@@ -2639,35 +2693,20 @@
       const m = Math.floor(restSeconds / 60);
       const s = restSeconds % 60;
       const formatted = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      const el = document.getElementById('restTimerDisplay');
-      const miniEl = document.getElementById('restTimerMiniText');
-      if (el) el.textContent = formatted;
-      if (miniEl) miniEl.textContent = formatted;
-      if (restSeconds > 0 && el) {
-        el.className = 'font-mono text-sm font-extrabold px-2.5 py-1 rounded-lg bg-[#131A2A] border border-amber-500/60 text-amber-300 min-w-[64px] text-center';
-        document.getElementById('restPauseBtn').classList.remove('hidden');
-        document.getElementById('restResetBtn').classList.remove('hidden');
-      }
+      document.getElementById('restTimerDisplay').textContent = formatted;
+      document.getElementById('restTimerMiniText').textContent = formatted;
     }
 
-    function toggleTimerMinimize(minimize) {
-      const exp = document.getElementById('restTimerExpanded');
-      const min = document.getElementById('restTimerMinimized');
-      if (!exp || !min) return;
-      if (minimize) {
-        exp.classList.add('hidden');
-        min.classList.remove('hidden');
-      } else {
-        min.classList.add('hidden');
-        exp.classList.remove('hidden');
-      }
-    }
-
-    function startRestTimer(sec) {
+    function startRestTimer(seconds) {
       if (restInterval) clearInterval(restInterval);
-      restSeconds = sec;
+      restSeconds = seconds;
       restPaused = false;
       updateRestTimerDisplay();
+
+      const disp = document.getElementById('restTimerDisplay');
+      disp.className = 'font-mono text-sm font-extrabold px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/50 text-amber-300 min-w-[64px] text-center';
+      document.getElementById('restPauseBtn').classList.remove('hidden');
+      document.getElementById('restResetBtn').classList.remove('hidden');
 
       restInterval = setInterval(() => {
         if (!restPaused) {
@@ -2676,16 +2715,12 @@
             clearInterval(restInterval);
             restInterval = null;
             restSeconds = 0;
-            const el = document.getElementById('restTimerDisplay');
-            const miniEl = document.getElementById('restTimerMiniText');
-            if (el) {
-              el.textContent = 'GO!';
-              el.className = 'font-mono text-sm font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500 text-emerald-400 min-w-[64px] text-center';
-            }
-            if (miniEl) miniEl.textContent = 'GO!';
+            disp.textContent = 'GO!';
+            document.getElementById('restTimerMiniText').textContent = 'GO!';
+            disp.className = 'font-mono text-sm font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 border border-emerald-400 min-w-[64px] text-center';
             document.getElementById('restPauseBtn').classList.add('hidden');
-            playGentleChime();
-            showToast('Rest complete — next working set!');
+            playRestChime();
+            showToast('Rest complete — start next set!');
           } else {
             updateRestTimerDisplay();
           }
@@ -2703,97 +2738,101 @@
       restInterval = null;
       restSeconds = 0;
       restPaused = false;
-      const el = document.getElementById('restTimerDisplay');
-      const miniEl = document.getElementById('restTimerMiniText');
-      if (el) {
-        el.textContent = '00:00';
-        el.className = 'font-mono text-sm font-extrabold px-2.5 py-1 rounded-lg bg-[#131A2A] border border-[#232E47] text-slate-300 min-w-[64px] text-center';
-      }
-      if (miniEl) miniEl.textContent = '00:00';
+      const disp = document.getElementById('restTimerDisplay');
+      disp.textContent = '00:00';
+      document.getElementById('restTimerMiniText').textContent = '00:00';
+      disp.className = 'font-mono text-sm font-extrabold px-2.5 py-1 rounded-lg bg-[#131A2A] border border-[#232E47] text-slate-300 min-w-[64px] text-center';
       document.getElementById('restPauseBtn').classList.add('hidden');
       document.getElementById('restResetBtn').classList.add('hidden');
     }
 
-    // ==================== UTILITIES ====================
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    function toggleTimerMinimize(minimize) {
+      document.getElementById('restTimerExpanded').classList.toggle('hidden', minimize);
+      document.getElementById('restTimerMinimized').classList.toggle('hidden', !minimize);
     }
 
-    function copyToClipboard(text, toastMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      ta.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-      } catch (e) {}
-      document.body.removeChild(ta);
-      showToast(toastMsg);
-    }
-
-    let toastTimer = null;
+    let toastHandle = null;
     function showToast(msg) {
       const toast = document.getElementById('toast');
       document.getElementById('toastText').textContent = msg;
       toast.classList.remove('opacity-0', '-translate-y-2');
       toast.classList.add('opacity-100', 'translate-y-0');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
+      if (toastHandle) clearTimeout(toastHandle);
+      toastHandle = setTimeout(() => {
         toast.classList.add('opacity-0', '-translate-y-2');
         toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 2800);
+      }, 2600);
     }
 
-    // Expose functions globally for inline HTML handlers
-    window.switchTab = switchTab;
-    window.toggleWarmupDrawer = toggleWarmupDrawer;
-    window.toggleWarmupCheck = toggleWarmupCheck;
-    window.stepDraftValue = stepDraftValue;
-    window.setDraftValue = setDraftValue;
-    window.toggleDraftStatus = toggleDraftStatus;
-    window.toggleFormImproved = toggleFormImproved;
-    window.setDraftRir = setDraftRir;
-    window.setReadiness = setReadiness;
-    window.toggleCueDrawer = toggleCueDrawer;
-    window.resetCurrentDraft = resetCurrentDraft;
-    window.saveWorkoutSession = saveWorkoutSession;
-    window.copySessionSummary = copySessionSummary;
-    window.markTodaySkipped = markTodaySkipped;
-    window.skipSpecificDate = skipSpecificDate;
-    window.undoSkipToday = undoSkipToday;
-    window.resetWeeklySchedule = resetWeeklySchedule;
-    window.updateLateSkipPolicy = updateLateSkipPolicy;
-    window.renderProgressChart = renderProgressChart;
-    window.saveInBodySnapshot = saveInBodySnapshot;
-    window.copyWeeklyGeminiReport = copyWeeklyGeminiReport;
-    window.downloadJsonBackup = downloadJsonBackup;
-    window.toggleFeatureFlag = toggleFeatureFlag;
-    window.renderWarmupEditor = renderWarmupEditor;
-    window.updateWarmupItem = updateWarmupItem;
-    window.addWarmupItem = addWarmupItem;
-    window.deleteWarmupItem = deleteWarmupItem;
-    window.renderProgramEditor = renderProgramEditor;
-    window.editProgramExercise = editProgramExercise;
-    window.toggleProgramFormFlag = toggleProgramFormFlag;
-    window.addExerciseToProgram = addExerciseToProgram;
-    window.removeProgramExercise = removeProgramExercise;
-    window.handleJsonFileUpload = handleJsonFileUpload;
-    window.applyJsonImport = applyJsonImport;
-    window.openPlateCalcModal = openPlateCalcModal;
-    window.closePlateCalcModal = closePlateCalcModal;
-    window.startRestTimer = startRestTimer;
-    window.toggleRestPause = toggleRestPause;
-    window.resetRestTimer = resetRestTimer;
-    window.toggleTimerMinimize = toggleTimerMinimize;
-    window.manualSyncNow = manualSyncNow;
-    window.resetCorruptCache = resetCorruptCache;
+    function renderAll() {
+      renderTodayScreen();
+      renderScheduleScreen();
+      renderProgressScreen();
+      renderProgramScreen();
+      refreshSyncUI();
+    }
 
-    // Boot App
+    // Expose handlers globally for inline HTML attributes
+    Object.assign(window, {
+      switchTab,
+      selectActiveSession,
+      markTodaySkipped,
+      undoSkipToday,
+      resetWeeklySchedule,
+      updateLateSkipPolicy,
+      setReadiness,
+      toggleWarmupDrawer,
+      toggleWarmupCheck,
+      stepDraft,
+      setDraftField,
+      toggleDraftDone,
+      toggleDraftSkip,
+      toggleDraftFormConfirmed,
+      resetCurrentDraft,
+      saveWorkoutSession,
+      copySessionSummary,
+      renderProgressChart,
+      saveInBodySnapshot,
+      copyWeeklyGeminiReport,
+      downloadJsonBackup,
+      toggleFeatureFlag,
+      renderWarmupEditor,
+      addWarmupItem,
+      removeWarmupItem,
+      renderProgramEditor,
+      toggleProgramFormFlag,
+      removeProgramExercise,
+      addExerciseToProgram,
+      applyJsonImport,
+      handleJsonFileUpload,
+      saveCustomFirebaseConfig,
+      clearCustomFirebaseConfig,
+      signInWithGoogleAccount,
+      signOutGoogleAccount,
+      openPastLogsModal,
+      closePastLogsModal,
+      renderPastLogsModal,
+      manualSyncNow,
+      resetCorruptCache,
+      openPlateCalcModal,
+      closePlateCalcModal,
+      startRestTimer,
+      toggleRestPause,
+      resetRestTimer,
+      toggleTimerMinimize
+    });
+
+    window.addEventListener('online', () => {
+      refreshSyncUI();
+      if (syncMeta.pendingSync && syncMeta.pendingChangeCount > 0 && db && currentUser) {
+        pushStateToCloud(false);
+      }
+    });
+    window.addEventListener('offline', refreshSyncUI);
+
     window.addEventListener('DOMContentLoaded', () => {
+      switchTab('today');
+      renderAll();
       initDualPersistence();
     });
   </script>
