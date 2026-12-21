@@ -1781,65 +1781,6 @@
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'workout-traker';
         const ref = doc(fbState.db, 'artifacts', appId, 'users', fbState.uid, 'appData', 'mainState');
         const snap = await getDoc(ref);
-        if (snap.exists()) {
-          const data = snap.data();
-          fbState.cloudCount = Array.isArray(data.history) ? data.history.length : 0;
-          fbState.lastSyncAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          fbState.status = 'synced';
-          updateFbStatusUI();
-        } else {
-          fbState.cloudCount = 0;
-          await fbPushStateToCloud('initial_seed');
-        }
-      } catch (err) {
-        fbState.status = 'error';
-        fbState.error = `Check error: ${err.message}`;
-        updateFbStatusUI();
-      }
-    }
-
-    async function fbPushStateToCloud(reason = 'manual') {
-      if (!fbState.ready || !fbState.uid || !fbState.db) return;
-      fbState.status = 'syncing';
-      fbState.error = '';
-      updateFbStatusUI();
-      try {
-        const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-        const ref = doc(fbState.db, 'users', fbState.uid, 'appData', 'mainState');
-        const payload = { ...state, updatedAt: Date.now(), syncReason: reason };
-        await setDoc(ref, payload);
-        fbState.cloudCount = Array.isArray(state.history) ? state.history.length : 0;
-        fbState.lastSyncAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        fbState.status = 'synced';
-        updateFbStatusUI();
-        if (reason === 'migrate') showToast('Migrated local data → Cloud!');
-      } catch (err) {
-        fbState.status = 'error';
-        fbState.error = `Push error: ${err.message}`;
-        updateFbStatusUI();
-      }
-    }
-
-    async function fbMigrateLocalToCloud() {
-      if (!fbState.ready || !fbState.uid) {
-        showToast('Save & Connect Firebase first');
-        return;
-      }
-      await fbPushStateToCloud('migrate');
-    }
-
-    async function fbPullCloudToLocal() {
-      if (!fbState.ready || !fbState.uid || !fbState.db) {
-        showToast('Save & Connect Firebase first');
-        return;
-      }
-      fbState.status = 'syncing';
-      fbState.error = '';
-      updateFbStatusUI();
-      try {
-        const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-        const ref = doc(fbState.db, 'users', fbState.uid, 'appData', 'mainState');
-        const snap = await getDoc(ref);
         if (!snap.exists()) {
           fbState.cloudCount = 0;
           fbState.status = 'synced';
