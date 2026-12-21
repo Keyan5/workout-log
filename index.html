@@ -95,7 +95,7 @@
           <div class="flex items-center gap-2">
             <label class="w-14 h-14 rounded-xl bg-[#0B0F19] border border-slate-800 flex flex-col items-center justify-center p-1 cursor-pointer">
               <span class="text-[9px] font-bold uppercase text-slate-500">Log Date</span>
-              <span id="logDateShort" class="text-[11px] font-extrabold text-white mt-0.5">DEC 20</span>
+              <span id="logDateShort" class="text-[11px] font-extrabold text-white mt-0.5">DEC 21</span>
               <input id="logDateInput" type="date" onchange="onLogDateChange(this.value)" class="sr-only" />
             </label>
             <label class="w-14 h-14 rounded-xl bg-[#0B0F19] border border-slate-800 flex flex-col items-center justify-center p-1">
@@ -108,9 +108,14 @@
             </label>
           </div>
           <div class="flex flex-col items-end gap-1.5">
-            <button type="button" onclick="openSkipModal()" class="px-3 py-1.5 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-amber-300 hover:border-amber-500/50 transition">
-              Skip Day
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="startWorkoutBtn" onclick="toggleStartWorkout()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/50 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition">
+                Start
+              </button>
+              <button type="button" onclick="openSkipModal()" class="px-3 py-1.5 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-amber-300 hover:border-amber-500/50 transition">
+                Skip Day
+              </button>
+            </div>
             <span id="todayProgressText" class="text-[11px] font-mono text-slate-400">0/0 sets</span>
           </div>
         </div>
@@ -495,9 +500,12 @@
         <button type="button" onclick="closeModal('pastLogDetailModal')" class="px-2 py-1 rounded-lg bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-300 hover:text-white">✕</button>
       </div>
       <div id="logDetailBody" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
-      <div class="px-4 py-3 border-t border-slate-800 flex items-center justify-end gap-2 shrink-0">
-        <button type="button" onclick="closeModal('pastLogDetailModal')" class="px-4 py-2 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-300">Cancel</button>
-        <button type="button" onclick="savePastLogEdits()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold hover:bg-emerald-400">Save Changes</button>
+      <div class="px-4 py-3 border-t border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="copyPastLogSummary()" class="px-3.5 py-2 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-sky-300 hover:border-sky-500/40">Copy Summary</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal('pastLogDetailModal')" class="px-4 py-2 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-300">Cancel</button>
+          <button type="button" onclick="savePastLogEdits()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold hover:bg-emerald-400">Save Changes</button>
+        </div>
       </div>
     </div>
   </div>
@@ -584,6 +592,15 @@
     let fullScreenExId = null;
     let activeLogDetailIndex = null;
     let lastSavedHistoryIndex = null;
+    let startTicker = null;
+
+    function formatUnit(u) {
+      const s = String(u || 'kg').trim().toLowerCase();
+      if (s === 'kg each') return 'kg/hand';
+      if (s === 'kg each side' || s === 'kg/side') return 'kg/side';
+      if (s === 'kg each knee') return 'kg/knee';
+      return u || 'kg';
+    }
 
     function createDefaultState() {
       return {
@@ -708,6 +725,31 @@
       }, 2400);
     }
 
+    function updateStartButtonUI() {
+      const btn = document.getElementById('startWorkoutBtn');
+      if (!btn) return;
+      if (state.sessionStartTime) {
+        const mins = Math.max(0, Math.floor((Date.now() - state.sessionStartTime) / 60000));
+        btn.textContent = `● ${mins}m`;
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold transition';
+      } else {
+        btn.textContent = 'Start';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/50 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition';
+      }
+    }
+
+    function toggleStartWorkout() {
+      if (!state.sessionStartTime) {
+        state.sessionStartTime = Date.now();
+        saveState();
+        updateStartButtonUI();
+        showToast('Workout timer started');
+      } else {
+        const mins = Math.max(1, Math.round((Date.now() - state.sessionStartTime) / 60000));
+        showToast(`Workout running · ${mins} min`);
+      }
+    }
+
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
       const active = document.getElementById(`tab-${tabName}`);
@@ -785,7 +827,7 @@
 
       document.getElementById('fsExId').textContent = ex.id;
       document.getElementById('fsExTitle').textContent = ex.name;
-      document.getElementById('fsExMeta').textContent = `${ex.sets}×${ex.targetMin}–${ex.targetMax}${ex.isTimed ? 's' : ''} · ${ex.unit}`;
+      document.getElementById('fsExMeta').textContent = `${ex.sets}×${ex.targetMin}–${ex.targetMax}${ex.isTimed ? 's' : ''} · ${formatUnit(ex.unit)}`;
       document.getElementById('fsModalTimerText').textContent = restRemaining <= 0 ? 'GO!' : `${Math.floor(restRemaining / 60)}:${String(restRemaining % 60).padStart(2, '0')}`;
 
       const rows = draft.setList.map((s, i) => `
@@ -856,7 +898,6 @@
       const ex = state.program[state.activeSessionKey].exercises.find(e => e.id === exId);
       const d = ensureDraft(ex);
       d.setList[idx].done = !d.setList[idx].done;
-      if (d.setList[idx].done && !state.sessionStartTime) state.sessionStartTime = Date.now();
       saveState();
       renderTodayScreen();
     }
@@ -877,7 +918,7 @@
       d.setList.forEach(s => { s.w = w0; });
       saveState();
       renderTodayScreen();
-      showToast(`Set all weights to ${w0} ${ex.unit}`);
+      showToast(`Set all weights to ${w0} ${formatUnit(ex.unit)}`);
     }
 
     function setDraftRir(exId, val) {
@@ -922,6 +963,7 @@
       const bw = state.bodyWeights[logIso] || {};
       document.getElementById('preWeightInput').value = bw.pre || '';
       document.getElementById('postWeightInput').value = bw.post || '';
+      updateStartButtonUI();
 
       document.getElementById('readinessRow').classList.toggle('hidden', state.features.readiness === false);
       document.getElementById('warmupDrawerCard').classList.toggle('hidden', state.features.warmup === false);
@@ -972,6 +1014,7 @@
 
       document.getElementById('todayExercisesList').innerHTML = focusNoteHtml + exercisesToShow.map(ex => {
         const draft = ensureDraft(ex);
+        const unitLabel = formatUnit(ex.unit);
         const willBump = draft.setList.length > 0 && draft.setList.every(s => s.done && s.r >= ex.targetMax);
         const rows = draft.setList.map((s, i) => `
           <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#0B0F19] border ${s.done ? 'border-emerald-500/60' : 'border-slate-800'}">
@@ -999,7 +1042,7 @@
                   <h3 class="text-sm font-bold text-white truncate">${ex.name}</h3>
                   ${draft.formStatus === 'improve' && state.features.formStatus !== false ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/60 text-[10px] font-extrabold text-amber-300">🟡 Improve Form</span>' : ''}
                 </div>
-                <p class="text-[11px] text-slate-400 mt-0.5">${ex.sets}×${ex.targetMin}–${ex.targetMax}${ex.isTimed ? 's' : ''} · ${ex.unit}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">${ex.sets}×${ex.targetMin}–${ex.targetMax}${ex.isTimed ? 's' : ''} · ${unitLabel}</p>
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <button type="button" onclick="openFullScreenExercise('${ex.id}')" class="px-2 py-1 rounded-lg bg-[#0B0F19] border border-slate-700 text-[10px] font-bold text-emerald-300 hover:border-emerald-500/50" title="Full Screen">⤢</button>
@@ -1007,7 +1050,7 @@
                 <button type="button" onclick="fillWeightAllSets('${ex.id}')" class="px-2 py-1 rounded-lg bg-[#0B0F19] border border-slate-700 text-[10px] font-bold text-slate-300 hover:border-emerald-500/40">Fill Wt</button>
               </div>
             </div>
-            ${willBump ? `<div class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-300">Next session → ${Math.round((draft.setList[0].w + ex.step) * 100) / 100} ${ex.unit}</div>` : ''}
+            ${willBump ? `<div class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-300">Next session → ${Math.round((draft.setList[0].w + ex.step) * 100) / 100} ${unitLabel}</div>` : ''}
             <div class="space-y-1.5">${rows}</div>
             <div class="flex flex-wrap items-center gap-2">
               ${state.features.formStatus !== false ? `
@@ -1384,16 +1427,12 @@
 
       let tonnage = 0;
       let totalMins = 0;
-      let upperSets = 0;
-      let lowerSets = 0;
 
       logs.forEach(h => {
         totalMins += h.durationMins || 55;
         Object.values(h.entries || {}).forEach(en => {
           (en.sets || []).forEach(s => {
             tonnage += (Number(s.w) || 0) * (Number(s.r) || 0);
-            if (GROUP_MAP[h.session] === 'upper') upperSets++;
-            else lowerSets++;
           });
         });
       });
@@ -1474,16 +1513,45 @@
       document.body.removeChild(ta);
     }
 
+    function formatSummaryLine(exId, en, exMeta) {
+      const unit = formatUnit(exMeta ? exMeta.unit : 'kg');
+      const isTimed = Boolean(exMeta && exMeta.isTimed);
+      const setsStr = (en.sets || []).map(s => `${s.w} ${unit} × ${s.r}${isTimed ? 's' : ''}`).join(', ');
+      const parts = [`${exId}: ${setsStr}`];
+      if (en.rir) parts.push(`RIR ${en.rir}`);
+      if (en.formStatus === 'improve') parts.push('[IMPROVE FORM]');
+      if (en.note && String(en.note).trim()) parts.push(String(en.note).trim());
+      return parts.join(' | ');
+    }
+
+    function copyPastLogSummary() {
+      const h = state.history[activeLogDetailIndex];
+      if (!h) return;
+      const sess = state.program[h.session] || { key: h.session, name: h.session, exercises: [] };
+      const bw = h.bodyWeight || state.bodyWeights[h.date] || {};
+      const wtPart = (bw.pre || bw.post) ? ` | Pre/Post Wt: ${bw.pre || '--'} / ${bw.post || '--'} kg` : '';
+      const header = `${sess.key} — ${sess.name} (${formatShortDate(h.date)})\nDuration: ${h.durationMins || 55} min | Readiness: ${h.readiness || 'Normal'}${wtPart}`;
+      const lines = Object.entries(h.entries || {}).map(([exId, en]) => {
+        const meta = (sess.exercises || []).find(e => e.id === exId);
+        return formatSummaryLine(exId, en, meta);
+      });
+      copyText(`${header}\n${lines.join('\n')}`);
+      showToast('Past log summary copied');
+    }
+
     function copySessionSummary() {
       const session = state.program[state.activeSessionKey];
+      const logIso = state.customLogDate || getLocalIso();
+      const bw = state.bodyWeights[logIso] || {};
+      const wtPart = (bw.pre || bw.post) ? ` | Pre/Post Wt: ${bw.pre || '--'} / ${bw.post || '--'} kg` : '';
+      const header = `${session.key} — ${session.name} (${formatShortDate(logIso)})${wtPart}`;
       const lines = session.exercises.map(ex => {
         const d = ensureDraft(ex);
         const done = d.setList.filter(s => s.done);
-        if (!done.length) return `${ex.id} not logged`;
-        const formTag = d.formStatus === 'improve' ? ' · [IMPROVE FORM]' : '';
-        return `${ex.id} ${done.map(s => `${s.w}×${s.r}`).join(', ')}${formTag}${d.note ? ' · ' + d.note : ''}`;
+        if (!done.length) return `${ex.id}: not logged`;
+        return formatSummaryLine(ex.id, { sets: done, rir: d.rir, formStatus: d.formStatus, note: d.note }, ex);
       }).join('\n');
-      copyText(`${session.key} — ${session.name} (${formatShortDate(state.customLogDate || getLocalIso())})\n${lines}`);
+      copyText(`${header}\n${lines}`);
       showToast('Session summary copied');
     }
 
@@ -1572,7 +1640,7 @@
         <div class="p-2.5 rounded-xl bg-[#0B0F19] border border-slate-800 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <p class="text-xs font-bold text-white truncate">${ex.id} · ${ex.name}</p>
-            <p class="text-[10px] text-slate-400">${ex.sets}×${ex.targetMin}–${ex.targetMax} · ${ex.weight} ${ex.unit}</p>
+            <p class="text-[10px] text-slate-400">${ex.sets}×${ex.targetMin}–${ex.targetMax} · ${ex.weight} ${formatUnit(ex.unit)}</p>
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <button type="button" onclick="bumpProgramWeight('${k}',${i},-${ex.step})" class="w-6 h-6 rounded bg-[#111827] border border-slate-700 text-xs text-slate-300">−</button>
@@ -1601,7 +1669,7 @@
 
     // ==================== FIREBASE CLOUD SYNC (Build v4.8) ====================
     const fbState = {
-      status: 'local', // 'local' | 'connecting' | 'syncing' | 'synced' | 'error'
+      status: 'local',
       uid: null,
       ready: false,
       lastSyncAt: null,
@@ -1911,6 +1979,8 @@
       loadState();
       document.getElementById('muteBtn').textContent = state.muteTimerAudio ? '🔇' : '🔊';
       renderTodayScreen();
+      if (startTicker) clearInterval(startTicker);
+      startTicker = setInterval(updateStartButtonUI, 30000);
       if (state.firebaseConfig && state.firebaseConfig.trim()) {
         initFirebaseSync();
       }
