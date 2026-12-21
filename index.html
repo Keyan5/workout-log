@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Workout Traker — Build v4.6</title>
+  <title>Workout Traker — Build v4.8</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -301,17 +301,40 @@
       </div>
 
       <!-- Cloud Sync Config (Optional) -->
-      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-2.5">
-        <h3 class="text-sm font-bold text-white">Firebase Cloud Sync (Optional)</h3>
-        <p class="text-[11px] text-slate-400">Paste your Firebase config JSON to store it locally for future sync.</p>
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-white">Firebase Cloud Sync</h3>
+          <span id="fbStatusBadge" class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-300">Local Only</span>
+        </div>
+        <div id="fbStatusDetails" class="bg-[#0B0F19] border border-slate-800 rounded-xl p-3 text-[11px] text-slate-300 space-y-1">
+          <div class="flex justify-between"><span class="text-slate-400">Status</span><span id="fbStateText" class="font-semibold text-slate-200">Not connected</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">UID</span><span id="fbUidText" class="font-mono text-slate-300">—</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Last Sync</span><span id="fbLastSyncText" class="font-mono text-slate-300">Never</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Logs (Local / Cloud)</span><span id="fbCountsText" class="font-mono text-emerald-300">0 / —</span></div>
+          <p id="fbErrorText" class="hidden text-[11px] text-red-400 pt-1 border-t border-slate-800"></p>
+        </div>
+        <p class="text-[11px] text-slate-400">Paste your Firebase config (JSON or raw JS snippet). Only <strong>Save Session</strong> pushes to Firebase; local drafts stay offline-safe.</p>
         <textarea id="firebaseConfigInput" rows="3" placeholder='{"apiKey":"...","projectId":"..."}' class="w-full bg-[#0B0F19] border border-slate-800 rounded-xl p-2.5 text-xs font-mono text-slate-200"></textarea>
-        <button type="button" onclick="saveFirebaseConfig()" class="w-full py-2 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-emerald-300">
-          Save Cloud Config
-        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="saveFirebaseConfig()" class="py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25">
+            Save &amp; Connect
+          </button>
+          <button type="button" onclick="fbSyncCheck()" class="py-2 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-200 hover:border-sky-500/40">
+            Sync Now
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="fbMigrateLocalToCloud()" class="py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-bold text-amber-300 hover:bg-amber-500/25">
+            Migrate Local → Cloud
+          </button>
+          <button type="button" onclick="fbPullCloudToLocal()" class="py-2 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-300 hover:border-emerald-500/40">
+            Pull Cloud → Local
+          </button>
+        </div>
       </div>
 
       <div class="text-center text-[11px] font-mono text-slate-500 pb-2">
-        Workout Traker · <span class="text-emerald-400 font-bold">Build v4.6</span>
+        Workout Traker · <span class="text-emerald-400 font-bold">Build v4.8</span>
       </div>
     </section>
   </main>
@@ -428,6 +451,57 @@
     </div>
   </div>
 
+  <!-- Post-Save Summary Modal -->
+  <div id="sessionSavedModal" onclick="if(event.target===this) closeModal('sessionSavedModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm px-4">
+    <div class="bg-[#111827] border border-emerald-500/50 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold uppercase">Workout Saved</span>
+          <h3 id="savedModalTitle" class="text-lg font-extrabold text-white mt-1.5">SA — Delts &amp; Arms</h3>
+          <p id="savedModalMeta" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeModal('sessionSavedModal')" class="text-slate-400 hover:text-white text-sm px-1">✕</button>
+      </div>
+      <div id="savedModalBody" class="bg-[#0B0F19] border border-slate-800 rounded-xl p-3 space-y-2 text-xs text-slate-200 max-h-40 overflow-y-auto"></div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <label class="bg-[#0B0F19] border border-slate-700 rounded-xl p-2.5 flex flex-col">
+          <span class="text-[10px] font-bold uppercase text-slate-400">Pre-Wt (kg)</span>
+          <input id="savedPreWtInput" type="number" step="0.1" inputmode="decimal" placeholder="--" class="bg-transparent text-sm font-mono font-bold text-white focus:outline-none mt-1" />
+        </label>
+        <label class="bg-[#0B0F19] border border-slate-700 rounded-xl p-2.5 flex flex-col">
+          <span class="text-[10px] font-bold uppercase text-slate-400">Post-Wt (kg)</span>
+          <input id="savedPostWtInput" type="number" step="0.1" inputmode="decimal" placeholder="--" class="bg-transparent text-sm font-mono font-bold text-white focus:outline-none mt-1" />
+        </label>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="viewSavedLogDetails()" class="py-2.5 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-200 hover:border-emerald-500/40">
+          View / Edit Full Log
+        </button>
+        <button type="button" onclick="finishSavedModal()" class="py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs hover:bg-emerald-400">
+          Save Wt &amp; Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Past Log Detail / Edit Modal -->
+  <div id="pastLogDetailModal" onclick="if(event.target===this) closeModal('pastLogDetailModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm px-4">
+    <div class="bg-[#111827] border border-slate-700 rounded-2xl max-w-lg w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 id="logDetailTitle" class="text-base font-extrabold text-white">Past Workout</h3>
+          <p id="logDetailMeta" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeModal('pastLogDetailModal')" class="px-2 py-1 rounded-lg bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-300 hover:text-white">✕</button>
+      </div>
+      <div id="logDetailBody" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+      <div class="px-4 py-3 border-t border-slate-800 flex items-center justify-end gap-2 shrink-0">
+        <button type="button" onclick="closeModal('pastLogDetailModal')" class="px-4 py-2 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-300">Cancel</button>
+        <button type="button" onclick="savePastLogEdits()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold hover:bg-emerald-400">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'workout_traker_v46_state';
     const ROTATION_QUEUE = ['SA', 'LA', 'UA', 'LB', 'UB'];
@@ -501,6 +575,9 @@
     let restInterval = null;
     let restRemaining = 0;
     let fullScreenExId = null;
+    let activeLogDetailIndex = null;
+    let lastSavedHistoryIndex = null;
+
     function createDefaultState() {
       return {
         nextIndex: 0,
@@ -530,18 +607,26 @@
     }
 
     function loadState() {
+      const defaults = createDefaultState();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          state = JSON.parse(raw);
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state = {
+              ...defaults,
+              ...parsed,
+              features: { ...defaults.features, ...(parsed.features || {}) }
+            };
+          }
         }
       } catch (e) {
         state = null;
       }
       if (!state || typeof state !== 'object') {
-        state = createDefaultState();
+        state = defaults;
       }
-      if (!state.program) state.program = JSON.parse(JSON.stringify(DEFAULT_PROGRAM));
+      if (!state.program) state.program = defaults.program;
       if (!Array.isArray(state.history)) state.history = [];
       if (!Array.isArray(state.completedInCycle)) state.completedInCycle = [];
       if (!Array.isArray(state.skipUndoStack)) state.skipUndoStack = [];
@@ -549,9 +634,6 @@
       if (!state.skippedDates || typeof state.skippedDates !== 'object') state.skippedDates = {};
       if (!state.bodyWeights || typeof state.bodyWeights !== 'object') state.bodyWeights = {};
       if (!state.readinessBySession || typeof state.readinessBySession !== 'object') state.readinessBySession = {};
-      if (!state.features || typeof state.features !== 'object') {
-        state.features = { readiness: true, warmup: true, rir: true, plateCalc: true, formStatus: true };
-      }
       if (typeof state.enforceUpperGuard !== 'boolean') state.enforceUpperGuard = true;
       if (typeof state.muteTimerAudio !== 'boolean') state.muteTimerAudio = false;
       if (!state.activeSessionKey || !state.program[state.activeSessionKey]) state.activeSessionKey = ROTATION_QUEUE[state.nextIndex % 5] || 'SA';
@@ -642,7 +724,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ['skipChoiceModal', 'plateCalcModal', 'resetDraftModal', 'exerciseFullScreenModal'].forEach(closeModal);
+        ['skipChoiceModal', 'plateCalcModal', 'resetDraftModal', 'exerciseFullScreenModal', 'sessionSavedModal', 'pastLogDetailModal'].forEach(closeModal);
         fullScreenExId = null;
       }
     });
@@ -968,11 +1050,17 @@
       }
 
       const durMins = state.sessionStartTime ? Math.max(10, Math.round((Date.now() - state.sessionStartTime) / 60000)) : 55;
+      const bw = state.bodyWeights[logIso] || {};
+      const preWt = document.getElementById('preWeightInput').value || bw.pre || '';
+      const postWt = document.getElementById('postWeightInput').value || bw.post || '';
+      state.bodyWeights[logIso] = { pre: preWt, post: postWt };
+
       state.history.unshift({
         date: logIso,
         session: session.key,
         readiness: state.readinessBySession[session.key] || 'Normal',
         durationMins: durMins,
+        bodyWeight: { pre: preWt, post: postWt },
         entries
       });
 
@@ -991,8 +1079,151 @@
       state.customLogDate = null;
       state.sessionStartTime = null;
       saveState();
+      if (fbState.ready && fbState.uid) {
+        fbPushStateToCloud('session_save');
+      }
       renderTodayScreen();
-      showToast(`Saved ${session.key}! Next up: ${state.activeSessionKey}`);
+      lastSavedHistoryIndex = 0;
+      openSessionSavedModal(0);
+    }
+
+    function openSessionSavedModal(historyIdx) {
+      const h = state.history[historyIdx];
+      if (!h) return;
+      const sess = state.program[h.session] || { key: h.session, name: h.session };
+      const bw = h.bodyWeight || state.bodyWeights[h.date] || {};
+      let setsTotal = 0;
+      let tonnage = 0;
+      const improveList = [];
+
+      Object.entries(h.entries || {}).forEach(([exId, en]) => {
+        (en.sets || []).forEach(s => {
+          setsTotal++;
+          tonnage += (Number(s.w) || 0) * (Number(s.r) || 0);
+        });
+        if (en.formStatus === 'improve') improveList.push(exId);
+      });
+
+      document.getElementById('savedModalTitle').textContent = `${sess.key} — ${sess.name}`;
+      document.getElementById('savedModalMeta').textContent = `${formatShortDate(h.date)} · ${h.durationMins || 55} min · ${setsTotal} sets · ${Math.round(tonnage)} kg`;
+      document.getElementById('savedPreWtInput').value = bw.pre || '';
+      document.getElementById('savedPostWtInput').value = bw.post || '';
+
+      document.getElementById('savedModalBody').innerHTML = Object.entries(h.entries || {}).map(([exId, en]) => `
+        <div class="flex items-center justify-between gap-2 border-b border-slate-800/60 pb-1.5 last:border-b-0 last:pb-0">
+          <div class="min-w-0">
+            <span class="font-mono font-bold text-emerald-400">${exId}</span>
+            ${en.formStatus === 'improve' ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">🟡 Improve Form</span>' : ''}
+            ${en.note ? `<p class="text-[11px] text-slate-400 truncate">${en.note}</p>` : ''}
+          </div>
+          <span class="font-mono text-[11px] text-slate-200 shrink-0">${(en.sets || []).map(s => `${s.w}×${s.r}`).join(', ')}</span>
+        </div>
+      `).join('') + (improveList.length ? `<div class="pt-1 text-[11px] text-amber-300 font-semibold">Form focus flagged: ${improveList.join(', ')}</div>` : '');
+
+      openModal('sessionSavedModal');
+    }
+
+    function saveModalBodyWeightsOnly() {
+      const h = state.history[lastSavedHistoryIndex];
+      if (!h) return;
+      const pre = document.getElementById('savedPreWtInput').value || '';
+      const post = document.getElementById('savedPostWtInput').value || '';
+      h.bodyWeight = { pre, post };
+      state.bodyWeights[h.date] = { pre, post };
+      saveState();
+    }
+
+    function finishSavedModal() {
+      saveModalBodyWeightsOnly();
+      closeModal('sessionSavedModal');
+      renderTodayScreen();
+      renderDashboard();
+      showToast(`Saved! Next up: ${state.activeSessionKey}`);
+    }
+
+    function viewSavedLogDetails() {
+      saveModalBodyWeightsOnly();
+      closeModal('sessionSavedModal');
+      openPastLogDetail(lastSavedHistoryIndex);
+    }
+
+    function openPastLogDetail(historyIdx) {
+      const h = state.history[historyIdx];
+      if (!h) return;
+      activeLogDetailIndex = historyIdx;
+      const sess = state.program[h.session] || { key: h.session, name: h.session };
+      const bw = h.bodyWeight || state.bodyWeights[h.date] || {};
+
+      document.getElementById('logDetailTitle').textContent = `${sess.key} — ${sess.name}`;
+      document.getElementById('logDetailMeta').textContent = `${formatShortDate(h.date)} · ${h.durationMins || 55} min · Readiness: ${h.readiness || 'Normal'}`;
+
+      const exHtml = Object.entries(h.entries || {}).map(([exId, en]) => `
+        <div class="p-3 rounded-xl bg-[#0B0F19] border ${en.formStatus === 'improve' ? 'border-amber-500/50' : 'border-slate-800'} space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-bold text-emerald-400">${exId}</span>
+            ${en.formStatus === 'improve' ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">🟡 Improve Form</span>' : '<span class="text-[10px] text-slate-500 font-bold">✓ Form OK</span>'}
+          </div>
+          <div class="space-y-1.5">
+            ${(en.sets || []).map((s, si) => `
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-mono text-slate-500 w-6">S${si + 1}</span>
+                <input type="number" step="0.5" data-ex="${exId}" data-si="${si}" data-field="w" value="${s.w}" class="edit-log-input w-20 bg-[#111827] border border-slate-700 rounded-lg px-2 py-1 font-mono text-white text-center" />
+                <span class="text-slate-500">×</span>
+                <input type="number" step="1" data-ex="${exId}" data-si="${si}" data-field="r" value="${s.r}" class="edit-log-input w-16 bg-[#111827] border border-slate-700 rounded-lg px-2 py-1 font-mono text-white text-center" />
+              </div>
+            `).join('')}
+          </div>
+          <input type="text" data-ex-note="${exId}" placeholder="Note..." value="${(en.note || '').replace(/"/g, '&quot;')}" class="edit-log-note w-full bg-[#111827] border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
+        </div>
+      `).join('');
+
+      document.getElementById('logDetailBody').innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="bg-[#0B0F19] border border-slate-700 rounded-xl p-2.5 flex flex-col">
+            <span class="text-[10px] font-bold uppercase text-slate-400">Pre-Wt (kg)</span>
+            <input id="detailPreWtInput" type="number" step="0.1" inputmode="decimal" value="${bw.pre || ''}" placeholder="--" class="bg-transparent text-sm font-mono font-bold text-white focus:outline-none mt-1" />
+          </label>
+          <label class="bg-[#0B0F19] border border-slate-700 rounded-xl p-2.5 flex flex-col">
+            <span class="text-[10px] font-bold uppercase text-slate-400">Post-Wt (kg)</span>
+            <input id="detailPostWtInput" type="number" step="0.1" inputmode="decimal" value="${bw.post || ''}" placeholder="--" class="bg-transparent text-sm font-mono font-bold text-white focus:outline-none mt-1" />
+          </label>
+        </div>
+        <div class="space-y-2.5">${exHtml || '<p class="text-xs text-slate-500 text-center py-3">No sets recorded.</p>'}</div>
+      `;
+
+      openModal('pastLogDetailModal');
+    }
+
+    function savePastLogEdits() {
+      const h = state.history[activeLogDetailIndex];
+      if (!h) return;
+
+      const pre = document.getElementById('detailPreWtInput').value || '';
+      const post = document.getElementById('detailPostWtInput').value || '';
+      h.bodyWeight = { pre, post };
+      state.bodyWeights[h.date] = { pre, post };
+
+      document.querySelectorAll('.edit-log-input').forEach(inp => {
+        const exId = inp.dataset.ex;
+        const si = parseInt(inp.dataset.si, 10);
+        const field = inp.dataset.field;
+        if (h.entries && h.entries[exId] && h.entries[exId].sets[si]) {
+          h.entries[exId].sets[si][field] = parseFloat(inp.value) || 0;
+        }
+      });
+
+      document.querySelectorAll('.edit-log-note').forEach(inp => {
+        const exId = inp.dataset.exNote;
+        if (h.entries && h.entries[exId]) {
+          h.entries[exId].note = inp.value;
+        }
+      });
+
+      saveState();
+      closeModal('pastLogDetailModal');
+      renderDashboard();
+      renderTodayScreen();
+      showToast('Past log updated');
     }
 
     function openSkipModal() {
@@ -1156,20 +1387,20 @@
       document.getElementById('dashSessions').textContent = logs.length;
       document.getElementById('dashTonnage').textContent = tonnage > 999 ? `${(tonnage / 1000).toFixed(1)}t` : Math.round(tonnage);
       document.getElementById('dashHours').textContent = (totalMins / 60).toFixed(1);
-
-      const maxSets = Math.max(10, upperSets, lowerSets);
-      document.getElementById('volumeBars').innerHTML = `
-        <div><div class="flex justify-between text-xs mb-1"><span class="text-slate-300 font-bold">Upper Body</span><span class="font-mono text-emerald-400">${upperSets} sets</span></div>
-        <div class="h-2.5 bg-[#0B0F19] rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${Math.round(upperSets/maxSets*100)}%"></div></div></div>
-        <div><div class="flex justify-between text-xs mb-1"><span class="text-slate-300 font-bold">Lower Body</span><span class="font-mono text-sky-400">${lowerSets} sets</span></div>
-        <div class="h-2.5 bg-[#0B0F19] rounded-full overflow-hidden"><div class="h-full bg-sky-500 rounded-full" style="width:${Math.round(lowerSets/maxSets*100)}%"></div></div></div>`;
-
-      document.getElementById('pastLogsList').innerHTML = logs.length ? logs.slice(0, 12).map((h, i) => `
+      document.getElementById('pastLogsList').innerHTML = logs.length ? logs.slice(0, 12).map((h) => {
+        const realIdx = state.history.indexOf(h);
+        const bw = h.bodyWeight || state.bodyWeights[h.date] || {};
+        const wtText = (bw.pre || bw.post) ? ` · Wt ${bw.pre || '--'}/${bw.post || '--'}` : '';
+        return `
         <div class="p-3 rounded-xl bg-[#0B0F19] border border-slate-800 flex items-center justify-between gap-2">
-          <div><p class="text-xs font-bold text-white">${h.session} · ${formatShortDate(h.date)}</p>
-          <p class="text-[11px] text-slate-400">${Object.keys(h.entries || {}).length} exercises · ${h.durationMins || 55} min</p></div>
-          <button type="button" onclick="deleteHistoryEntry(${i})" class="px-2 py-1 rounded-lg text-[10px] font-bold text-red-400 border border-red-900/50 hover:bg-red-950/30">Delete</button>
-        </div>`).join('') : '<p class="text-xs text-slate-500 text-center py-4">No logged sessions yet.</p>';
+          <div class="min-w-0"><p class="text-xs font-bold text-white">${h.session} · ${formatShortDate(h.date)}</p>
+          <p class="text-[11px] text-slate-400 truncate">${Object.keys(h.entries || {}).length} exercises · ${h.durationMins || 55} min${wtText}</p></div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openPastLogDetail(${realIdx})" class="px-2.5 py-1 rounded-lg text-[10px] font-bold text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/15">View / Edit</button>
+            <button type="button" onclick="deleteHistoryEntry(${realIdx})" class="px-2 py-1 rounded-lg text-[10px] font-bold text-red-400 border border-red-900/50 hover:bg-red-950/30">Delete</button>
+          </div>
+        </div>`;
+      }).join('') : '<p class="text-xs text-slate-500 text-center py-4">No logged sessions yet.</p>';
     }
 
     function deleteHistoryEntry(idx) {
@@ -1300,6 +1531,7 @@
       document.getElementById('enforceGuardCheckbox').checked = Boolean(state.enforceUpperGuard);
       document.getElementById('muteTimerCheckbox').checked = Boolean(state.muteTimerAudio);
       document.getElementById('firebaseConfigInput').value = state.firebaseConfig || '';
+      updateFbStatusUI();
       const toggleDefs = [
         ['readiness', 'Session Readiness Selector', 'Fresh / Normal / Fatigued buttons on Today'],
         ['warmup', 'Warm-Up Checklist Drawer', 'Collapsible warm-up steps before working sets'],
@@ -1311,7 +1543,7 @@
         <label class="flex items-center justify-between gap-3 cursor-pointer py-1.5 border-b border-slate-800/70 last:border-b-0">
           <div>
             <p class="text-xs font-bold text-white">${title}</p>
-            <p class="text-[10px] text-slate-400">${desc}</p>
+            <p class="text-[11px] text-slate-400">${desc}</p>
           </div>
           <input type="checkbox" ${state.features[k] !== false ? 'checked' : ''} onchange="toggleFeature('${k}', this.checked)" class="w-5 h-5 accent-emerald-500 rounded shrink-0" />
         </label>
@@ -1353,10 +1585,234 @@
       saveState();
     }
 
+    // ==================== FIREBASE CLOUD SYNC (Build v4.8) ====================
+    const fbState = {
+      status: 'local', // 'local' | 'connecting' | 'syncing' | 'synced' | 'error'
+      uid: null,
+      ready: false,
+      lastSyncAt: null,
+      cloudCount: null,
+      error: '',
+      auth: null,
+      db: null,
+      authUnsub: null
+    };
+
+    function parseFirebaseConfigInput(raw) {
+      const text = String(raw || '').trim();
+      if (!text) return null;
+      try { return JSON.parse(text); } catch (_) {}
+      const match = text.match(/\{[\s\S]*\}/);
+      if (!match) return null;
+      const jsonLike = match[0]
+        .replace(/\/\/.*$/gm, '')
+        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+        .replace(/'/g, '"')
+        .replace(/,\s*}/g, '}');
+      return JSON.parse(jsonLike);
+    }
+
+    function updateFbStatusUI() {
+      const badge = document.getElementById('fbStatusBadge');
+      const stateText = document.getElementById('fbStateText');
+      const uidText = document.getElementById('fbUidText');
+      const lastSyncText = document.getElementById('fbLastSyncText');
+      const countsText = document.getElementById('fbCountsText');
+      const errText = document.getElementById('fbErrorText');
+      if (!badge || !stateText) return;
+
+      const styles = {
+        local: ['Local Only', 'bg-slate-800 border-slate-700 text-slate-300', 'Not connected'],
+        connecting: ['Connecting…', 'bg-sky-500/15 border-sky-500/40 text-sky-300', 'Connecting to Firebase…'],
+        syncing: ['Syncing…', 'bg-amber-500/15 border-amber-500/40 text-amber-300', 'Syncing with Firestore…'],
+        synced: ['Synced', 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300', 'Connected & synced'],
+        error: ['Sync Error', 'bg-red-500/15 border-red-500/40 text-red-300', 'Connection / sync error']
+      };
+      const [label, cls, desc] = styles[fbState.status] || styles.local;
+      badge.textContent = label;
+      badge.className = `px-2.5 py-0.5 rounded-full border text-[10px] font-bold ${cls}`;
+      stateText.textContent = desc;
+      uidText.textContent = fbState.uid ? `${fbState.uid.slice(0, 6)}…${fbState.uid.slice(-4)}` : '—';
+      lastSyncText.textContent = fbState.lastSyncAt || 'Never';
+      const localCount = Array.isArray(state.history) ? state.history.length : 0;
+      countsText.textContent = `${localCount} / ${fbState.cloudCount !== null ? fbState.cloudCount : '—'}`;
+      if (fbState.error) {
+        errText.textContent = fbState.error;
+        errText.classList.remove('hidden');
+      } else {
+        errText.classList.add('hidden');
+      }
+    }
+
+    async function initFirebaseSync() {
+      const raw = (state.firebaseConfig || '').trim();
+      if (!raw) {
+        fbState.status = 'local';
+        fbState.ready = false;
+        fbState.error = '';
+        updateFbStatusUI();
+        return;
+      }
+
+      let cfg;
+      try {
+        cfg = parseFirebaseConfigInput(raw);
+        if (!cfg || !cfg.apiKey || !cfg.projectId) throw new Error('Config must include apiKey and projectId.');
+      } catch (e) {
+        fbState.status = 'error';
+        fbState.error = `Invalid config: ${e.message}`;
+        updateFbStatusUI();
+        return;
+      }
+
+      fbState.status = 'connecting';
+      fbState.error = '';
+      updateFbStatusUI();
+
+      try {
+        const [{ initializeApp, getApps }, { getAuth, onAuthStateChanged, signInAnonymously }, { getFirestore }] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+        ]);
+
+        const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+        fbState.auth = getAuth(app);
+        fbState.db = getFirestore(app);
+
+        if (fbState.authUnsub) {
+          fbState.authUnsub();
+          fbState.authUnsub = null;
+        }
+
+        fbState.authUnsub = onAuthStateChanged(fbState.auth, async (user) => {
+          if (user) {
+            fbState.uid = user.uid;
+            fbState.ready = true;
+            await fbSyncCheck();
+          } else {
+            try {
+              await signInAnonymously(fbState.auth);
+            } catch (err) {
+              fbState.status = 'error';
+              fbState.error = `Auth error: ${err.message}`;
+              updateFbStatusUI();
+            }
+          }
+        });
+      } catch (err) {
+        fbState.status = 'error';
+        fbState.error = `Init error: ${err.message}`;
+        updateFbStatusUI();
+      }
+    }
+
+    async function fbSyncCheck() {
+      if (!fbState.ready || !fbState.uid || !fbState.db) {
+        showToast('Connect Firebase first');
+        return;
+      }
+      fbState.status = 'syncing';
+      fbState.error = '';
+      updateFbStatusUI();
+      try {
+        const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+        const ref = doc(fbState.db, 'users', fbState.uid, 'appData', 'mainState');
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const data = snap.data();
+          fbState.cloudCount = Array.isArray(data.history) ? data.history.length : 0;
+          fbState.lastSyncAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          fbState.status = 'synced';
+          updateFbStatusUI();
+        } else {
+          fbState.cloudCount = 0;
+          await fbPushStateToCloud('initial_seed');
+        }
+      } catch (err) {
+        fbState.status = 'error';
+        fbState.error = `Check error: ${err.message}`;
+        updateFbStatusUI();
+      }
+    }
+
+    async function fbPushStateToCloud(reason = 'manual') {
+      if (!fbState.ready || !fbState.uid || !fbState.db) return;
+      fbState.status = 'syncing';
+      fbState.error = '';
+      updateFbStatusUI();
+      try {
+        const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+        const ref = doc(fbState.db, 'users', fbState.uid, 'appData', 'mainState');
+        const payload = { ...state, updatedAt: Date.now(), syncReason: reason };
+        await setDoc(ref, payload);
+        fbState.cloudCount = Array.isArray(state.history) ? state.history.length : 0;
+        fbState.lastSyncAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        fbState.status = 'synced';
+        updateFbStatusUI();
+        if (reason === 'migrate') showToast('Migrated local data → Cloud!');
+      } catch (err) {
+        fbState.status = 'error';
+        fbState.error = `Push error: ${err.message}`;
+        updateFbStatusUI();
+      }
+    }
+
+    async function fbMigrateLocalToCloud() {
+      if (!fbState.ready || !fbState.uid) {
+        showToast('Save & Connect Firebase first');
+        return;
+      }
+      await fbPushStateToCloud('migrate');
+    }
+
+    async function fbPullCloudToLocal() {
+      if (!fbState.ready || !fbState.uid || !fbState.db) {
+        showToast('Save & Connect Firebase first');
+        return;
+      }
+      fbState.status = 'syncing';
+      fbState.error = '';
+      updateFbStatusUI();
+      try {
+        const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+        const ref = doc(fbState.db, 'users', fbState.uid, 'appData', 'mainState');
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          fbState.cloudCount = 0;
+          fbState.status = 'synced';
+          updateFbStatusUI();
+          showToast('No cloud backup found yet');
+          return;
+        }
+        const data = snap.data();
+        const defaults = createDefaultState();
+        state = {
+          ...defaults,
+          ...data,
+          firebaseConfig: state.firebaseConfig,
+          features: { ...defaults.features, ...(data.features || {}) }
+        };
+        saveState();
+        fbState.cloudCount = Array.isArray(state.history) ? state.history.length : 0;
+        fbState.lastSyncAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        fbState.status = 'synced';
+        updateFbStatusUI();
+        renderTodayScreen();
+        renderDashboard();
+        showToast('Pulled cloud data to local!');
+      } catch (err) {
+        fbState.status = 'error';
+        fbState.error = `Pull error: ${err.message}`;
+        updateFbStatusUI();
+      }
+    }
+
     function saveFirebaseConfig() {
       state.firebaseConfig = document.getElementById('firebaseConfigInput').value.trim();
       saveState();
-      showToast('Cloud config saved locally');
+      showToast('Config saved — connecting…');
+      initFirebaseSync();
     }
 
     function openPlateCalcModal(w) {
@@ -1438,6 +1894,9 @@
       loadState();
       document.getElementById('muteBtn').textContent = state.muteTimerAudio ? '🔇' : '🔊';
       renderTodayScreen();
+      if (state.firebaseConfig && state.firebaseConfig.trim()) {
+        initFirebaseSync();
+      }
     });
   </script>
 </body>
