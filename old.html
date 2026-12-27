@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Workout Traker — Build v4.8</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B0F19;
+      color: #F3F4F6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .safe-pb {
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-36 selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#0B0F19]/95 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12h12M8 7v10M16 7v10M4 9v6M20 9v6" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold tracking-tight text-white truncate">Workout Traker</h1>
+          <p class="text-[11px] text-slate-400 truncate">5-Day Rotation &amp; Double Progression</p>
+        </div>
+      </div>
+      <div id="streakPill" class="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-bold shrink-0">
+        0 Wk Streak
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Shell -->
+  <main id="appShell" class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ==================== TAB 1: TODAY ==================== -->
+    <section id="tab-today" class="tab-panel space-y-3.5">
+
+      <!-- Session Header Card -->
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="todaySessionBadge" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-mono text-[11px] font-bold">SA</span>
+              <h2 id="todaySessionTitle" class="text-lg font-extrabold text-white">Delts &amp; Arms</h2>
+            </div>
+            <p id="todaySessionFocus" class="text-xs text-slate-400 mt-0.5">Shoulders, biceps, triceps, grip &amp; core</p>
+          </div>
+          <button type="button" id="flowToggleBtn" onclick="toggleFlowMode()" class="px-2.5 py-1 rounded-lg bg-[#0B0F19] border border-slate-700 text-[11px] font-bold text-slate-200 hover:border-emerald-500/50 transition shrink-0">
+            Full List
+          </button>
+        </div>
+
+        <!-- Compact 56x56 Square Boxes: Log Date, Pre-Wt, Post-Wt -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-2">
+            <label class="w-14 h-14 rounded-xl bg-[#0B0F19] border border-slate-800 flex flex-col items-center justify-center p-1 cursor-pointer">
+              <span class="text-[9px] font-bold uppercase text-slate-500">Log Date</span>
+              <span id="logDateShort" class="text-[11px] font-extrabold text-white mt-0.5">DEC 21</span>
+              <input id="logDateInput" type="date" onchange="onLogDateChange(this.value)" class="sr-only" />
+            </label>
+            <label class="w-14 h-14 rounded-xl bg-[#0B0F19] border border-slate-800 flex flex-col items-center justify-center p-1">
+              <span class="text-[9px] font-bold uppercase text-slate-500">Pre-Wt</span>
+              <input id="preWeightInput" type="number" step="0.1" inputmode="decimal" placeholder="--" onchange="saveBodyWeights()" class="w-full text-center bg-transparent text-xs font-mono font-bold text-white focus:outline-none mt-0.5" />
+            </label>
+            <label class="w-14 h-14 rounded-xl bg-[#0B0F19] border border-slate-800 flex flex-col items-center justify-center p-1">
+              <span class="text-[9px] font-bold uppercase text-slate-500">Post-Wt</span>
+              <input id="postWeightInput" type="number" step="0.1" inputmode="decimal" placeholder="--" onchange="saveBodyWeights()" class="w-full text-center bg-transparent text-xs font-mono font-bold text-white focus:outline-none mt-0.5" />
+            </label>
+          </div>
+          <div class="flex flex-col items-end gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="startWorkoutBtn" onclick="toggleStartWorkout()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/50 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition">
+                Start
+              </button>
+              <button type="button" onclick="openSkipModal()" class="px-3 py-1.5 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-amber-300 hover:border-amber-500/50 transition">
+                Skip
+              </button>
+            </div>
+            <span id="todayProgressText" class="text-[11px] font-mono text-slate-400">0/0 sets</span>
+          </div>
+        </div>
+
+        <!-- Readiness Row -->
+        <div id="readinessRow" class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/70">
+          <span class="text-[11px] font-semibold text-slate-400">Readiness:</span>
+          <div class="flex items-center gap-1.5" id="readinessButtons"></div>
+        </div>
+      </div>
+
+      <!-- Collapsible Warm-Up Drawer -->
+      <div id="warmupDrawerCard" class="bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden">
+        <button type="button" onclick="toggleWarmupDrawer()" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800/40 transition">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span class="text-xs font-bold text-white">Warm-Up Checklist</span>
+            <span id="warmupCountBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#0B0F19] border border-slate-700 text-slate-300">0/3</span>
+          </div>
+          <svg id="warmupChevron" class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div id="warmupDrawerBody" class="hidden px-4 pb-3 pt-1 border-t border-slate-800/70 space-y-2"></div>
+      </div>
+
+      <!-- Exercises List -->
+      <div id="todayExercisesList" class="space-y-3"></div>
+
+      <!-- Session Action Bar -->
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+        <button type="button" onclick="saveWorkoutSession()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/15 transition">
+          Save Session to Log
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="copySessionSummary()" class="py-2 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-200 hover:border-emerald-500/40 transition">
+            Copy Summary
+          </button>
+          <button type="button" onclick="openModal('resetDraftModal')" class="py-2 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-400 hover:text-red-300 hover:border-red-500/40 transition">
+            Reset Draft
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SCHEDULE ==================== -->
+    <section id="tab-schedule" class="tab-panel hidden space-y-4">
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Upcoming Rotation</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Next 7 days · Sun always Rest (Gym Closed)</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="nextQueuedPill" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">Next: SA</span>
+          </div>
+        </div>
+        <div id="undoSkipContainer" class="hidden">
+          <button type="button" onclick="undoLastSkip()" class="w-full py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold hover:bg-amber-500/25 transition">
+            ↩ Undo Last Skip
+          </button>
+        </div>
+        <div id="scheduleProjectionList" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-2">
+        <h3 class="text-sm font-bold text-white">How Your 5-Workout Loop Works</h3>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Fixed order: <span class="font-mono text-emerald-400 font-bold">SA → LA → UA → LB → UB</span> (always 3 Upper, 2 Lower — never 3 leg days).
+        </p>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          <strong class="text-slate-200">Smart Swap:</strong> Whenever two Upper days or two Lower days would fall back-to-back, the app swaps the next opposite-group workout forward <em>only</em> if that week stays under <strong>2 Lower</strong> and <strong>3 Upper</strong> sessions. Otherwise it schedules a clean <strong>Recovery</strong> rest day.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3 text-center">
+          <p class="text-[10px] font-bold uppercase text-slate-400">Sessions</p>
+          <p id="dashSessions" class="text-xl font-extrabold font-mono text-white mt-1">0</p>
+        </div>
+        <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3 text-center">
+          <p class="text-[10px] font-bold uppercase text-slate-400">Tonnage</p>
+          <p id="dashTonnage" class="text-xl font-extrabold font-mono text-emerald-400 mt-1">0</p>
+        </div>
+        <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3 text-center">
+          <p class="text-[10px] font-bold uppercase text-slate-400">Est. Hours</p>
+          <p id="dashHours" class="text-xl font-extrabold font-mono text-sky-400 mt-1">0.0</p>
+        </div>
+      </div>
+
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h3 class="text-sm font-bold text-white">Weekly Volume Balance</h3>
+        <div id="volumeBars" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Recent Past Logs</h3>
+          <select id="pastLogsFilter" onchange="renderDashboard()" class="bg-[#0B0F19] border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200">
+            <option value="ALL">All</option>
+            <option value="SA">SA</option>
+            <option value="LA">LA</option>
+            <option value="UA">UA</option>
+            <option value="LB">LB</option>
+            <option value="UB">UB</option>
+          </select>
+        </div>
+        <div id="pastLogsList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PROGRESS ==================== -->
+    <section id="tab-progress" class="tab-panel hidden space-y-4">
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-white">Exercise Trend</h2>
+          <select id="progressExerciseSelect" onchange="renderProgressChart()" class="bg-[#0B0F19] border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 max-w-[180px]"></select>
+        </div>
+        <div id="progressChartBox" class="w-full h-44 bg-[#0B0F19] border border-slate-800 rounded-xl flex items-center justify-center p-2"></div>
+      </div>
+
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h3 class="text-sm font-bold text-white">Exports &amp; Backups</h3>
+        <div class="flex items-center gap-2">
+          <input id="exportMonthInput" type="month" class="flex-1 bg-[#0B0F19] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <button type="button" onclick="copyMonthlyReport()" class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold shrink-0">
+            Copy Report
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportCsvFile()" class="py-2.5 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-200 hover:border-emerald-500/40">
+            Export CSV
+          </button>
+          <button type="button" onclick="exportJsonBackup()" class="py-2.5 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-200 hover:border-emerald-500/40">
+            Export JSON
+          </button>
+        </div>
+        <label class="block w-full text-center py-2.5 rounded-xl bg-[#0B0F19] border border-dashed border-slate-700 text-xs font-bold text-slate-400 hover:text-white cursor-pointer">
+          Import JSON Backup
+          <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+        </label>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: PROGRAM ==================== -->
+    <section id="tab-program" class="tab-panel hidden space-y-4">
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-white">Schedule &amp; Timer Settings</h2>
+        <label class="flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <p class="text-xs font-bold text-white">1-Day Upper/Lower Guard &amp; Smart Swap</p>
+            <p class="text-[11px] text-slate-400">Prevent back-to-back Upper or Lower days while capping Lower &lt; 2/wk.</p>
+          </div>
+          <input id="enforceGuardCheckbox" type="checkbox" onchange="toggleUpperGuard(this.checked)" class="w-5 h-5 accent-emerald-500 rounded" />
+        </label>
+        <label class="flex items-center justify-between gap-3 cursor-pointer pt-2 border-t border-slate-800">
+          <div>
+            <p class="text-xs font-bold text-white">Mute Rest Timer Chime</p>
+            <p class="text-[11px] text-slate-400">Silence audio alert when rest countdown finishes.</p>
+          </div>
+          <input id="muteTimerCheckbox" type="checkbox" onchange="toggleMuteTimer(this.checked)" class="w-5 h-5 accent-emerald-500 rounded" />
+        </label>
+      </div>
+
+      <!-- Feature Toggles -->
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-sm font-bold text-white">Feature Toggles</h3>
+        <p class="text-[11px] text-slate-400">Show or hide optional tools on your workout screen.</p>
+        <div id="featureTogglesList" class="space-y-2 pt-1"></div>
+      </div>
+
+      <!-- Program Exercise Editor -->
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Program Exercises</h3>
+          <select id="programSessionSelect" onchange="renderProgramEditor()" class="bg-[#0B0F19] border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200">
+            <option value="SA">SA — Delts &amp; Arms</option>
+            <option value="LA">LA — Lower A</option>
+            <option value="UA">UA — Upper A</option>
+            <option value="LB">LB — Lower B</option>
+            <option value="UB">UB — Upper B</option>
+          </select>
+        </div>
+        <div id="programEditorList" class="space-y-2"></div>
+      </div>
+
+      <!-- Cloud Sync Config (Optional) -->
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-white">Firebase Cloud Sync</h3>
+          <span id="fbStatusBadge" class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-300">Local Only</span>
+        </div>
+        <div id="fbStatusDetails" class="bg-[#0B0F19] border border-slate-800 rounded-xl p-3 text-[11px] text-slate-300 space-y-1">
+          <div class="flex justify-between"><span class="text-slate-400">Status</span><span id="fbStateText" class="font-semibold text-slate-200">Not connected</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">UID</span><span id="fbUidText" class="font-mono text-slate-300">—</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Last Sync</span><span id="fbLastSyncText" class="font-mono text-slate-300">Never</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Logs (Local / Cloud)</span><span id="fbCountsText" class="font-mono text-emerald-300">0 / —</span></div>
+          <p id="fbErrorText" class="hidden text-[11px] text-red-400 pt-1 border-t border-slate-800"></p>
+        </div>
+        <p class="text-[11px] text-slate-400">Paste your Firebase config (JSON or raw JS snippet). Only <strong>Save Session</strong> pushes to Firebase; local drafts stay offline-safe.</p>
+        <textarea id="firebaseConfigInput" rows="3" placeholder='{"apiKey":"...","projectId":"..."}' class="w-full bg-[#0B0F19] border border-slate-800 rounded-xl p-2.5 text-xs font-mono text-slate-200"></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="saveFirebaseConfig()" class="py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25">
+            Save &amp; Connect
+          </button>
+          <button type="button" onclick="fbSyncCheck()" class="py-2 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-200 hover:border-sky-500/40">
+            Sync Now
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="fbMigrateLocalToCloud()" class="py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-bold text-amber-300 hover:bg-amber-500/25">
+            Migrate Local → Cloud
+          </button>
+          <button type="button" onclick="fbPullCloudToLocal()" class="py-2 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-300 hover:border-emerald-500/40">
+            Pull Cloud → Local
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center text-[11px] font-mono text-slate-500 pb-2">
+        Workout Traker · <span class="text-emerald-400 font-bold">Build v4.8</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Unified Bottom Rest Timer + 5-Tab Nav Dock -->
+  <div id="unifiedBottomDock" class="fixed bottom-0 inset-x-0 z-40 bg-[#0B0F19]/95 backdrop-blur-md border-t border-slate-800 safe-pb">
+    <!-- Rest Timer Strip -->
+    <div class="max-w-lg mx-auto px-3 py-2 flex items-center justify-between gap-2 border-b border-slate-800/70">
+      <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <span class="text-[11px] font-bold text-emerald-400 mr-1 shrink-0">Rest</span>
+        <button type="button" onclick="startRestTimer(60)" class="px-2 py-1 rounded-lg bg-[#111827] border border-slate-700 text-[11px] font-bold text-slate-200 shrink-0">60s</button>
+        <button type="button" onclick="startRestTimer(90)" class="px-2 py-1 rounded-lg bg-[#111827] border border-slate-700 text-[11px] font-bold text-slate-200 shrink-0">90s</button>
+        <button type="button" onclick="startRestTimer(120)" class="px-2 py-1 rounded-lg bg-[#111827] border border-slate-700 text-[11px] font-bold text-slate-200 shrink-0">120s</button>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" id="muteBtn" onclick="toggleMuteTimer(!state.muteTimerAudio)" class="p-1.5 rounded-lg bg-[#111827] border border-slate-700 text-xs" title="Mute/Unmute">🔊</button>
+        <button type="button" onclick="adjustRestTimer(-15)" class="px-2 py-1 rounded-lg bg-[#111827] border border-slate-700 text-[11px] font-bold text-slate-300">-15</button>
+        <span id="restTimerDisplay" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-mono text-xs font-extrabold min-w-[52px] text-center">GO!</span>
+        <button type="button" onclick="adjustRestTimer(15)" class="px-2 py-1 rounded-lg bg-[#111827] border border-slate-700 text-[11px] font-bold text-slate-300">+15</button>
+        <button type="button" onclick="resetRestTimer()" class="p-1 text-slate-400 hover:text-white text-xs">✕</button>
+      </div>
+    </div>
+
+    <!-- 5-Tab Bottom Navigation -->
+    <nav class="max-w-lg mx-auto grid grid-cols-5 px-2 pt-1.5 pb-1">
+      <button type="button" data-tab="today" onclick="switchTab('today')" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-emerald-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg>
+        <span class="text-[10px] font-bold">Today</span>
+      </button>
+      <button type="button" data-tab="schedule" onclick="switchTab('schedule')" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path stroke-linecap="round" d="M8 2v4M16 2v4M3 10h18"/></svg>
+        <span class="text-[10px] font-bold">Schedule</span>
+      </button>
+      <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="text-[10px] font-bold">Dashboard</span>
+      </button>
+      <button type="button" data-tab="progress" onclick="switchTab('progress')" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17l5-5 4 4 7-7M14 9h6v6"/></svg>
+        <span class="text-[10px] font-bold">Progress</span>
+      </button>
+      <button type="button" data-tab="program" onclick="switchTab('program')" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        <span class="text-[10px] font-bold">Program</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toastMsg" class="px-4 py-2 rounded-full bg-emerald-500 text-slate-950 font-bold text-xs shadow-xl">Saved</div>
+  </div>
+
+  <!-- Skip Day Modal -->
+  <div id="skipChoiceModal" onclick="if(event.target===this) closeModal('skipChoiceModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm px-4">
+    <div class="bg-[#111827] border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-3.5">
+      <h3 class="text-base font-extrabold text-white">Skip Today's Workout</h3>
+      <p class="text-xs text-slate-400">How would you like to handle this workout?</p>
+      <input id="skipReasonInput" type="text" placeholder="Optional note (e.g. Badminton, Trekking)" class="w-full bg-[#0B0F19] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+      <div class="space-y-2">
+        <button type="button" onclick="confirmSkip('defer')" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">
+          Move to next gym day
+        </button>
+        <button type="button" onclick="confirmSkip('drop')" class="w-full py-2.5 rounded-xl bg-[#0B0F19] border border-amber-500/50 text-amber-300 font-bold text-xs">
+          Skip it for this week
+        </button>
+      </div>
+      <button type="button" onclick="closeModal('skipChoiceModal')" class="w-full py-1.5 text-xs text-slate-400">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Plate Calculator Modal -->
+  <div id="plateCalcModal" onclick="if(event.target===this) closeModal('plateCalcModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm px-4">
+    <div class="bg-[#111827] border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-3">
+      <h3 class="text-base font-extrabold text-white">Plate &amp; Ramp-Up Calculator</h3>
+      <div class="flex items-center gap-2">
+        <input id="plateCalcTarget" type="number" step="0.5" oninput="updatePlateCalc()" class="flex-1 bg-[#0B0F19] border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono font-bold text-white" />
+        <span class="text-xs text-slate-400">kg total</span>
+      </div>
+      <div id="plateCalcResult" class="text-xs text-slate-200 space-y-1.5 bg-[#0B0F19] border border-slate-800 rounded-xl p-3"></div>
+      <button type="button" onclick="closeModal('plateCalcModal')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-white">Close</button>
+    </div>
+  </div>
+
+  <!-- Reset Draft Modal -->
+  <div id="resetDraftModal" onclick="if(event.target===this) closeModal('resetDraftModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm px-4">
+    <div class="bg-[#111827] border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-3">
+      <h3 class="text-base font-extrabold text-white">Reset Draft?</h3>
+      <p class="text-xs text-slate-400">Clears checked sets and notes for today's active workout.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('resetDraftModal')" class="px-4 py-2 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-300">Cancel</button>
+        <button type="button" onclick="confirmResetDraft()" class="px-4 py-2 rounded-xl bg-red-500 text-xs font-bold text-white">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Exercise Modal -->
+  <div id="exerciseFullScreenModal" onclick="if(event.target===this) closeFullScreenExercise()" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0B0F19]/98 backdrop-blur-md p-4">
+    <div class="bg-[#111827] border border-slate-700 rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="fsExId" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#0B0F19] border border-slate-700 text-emerald-400">SA1</span>
+            <h3 id="fsExTitle" class="text-base font-extrabold text-white truncate">Exercise</h3>
+          </div>
+          <p id="fsExMeta" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="fsModalTimerText" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 font-mono text-xs font-bold text-emerald-300">GO!</span>
+          <button type="button" onclick="closeFullScreenExercise()" class="px-2.5 py-1 rounded-lg bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-300 hover:text-white">✕</button>
+        </div>
+      </div>
+      <div id="fsExBody" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Post-Save Summary Modal -->
+  <div id="sessionSavedModal" onclick="if(event.target===this) closeModal('sessionSavedModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm px-4">
+    <div class="bg-[#111827] border border-emerald-500/50 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold uppercase">Workout Saved</span>
+          <h3 id="savedModalTitle" class="text-lg font-extrabold text-white mt-1.5">SA — Delts &amp; Arms</h3>
+          <p id="savedModalMeta" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeModal('sessionSavedModal')" class="text-slate-400 hover:text-white text-sm px-1">✕</button>
+      </div>
+      <div id="savedModalBody" class="bg-[#0B0F19] border border-slate-800 rounded-xl p-3 space-y-2 text-xs text-slate-200 max-h-40 overflow-y-auto"></div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <label class="bg-[#0B0F19] border border-slate-700 rounded-xl p-2.5 flex flex-col">
+          <span class="text-[10px] font-bold uppercase text-slate-400">Pre-Wt (kg)</span>
+          <input id="savedPreWtInput" type="number" step="0.1" inputmode="decimal" placeholder="--" class="bg-transparent text-sm font-mono font-bold text-white focus:outline-none mt-1" />
+        </label>
+        <label class="bg-[#0B0F19] border border-slate-700 rounded-xl p-2.5 flex flex-col">
+          <span class="text-[10px] font-bold uppercase text-slate-400">Post-Wt (kg)</span>
+          <input id="savedPostWtInput" type="number" step="0.1" inputmode="decimal" placeholder="--" class="bg-transparent text-sm font-mono font-bold text-white focus:outline-none mt-1" />
+        </label>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="viewSavedLogDetails()" class="py-2.5 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-200 hover:border-emerald-500/40">
+          View / Edit Full Log
+        </button>
+        <button type="button" onclick="finishSavedModal()" class="py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs hover:bg-emerald-400">
+          Save Wt &amp; Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Past Log Detail / Edit Modal -->
+  <div id="pastLogDetailModal" onclick="if(event.target===this) closeModal('pastLogDetailModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm px-4">
+    <div class="bg-[#111827] border border-slate-700 rounded-2xl max-w-lg w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 id="logDetailTitle" class="text-base font-extrabold text-white">Past Workout</h3>
+          <p id="logDetailMeta" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeModal('pastLogDetailModal')" class="px-2 py-1 rounded-lg bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-300 hover:text-white">✕</button>
+      </div>
+      <div id="logDetailBody" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+      <div class="px-4 py-3 border-t border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="copyPastLogSummary()" class="px-3.5 py-2 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-sky-300 hover:border-sky-500/40">Copy Summary</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal('pastLogDetailModal')" class="px-4 py-2 rounded-xl bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-300">Cancel</button>
+          <button type="button" onclick="savePastLogEdits()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold hover:bg-emerald-400">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'workout_traker_v46_state';
+    const ROTATION_QUEUE = ['SA', 'LA', 'UA', 'LB', 'UB'];
+    const GROUP_MAP = { SA: 'upper', LA: 'lower', UA: 'upper', LB: 'lower', UB: 'upper' };
+    const RIR_OPTS = ['0-1', '2', '3+'];
+
+    const DEFAULT_PROGRAM = {
+      SA: {
+        key: 'SA', name: 'Delts & Arms', focus: 'Shoulders, biceps, triceps, grip & core',
+        exercises: [
+          { id: 'SA1', name: 'Seated DB Shoulder Press', sets: 2, targetMin: 8, targetMax: 12, weight: 12.5, step: 2.5, unit: 'kg each' },
+          { id: 'SA2', name: 'Cable Lateral Raise', sets: 3, targetMin: 12, targetMax: 20, weight: 5, step: 1.25, unit: 'kg' },
+          { id: 'SA3', name: 'Rope Face Pull', sets: 2, targetMin: 12, targetMax: 20, weight: 17.5, step: 2.5, unit: 'kg' },
+          { id: 'SA4', name: 'Hammer Curl', sets: 2, targetMin: 10, targetMax: 15, weight: 10, step: 2.5, unit: 'kg each' },
+          { id: 'SA5', name: 'Reverse Curl', sets: 2, targetMin: 12, targetMax: 15, weight: 7.5, step: 2.5, unit: 'kg each' },
+          { id: 'SA6', name: 'Overhead Cable Triceps Ext.', sets: 2, targetMin: 10, targetMax: 15, weight: 20, step: 2.5, unit: 'kg' },
+          { id: 'SA7', name: "Farmer's Carry", sets: 2, targetMin: 30, targetMax: 45, weight: 20, step: 2.5, unit: 'kg each', isTimed: true },
+          { id: 'SA8', name: 'Pallof Press', sets: 2, targetMin: 10, targetMax: 15, weight: 15, step: 2.5, unit: 'kg' }
+        ]
+      },
+      LA: {
+        key: 'LA', name: 'Lower A', focus: 'Quads, hamstrings, calves & abs',
+        exercises: [
+          { id: 'LA1', name: 'Hack Squat', sets: 3, targetMin: 6, targetMax: 10, weight: 40, step: 5, unit: 'kg' },
+          { id: 'LA2', name: 'Prone Leg Curl', sets: 3, targetMin: 10, targetMax: 15, weight: 15, step: 2.5, unit: 'kg' },
+          { id: 'LA3', name: 'Leg Press', sets: 2, targetMin: 10, targetMax: 15, weight: 60, step: 5, unit: 'kg' },
+          { id: 'LA4', name: 'Leg Extension', sets: 2, targetMin: 12, targetMax: 15, weight: 15, step: 2.5, unit: 'kg' },
+          { id: 'LA5', name: 'Standing Calf Raise (Smith Machine)', sets: 4, targetMin: 10, targetMax: 15, weight: 10, step: 2.5, unit: 'kg each side' },
+          { id: 'LA6', name: 'Cable Crunch', sets: 2, targetMin: 10, targetMax: 15, weight: 20, step: 2.5, unit: 'kg' }
+        ]
+      },
+      UA: {
+        key: 'UA', name: 'Upper A', focus: 'Chest, back, shoulders, biceps & triceps',
+        exercises: [
+          { id: 'UA1', name: 'Dumbbell Bench Press', sets: 3, targetMin: 6, targetMax: 10, weight: 12.5, step: 2.5, unit: 'kg each' },
+          { id: 'UA2', name: 'Chest-Supported Row', sets: 3, targetMin: 8, targetMax: 12, weight: 20, step: 2.5, unit: 'kg' },
+          { id: 'UA3', name: 'Incline Dumbbell Press', sets: 2, targetMin: 8, targetMax: 12, weight: 12.5, step: 2.5, unit: 'kg each' },
+          { id: 'UA4', name: 'Neutral-Grip Lat Pulldown', sets: 2, targetMin: 8, targetMax: 12, weight: 40, step: 2.5, unit: 'kg' },
+          { id: 'UA5', name: 'Cable Lateral Raise', sets: 2, targetMin: 12, targetMax: 20, weight: 5, step: 1.25, unit: 'kg' },
+          { id: 'UA6', name: 'Overhead Cable Triceps Ext.', sets: 2, targetMin: 10, targetMax: 15, weight: 15, step: 2.5, unit: 'kg' },
+          { id: 'UA7', name: 'Incline Dumbbell Curl', sets: 2, targetMin: 10, targetMax: 15, weight: 5, step: 2.5, unit: 'kg each' }
+        ]
+      },
+      LB: {
+        key: 'LB', name: 'Lower B', focus: 'Quads, glutes, hamstrings, calves & core',
+        exercises: [
+          { id: 'LB1', name: 'Leg Press', sets: 3, targetMin: 8, targetMax: 12, weight: 60, step: 5, unit: 'kg' },
+          { id: 'LB2', name: 'Bulgarian Split Squat', sets: 2, targetMin: 8, targetMax: 12, weight: 10, step: 2.5, unit: 'kg each' },
+          { id: 'LB3', name: 'Prone Leg Curl', sets: 3, targetMin: 10, targetMax: 15, weight: 15, step: 2.5, unit: 'kg' },
+          { id: 'LB4', name: 'Dumbbell Hip Thrust', sets: 2, targetMin: 10, targetMax: 15, weight: 10, step: 2.5, unit: 'kg' },
+          { id: 'LB5', name: 'Seated Calf Raise', sets: 4, targetMin: 10, targetMax: 15, weight: 17.5, step: 2.5, unit: 'kg each knee' },
+          { id: 'LB6', name: 'Cable Woodchop', sets: 2, targetMin: 12, targetMax: 15, weight: 20, step: 2.5, unit: 'kg' }
+        ]
+      },
+      UB: {
+        key: 'UB', name: 'Upper B', focus: 'Chest, back, shoulders, biceps & triceps',
+        exercises: [
+          { id: 'UB1', name: 'Incline Dumbbell Press (30°)', sets: 3, targetMin: 8, targetMax: 12, weight: 12.5, step: 2.5, unit: 'kg each' },
+          { id: 'UB2', name: 'Seated Cable Row', sets: 3, targetMin: 8, targetMax: 12, weight: 32.5, step: 2.5, unit: 'kg' },
+          { id: 'UB3', name: 'Lat Pulldown — Wide Grip', sets: 2, targetMin: 8, targetMax: 12, weight: 40, step: 2.5, unit: 'kg' },
+          { id: 'UB4', name: 'Cable Chest Fly', sets: 2, targetMin: 12, targetMax: 15, weight: 15, step: 2.5, unit: 'kg/side' },
+          { id: 'UB5', name: 'Reverse Pec Deck', sets: 2, targetMin: 12, targetMax: 20, weight: 20, step: 2.5, unit: 'kg' },
+          { id: 'UB6', name: 'Cable Lateral Raise', sets: 2, targetMin: 12, targetMax: 20, weight: 5, step: 1.25, unit: 'kg' },
+          { id: 'UB7', name: 'Preacher Curl', sets: 2, targetMin: 8, targetMax: 12, weight: 7.5, step: 2.5, unit: 'kg each side' },
+          { id: 'UB8', name: 'Rope Triceps Pressdown', sets: 2, targetMin: 10, targetMax: 15, weight: 20, step: 2.5, unit: 'kg' }
+        ]
+      }
+    };
+
+    const WARMUP_ITEMS = [
+      '5 min easy cardio / joint circles',
+      '2×10 scapular pull-ups & push-ups',
+      '2 light ramp-up sets on first lift'
+    ];
+
+    let state = null;
+    let warmupChecked = [false, false, false];
+    let restInterval = null;
+    let restRemaining = 0;
+    let fullScreenExId = null;
+    let activeLogDetailIndex = null;
+    let lastSavedHistoryIndex = null;
+    let startTicker = null;
+
+    function formatUnit(u) {
+      const s = String(u || 'kg').trim().toLowerCase();
+      if (s === 'kg each') return 'kg/hand';
+      if (s === 'kg each side' || s === 'kg/side') return 'kg/side';
+      if (s === 'kg each knee') return 'kg/knee';
+      return u || 'kg';
+    }
+
+    function createDefaultState() {
+      return {
+        nextIndex: 0,
+        activeSessionKey: 'SA',
+        completedInCycle: [],
+        customLogDate: null,
+        sessionStartTime: null,
+        workoutFlowMode: 'list',
+        enforceUpperGuard: true,
+        muteTimerAudio: false,
+        features: {
+          readiness: true,
+          warmup: true,
+          rir: true,
+          plateCalc: true,
+          formStatus: true
+        },
+        readinessBySession: {},
+        bodyWeights: {},
+        skippedDates: {},
+        skipUndoStack: [],
+        drafts: {},
+        history: [],
+        program: JSON.parse(JSON.stringify(DEFAULT_PROGRAM)),
+        firebaseConfig: ''
+      };
+    }
+
+    function loadState() {
+      const defaults = createDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state = {
+              ...defaults,
+              ...parsed,
+              features: { ...defaults.features, ...(parsed.features || {}) }
+            };
+          }
+        }
+      } catch (e) {
+        state = null;
+      }
+      if (!state || typeof state !== 'object') {
+        state = defaults;
+      }
+      if (!state.program) state.program = defaults.program;
+      if (!Array.isArray(state.history)) state.history = [];
+      if (!Array.isArray(state.completedInCycle)) state.completedInCycle = [];
+      if (!Array.isArray(state.skipUndoStack)) state.skipUndoStack = [];
+      if (!state.drafts || typeof state.drafts !== 'object') state.drafts = {};
+      if (!state.skippedDates || typeof state.skippedDates !== 'object') state.skippedDates = {};
+      if (!state.bodyWeights || typeof state.bodyWeights !== 'object') state.bodyWeights = {};
+      if (!state.readinessBySession || typeof state.readinessBySession !== 'object') state.readinessBySession = {};
+      if (typeof state.enforceUpperGuard !== 'boolean') state.enforceUpperGuard = true;
+      if (typeof state.muteTimerAudio !== 'boolean') state.muteTimerAudio = false;
+      if (!state.programMasterSyncedV1) {
+        ['LA', 'UA', 'LB', 'UB'].forEach(k => {
+          state.program[k] = JSON.parse(JSON.stringify(DEFAULT_PROGRAM[k]));
+        });
+        state.programMasterSyncedV1 = true;
+        saveState();
+      }
+      if (!state.activeSessionKey || !state.program[state.activeSessionKey]) state.activeSessionKey = ROTATION_QUEUE[state.nextIndex % 5] || 'SA';
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Save failed:', e);
+      }
+    }
+
+    function getLocalIso(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatShortDate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(dt).toUpperCase();
+    }
+
+    function getWeekStartIso(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const day = dt.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      dt.setDate(dt.getDate() + diff);
+      return getLocalIso(dt);
+    }
+
+    function ensureDraft(ex) {
+      if (!state.drafts[ex.id]) {
+        state.drafts[ex.id] = {
+          setList: Array.from({ length: ex.sets }, () => ({ w: ex.weight, r: ex.targetMin, done: false })),
+          rir: '2',
+          formStatus: 'ok',
+          note: ''
+        };
+      }
+      if (!state.drafts[ex.id].formStatus) state.drafts[ex.id].formStatus = 'ok';
+      return state.drafts[ex.id];
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('opacity-0');
+      t.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0');
+        t.classList.remove('opacity-100');
+      }, 2400);
+    }
+
+    function updateStartButtonUI() {
+      const btn = document.getElementById('startWorkoutBtn');
+      if (!btn) return;
+      if (state.sessionStartTime) {
+        const mins = Math.max(0, Math.floor((Date.now() - state.sessionStartTime) / 60000));
+        btn.textContent = `● ${mins}m`;
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold transition';
+      } else {
+        btn.textContent = 'Start';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/50 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition';
+      }
+    }
+
+    function toggleStartWorkout() {
+      if (!state.sessionStartTime) {
+        state.sessionStartTime = Date.now();
+        saveState();
+        updateStartButtonUI();
+        showToast('Workout timer started');
+      } else {
+        const mins = Math.max(1, Math.round((Date.now() - state.sessionStartTime) / 60000));
+        showToast(`Workout running · ${mins} min`);
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      const active = document.getElementById(`tab-${tabName}`);
+      if (active) active.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-emerald-400', isCurrent);
+        btn.classList.toggle('text-slate-400', !isCurrent);
+      });
+
+      if (tabName === 'today') renderTodayScreen();
+      if (tabName === 'schedule') renderScheduleScreen();
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'progress') renderProgressScreen();
+      if (tabName === 'program') renderProgramScreen();
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['skipChoiceModal', 'plateCalcModal', 'resetDraftModal', 'exerciseFullScreenModal', 'sessionSavedModal', 'pastLogDetailModal'].forEach(closeModal);
+        fullScreenExId = null;
+      }
+    });
+
+    function onLogDateChange(val) {
+      state.customLogDate = val || null;
+      saveState();
+      renderTodayScreen();
+    }
+
+    function saveBodyWeights() {
+      const iso = state.customLogDate || getLocalIso();
+      state.bodyWeights[iso] = {
+        pre: document.getElementById('preWeightInput').value || '',
+        post: document.getElementById('postWeightInput').value || ''
+      };
+      saveState();
+    }
+
+    function toggleFlowMode() {
+      state.workoutFlowMode = state.workoutFlowMode === 'focus' ? 'list' : 'focus';
+      saveState();
+      renderTodayScreen();
+      showToast(state.workoutFlowMode === 'focus' ? 'Focus Mode ON (1 exercise at a time)' : 'Full List view');
+    }
+
+    function openFullScreenExercise(exId) {
+      fullScreenExId = exId;
+      renderFullScreenExercise();
+      openModal('exerciseFullScreenModal');
+    }
+
+    function closeFullScreenExercise() {
+      fullScreenExId = null;
+      closeModal('exerciseFullScreenModal');
+    }
+
+    function renderFullScreenExercise() {
+      if (!fullScreenExId) return;
+      const session = state.program[state.activeSessionKey];
+      const ex = session.exercises.find(e => e.id === fullScreenExId);
+      if (!ex) return;
+      const draft = ensureDraft(ex);
+
+      document.getElementById('fsExId').textContent = ex.id;
+      document.getElementById('fsExTitle').textContent = ex.name;
+      document.getElementById('fsExMeta').textContent = `${ex.sets}×${ex.targetMin}–${ex.targetMax}${ex.isTimed ? 's' : ''} · ${formatUnit(ex.unit)}`;
+      document.getElementById('fsModalTimerText').textContent = restRemaining <= 0 ? 'GO!' : `${Math.floor(restRemaining / 60)}:${String(restRemaining % 60).padStart(2, '0')}`;
+
+      const rows = draft.setList.map((s, i) => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#0B0F19] border ${s.done ? 'border-emerald-500/60' : 'border-slate-800'}">
+          <span class="text-xs font-mono font-bold text-slate-400 w-7">S${i + 1}</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="stepSet('${ex.id}',${i},'w',-${ex.step})" class="w-8 h-8 rounded-lg bg-[#111827] border border-slate-700 text-sm font-bold text-slate-300">−</button>
+            <span class="w-14 text-center font-mono text-sm font-bold ${s.done ? 'text-white' : 'text-slate-400'}">${s.w}</span>
+            <button type="button" onclick="stepSet('${ex.id}',${i},'w',${ex.step})" class="w-8 h-8 rounded-lg bg-[#111827] border border-slate-700 text-sm font-bold text-slate-300">+</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="stepSet('${ex.id}',${i},'r',${ex.isTimed ? -5 : -1})" class="w-8 h-8 rounded-lg bg-[#111827] border border-slate-700 text-sm font-bold text-slate-300">−</button>
+            <span class="w-10 text-center font-mono text-sm font-bold ${s.done ? 'text-white' : 'text-slate-400'}">${s.r}${ex.isTimed ? 's' : ''}</span>
+            <button type="button" onclick="stepSet('${ex.id}',${i},'r',${ex.isTimed ? 5 : 1})" class="w-8 h-8 rounded-lg bg-[#111827] border border-slate-700 text-sm font-bold text-slate-300">+</button>
+          </div>
+          <button type="button" onclick="toggleSetDone('${ex.id}',${i})" class="w-9 h-9 rounded-lg font-bold text-sm border transition ${s.done ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'bg-[#111827] border-slate-700 text-slate-400'}">✓</button>
+        </div>
+      `).join('');
+
+      document.getElementById('fsExBody').innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="startRestTimer(60)" class="px-2.5 py-1.5 rounded-lg bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-200">60s</button>
+            <button type="button" onclick="startRestTimer(90)" class="px-2.5 py-1.5 rounded-lg bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-200">90s</button>
+            <button type="button" onclick="startRestTimer(120)" class="px-2.5 py-1.5 rounded-lg bg-[#0B0F19] border border-slate-700 text-xs font-bold text-slate-200">120s</button>
+          </div>
+          <button type="button" onclick="fillWeightAllSets('${ex.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#0B0F19] border border-slate-700 text-xs font-bold text-emerald-300">Fill Wt</button>
+        </div>
+        <div class="space-y-2">${rows}</div>
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+          ${state.features.formStatus !== false ? `
+            <button type="button" onclick="toggleDraftFormStatus('${ex.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+              draft.formStatus === 'improve'
+                ? 'bg-amber-500/20 border-amber-500/70 text-amber-300'
+                : 'bg-[#0B0F19] border-slate-700 text-slate-400 hover:text-emerald-300'
+            }">
+              ${draft.formStatus === 'improve' ? '🟡 Improve Form' : '✓ Form OK'}
+            </button>
+          ` : ''}
+          ${state.features.rir !== false ? `
+            <div class="flex items-center gap-1">
+              <span class="text-[11px] text-slate-500 font-bold">RIR</span>
+              ${RIR_OPTS.map(r => `<button type="button" onclick="setDraftRir('${ex.id}','${r}')" class="px-2 py-1 rounded text-xs font-mono font-bold border ${draft.rir === r ? 'bg-sky-500/20 border-sky-500/50 text-sky-300' : 'bg-[#0B0F19] border-slate-800 text-slate-500'}">${r}</button>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+        <input type="text" placeholder="Add note..." value="${(draft.note || '').replace(/"/g, '&quot;')}" oninput="updateDraftNote('${ex.id}', this.value)" class="w-full bg-[#0B0F19] border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500/50" />
+      `;
+    }
+
+    function setReadiness(level) {
+      state.readinessBySession[state.activeSessionKey] = level;
+      saveState();
+      renderTodayScreen();
+    }
+
+    function toggleWarmupDrawer() {
+      document.getElementById('warmupDrawerBody').classList.toggle('hidden');
+      document.getElementById('warmupChevron').classList.toggle('rotate-180');
+    }
+
+    function toggleWarmupCheck(idx) {
+      warmupChecked[idx] = !warmupChecked[idx];
+      renderTodayScreen();
+    }
+
+    function toggleSetDone(exId, idx) {
+      const ex = state.program[state.activeSessionKey].exercises.find(e => e.id === exId);
+      const d = ensureDraft(ex);
+      d.setList[idx].done = !d.setList[idx].done;
+      saveState();
+      renderTodayScreen();
+    }
+
+    function stepSet(exId, idx, field, delta) {
+      const ex = state.program[state.activeSessionKey].exercises.find(e => e.id === exId);
+      const d = ensureDraft(ex);
+      const next = Math.max(0, Math.round(((parseFloat(d.setList[idx][field]) || 0) + delta) * 100) / 100);
+      d.setList[idx][field] = next;
+      saveState();
+      renderTodayScreen();
+    }
+
+    function fillWeightAllSets(exId) {
+      const ex = state.program[state.activeSessionKey].exercises.find(e => e.id === exId);
+      const d = ensureDraft(ex);
+      const w0 = d.setList[0].w;
+      d.setList.forEach(s => { s.w = w0; });
+      saveState();
+      renderTodayScreen();
+      showToast(`Set all weights to ${w0} ${formatUnit(ex.unit)}`);
+    }
+
+    function setDraftRir(exId, val) {
+      const ex = state.program[state.activeSessionKey].exercises.find(e => e.id === exId);
+      ensureDraft(ex).rir = val;
+      saveState();
+      renderTodayScreen();
+    }
+
+    function toggleDraftFormStatus(exId) {
+      const ex = state.program[state.activeSessionKey].exercises.find(e => e.id === exId);
+      const draft = ensureDraft(ex);
+      draft.formStatus = draft.formStatus === 'improve' ? 'ok' : 'improve';
+      saveState();
+      renderTodayScreen();
+    }
+
+    function toggleFeature(key, val) {
+      if (!state.features) state.features = { readiness: true, warmup: true, rir: true, plateCalc: true, formStatus: true };
+      state.features[key] = Boolean(val);
+      saveState();
+      renderTodayScreen();
+    }
+
+    function updateDraftNote(exId, val) {
+      const ex = state.program[state.activeSessionKey].exercises.find(e => e.id === exId);
+      ensureDraft(ex).note = val;
+      saveState();
+    }
+
+    function renderTodayScreen() {
+      const session = state.program[state.activeSessionKey] || state.program.SA;
+      const logIso = state.customLogDate || getLocalIso();
+
+      document.getElementById('todaySessionBadge').textContent = session.key;
+      document.getElementById('todaySessionTitle').textContent = session.name;
+      document.getElementById('todaySessionFocus').textContent = session.focus;
+      document.getElementById('flowToggleBtn').textContent = state.workoutFlowMode === 'focus' ? 'Focus Mode' : 'Full List';
+
+      document.getElementById('logDateInput').value = logIso;
+      document.getElementById('logDateShort').textContent = formatShortDate(logIso);
+      const bw = state.bodyWeights[logIso] || {};
+      document.getElementById('preWeightInput').value = bw.pre || '';
+      document.getElementById('postWeightInput').value = bw.post || '';
+      updateStartButtonUI();
+
+      document.getElementById('readinessRow').classList.toggle('hidden', state.features.readiness === false);
+      document.getElementById('warmupDrawerCard').classList.toggle('hidden', state.features.warmup === false);
+
+      const curReadiness = state.readinessBySession[session.key] || 'Normal';
+      document.getElementById('readinessButtons').innerHTML = ['Fresh', 'Normal', 'Fatigued'].map(lvl => `
+        <button type="button" onclick="setReadiness('${lvl}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+          curReadiness === lvl ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-300' : 'bg-[#0B0F19] border-slate-800 text-slate-400'
+        }">${lvl}</button>
+      `).join('');
+
+      document.getElementById('warmupCountBadge').textContent = `${warmupChecked.filter(Boolean).length}/${WARMUP_ITEMS.length}`;
+      document.getElementById('warmupDrawerBody').innerHTML = WARMUP_ITEMS.map((item, i) => `
+        <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer py-1">
+          <input type="checkbox" ${warmupChecked[i] ? 'checked' : ''} onchange="toggleWarmupCheck(${i})" class="w-4 h-4 accent-emerald-500 rounded" />
+          <span>${item}</span>
+        </label>
+      `).join('');
+
+      let doneSets = 0;
+      let totalSets = 0;
+      let exercisesToShow = session.exercises;
+      let focusNoteHtml = '';
+      if (state.workoutFlowMode === 'focus') {
+        const firstPending = session.exercises.find(ex => ensureDraft(ex).setList.some(s => !s.done));
+        if (firstPending) {
+          exercisesToShow = [firstPending];
+          const pendingIdx = session.exercises.findIndex(e => e.id === firstPending.id);
+          focusNoteHtml = `<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs">
+            <span class="font-bold text-emerald-300">Focus Mode · Exercise ${pendingIdx + 1} of ${session.exercises.length}</span>
+            <button type="button" onclick="toggleFlowMode()" class="text-[11px] font-bold text-slate-300 underline">Show All</button>
+          </div>`;
+        } else {
+          exercisesToShow = [];
+          focusNoteHtml = `<div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 text-center space-y-2">
+            <p class="text-sm font-extrabold text-emerald-300">All exercises completed!</p>
+            <button type="button" onclick="toggleFlowMode()" class="px-3 py-1.5 rounded-lg bg-[#0B0F19] border border-slate-700 text-xs font-bold text-white">View Full List</button>
+          </div>`;
+        }
+      }
+
+      session.exercises.forEach(ex => {
+        const d = ensureDraft(ex);
+        totalSets += d.setList.length;
+        doneSets += d.setList.filter(s => s.done).length;
+      });
+      document.getElementById('todayProgressText').textContent = `${doneSets}/${totalSets} sets`;
+
+      document.getElementById('todayExercisesList').innerHTML = focusNoteHtml + exercisesToShow.map(ex => {
+        const draft = ensureDraft(ex);
+        const unitLabel = formatUnit(ex.unit);
+        const willBump = draft.setList.length > 0 && draft.setList.every(s => s.done && s.r >= ex.targetMax);
+        const rows = draft.setList.map((s, i) => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#0B0F19] border ${s.done ? 'border-emerald-500/60' : 'border-slate-800'}">
+            <span class="text-[11px] font-mono font-bold text-slate-400 w-6">S${i + 1}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="stepSet('${ex.id}',${i},'w',-${ex.step})" class="w-7 h-7 rounded-lg bg-[#111827] border border-slate-700 text-xs font-bold text-slate-300">−</button>
+              <span class="w-12 text-center font-mono text-xs font-bold ${s.done ? 'text-white' : 'text-slate-400'}">${s.w}</span>
+              <button type="button" onclick="stepSet('${ex.id}',${i},'w',${ex.step})" class="w-7 h-7 rounded-lg bg-[#111827] border border-slate-700 text-xs font-bold text-slate-300">+</button>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="stepSet('${ex.id}',${i},'r',${ex.isTimed ? -5 : -1})" class="w-7 h-7 rounded-lg bg-[#111827] border border-slate-700 text-xs font-bold text-slate-300">−</button>
+              <span class="w-9 text-center font-mono text-xs font-bold ${s.done ? 'text-white' : 'text-slate-400'}">${s.r}${ex.isTimed ? 's' : ''}</span>
+              <button type="button" onclick="stepSet('${ex.id}',${i},'r',${ex.isTimed ? 5 : 1})" class="w-7 h-7 rounded-lg bg-[#111827] border border-slate-700 text-xs font-bold text-slate-300">+</button>
+            </div>
+            <button type="button" onclick="toggleSetDone('${ex.id}',${i})" class="w-8 h-8 rounded-lg font-bold text-xs border transition ${s.done ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'bg-[#111827] border-slate-700 text-slate-400'}">✓</button>
+          </div>
+        `).join('');
+
+        return `
+          <article class="bg-[#111827] border ${draft.formStatus === 'improve' && state.features.formStatus !== false ? 'border-amber-500/70 ring-1 ring-amber-500/20' : 'border-slate-800'} rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#0B0F19] border border-slate-700 text-emerald-400">${ex.id}</span>
+                  <h3 class="text-sm font-bold text-white truncate">${ex.name}</h3>
+                  ${draft.formStatus === 'improve' && state.features.formStatus !== false ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/60 text-[10px] font-extrabold text-amber-300">🟡 Improve Form</span>' : ''}
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">${ex.sets}×${ex.targetMin}–${ex.targetMax}${ex.isTimed ? 's' : ''} · ${unitLabel}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="openFullScreenExercise('${ex.id}')" class="px-2 py-1 rounded-lg bg-[#0B0F19] border border-slate-700 text-[10px] font-bold text-emerald-300 hover:border-emerald-500/50" title="Full Screen">⤢</button>
+                ${state.features.plateCalc !== false ? `<button type="button" onclick="openPlateCalcModal(${draft.setList[0].w})" class="px-2 py-1 rounded-lg bg-[#0B0F19] border border-slate-700 text-[10px] font-bold text-slate-300">Plates</button>` : ''}
+                <button type="button" onclick="fillWeightAllSets('${ex.id}')" class="px-2 py-1 rounded-lg bg-[#0B0F19] border border-slate-700 text-[10px] font-bold text-slate-300 hover:border-emerald-500/40">Fill Wt</button>
+              </div>
+            </div>
+            ${willBump ? `<div class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-300">Next session → ${Math.round((draft.setList[0].w + ex.step) * 100) / 100} ${unitLabel}</div>` : ''}
+            <div class="space-y-1.5">${rows}</div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${state.features.formStatus !== false ? `
+                <button type="button" onclick="toggleDraftFormStatus('${ex.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition shrink-0 ${
+                  draft.formStatus === 'improve'
+                    ? 'bg-amber-500/20 border-amber-500/70 text-amber-300'
+                    : 'bg-[#0B0F19] border-slate-700 text-slate-400 hover:text-emerald-300'
+                }">
+                  ${draft.formStatus === 'improve' ? '🟡 Improve Form' : '✓ Form OK'}
+                </button>
+              ` : ''}
+              ${state.features.rir !== false ? `
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="text-[10px] text-slate-500 font-bold">RIR</span>
+                  ${RIR_OPTS.map(r => `<button type="button" onclick="setDraftRir('${ex.id}','${r}')" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold border ${draft.rir === r ? 'bg-sky-500/20 border-sky-500/50 text-sky-300' : 'bg-[#0B0F19] border-slate-800 text-slate-500'}">${r}</button>`).join('')}
+                </div>
+              ` : ''}
+              <input type="text" placeholder="Add note..." value="${(draft.note || '').replace(/"/g, '&quot;')}" oninput="updateDraftNote('${ex.id}', this.value)" class="flex-1 min-w-[120px] bg-[#0B0F19] border border-slate-800 rounded-xl px-2.5 py-1 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500/50" />
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.getElementById('streakPill').textContent = `${computeWeeklyStreak()} Wk Streak`;
+      if (fullScreenExId) renderFullScreenExercise();
+    }
+
+    function saveWorkoutSession() {
+      const session = state.program[state.activeSessionKey];
+      const logIso = state.customLogDate || getLocalIso();
+      const entries = {};
+      let loggedCount = 0;
+
+      session.exercises.forEach(ex => {
+        const draft = ensureDraft(ex);
+        const checkedSets = draft.setList.filter(s => s.done);
+        if (checkedSets.length > 0) {
+          loggedCount++;
+          entries[ex.id] = {
+            sets: checkedSets.map(s => ({ w: Number(s.w) || 0, r: Number(s.r) || 0 })),
+            rir: draft.rir || '2',
+            formStatus: draft.formStatus || 'ok',
+            note: draft.note || ''
+          };
+          if (checkedSets.every(s => s.r >= ex.targetMax)) {
+            ex.weight = Math.round((checkedSets[0].w + ex.step) * 100) / 100;
+          }
+        }
+      });
+
+      if (loggedCount === 0) {
+        showToast('Check at least 1 set before saving');
+        return;
+      }
+
+      const durMins = state.sessionStartTime ? Math.max(10, Math.round((Date.now() - state.sessionStartTime) / 60000)) : 55;
+      const bw = state.bodyWeights[logIso] || {};
+      const preWt = document.getElementById('preWeightInput').value || bw.pre || '';
+      const postWt = document.getElementById('postWeightInput').value || bw.post || '';
+      state.bodyWeights[logIso] = { pre: preWt, post: postWt };
+
+      state.history.unshift({
+        date: logIso,
+        session: session.key,
+        readiness: state.readinessBySession[session.key] || 'Normal',
+        durationMins: durMins,
+        bodyWeight: { pre: preWt, post: postWt },
+        entries
+      });
+
+      if (!state.completedInCycle.includes(session.key)) state.completedInCycle.push(session.key);
+      if (state.completedInCycle.length >= ROTATION_QUEUE.length) {
+        state.completedInCycle = [];
+        state.nextIndex = 0;
+      } else {
+        while (state.completedInCycle.includes(ROTATION_QUEUE[state.nextIndex % 5])) {
+          state.nextIndex = (state.nextIndex + 1) % 5;
+        }
+      }
+
+      session.exercises.forEach(ex => { delete state.drafts[ex.id]; });
+      state.activeSessionKey = ROTATION_QUEUE[state.nextIndex % 5];
+      state.customLogDate = null;
+      state.sessionStartTime = null;
+      saveState();
+      if (fbState.ready && fbState.uid) {
+        fbPushStateToCloud('session_save');
+      }
+      renderTodayScreen();
+      lastSavedHistoryIndex = 0;
+      openSessionSavedModal(0);
+    }
+
+    function openSessionSavedModal(historyIdx) {
+      const h = state.history[historyIdx];
+      if (!h) return;
+      const sess = state.program[h.session] || { key: h.session, name: h.session };
+      const bw = h.bodyWeight || state.bodyWeights[h.date] || {};
+      let setsTotal = 0;
+      let tonnage = 0;
+      const improveList = [];
+
+      Object.entries(h.entries || {}).forEach(([exId, en]) => {
+        (en.sets || []).forEach(s => {
+          setsTotal++;
+          tonnage += (Number(s.w) || 0) * (Number(s.r) || 0);
+        });
+        if (en.formStatus === 'improve') improveList.push(exId);
+      });
+
+      document.getElementById('savedModalTitle').textContent = `${sess.key} — ${sess.name}`;
+      document.getElementById('savedModalMeta').textContent = `${formatShortDate(h.date)} · ${h.durationMins || 55} min · ${setsTotal} sets · ${Math.round(tonnage)} kg`;
+      document.getElementById('savedPreWtInput').value = bw.pre || '';
+      document.getElementById('savedPostWtInput').value = bw.post || '';
+
+      document.getElementById('savedModalBody').innerHTML = Object.entries(h.entries || {}).map(([exId, en]) => `
+        <div class="flex items-center justify-between gap-2 border-b border-slate-800/60 pb-1.5 last:border-b-0 last:pb-0">
+          <div class="min-w-0">
+            <span class="font-mono font-bold text-emerald-400">${exId}</span>
+            ${en.formStatus === 'improve' ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">🟡 Improve Form</span>' : ''}
+            ${en.note ? `<p class="text-[11px] text-slate-400 truncate">${en.note}</p>` : ''}
+          </div>
+          <span class="font-mono text-[11px] text-slate-200 shrink-0">${(en.sets || []).map(s => `${s.w}×${s.r}`).join(', ')}</span>
+        </div>
+      `).join('') + (improveList.length ? `<div class="pt-1 text-[11px] text-amber-300 font-semibold">Form focus flagged: ${improveList.join(', ')}</div>` : '');
+
+      openModal('sessionSavedModal');
+    }
+
+    function saveModalBodyWeightsOnly() {
+      const h = state.history[lastSavedHistoryIndex];
+      if (!h) return;
+      const pre = document.getElementById('savedPreWtInput').value || '';
+      const post = document.getElementById('savedPostWtInput').value || '';
+      h.bodyWeight = { pre, post };
+      state.bodyWeights[h.date] = { pre, post };
+      saveState();
+    }
+
+    function finishSavedModal() {
+      saveModalBodyWeightsOnly();
+      closeModal('sessionSavedModal');
+      renderTodayScreen();
+      renderDashboard();
+      showToast(`Saved! Next up: ${state.activeSessionKey}`);
+    }
+
+    function viewSavedLogDetails() {
+      saveModalBodyWeightsOnly();
+      closeModal('sessionSavedModal');
+      openPastLogDetail(lastSavedHistoryIndex);
+    }
+
+    function openPastLogDetail(historyIdx) {
+      const h = state.history[historyIdx];
+      if (!h) return;
+      activeLogDetailIndex = historyIdx;
+      const sess = state.program[h.session] || { key: h.session, name: h.session };
+      const bw = h.bodyWeight || state.bodyWeights[h.date] || {};
+
+      document.getElementById('logDetailTitle').textContent = `${sess.key} — ${sess.name}`;
+      document.getElementById('logDetailMeta').textContent = `${formatShortDate(h.date)} · ${h.durationMins || 55} min · Readiness: ${h.readiness || 'Normal'}`;
+
+      const exHtml = Object.entries(h.entries || {}).map(([exId, en]) => `
+        <div class="p-3 rounded-xl bg-[#0B0F19] border ${en.formStatus === 'improve' ? 'border-amber-500/50' : 'border-slate-800'} space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-bold text-emerald-400">${exId}</span>
+            ${en.formStatus === 'improve' ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">🟡 Improve Form</span>' : '<span class="text-[10px] text-slate-500 font-bold">✓ Form OK</span>'}
+          </div>
+          <div class="space-y-1.5">
+            ${(en.sets || []).map((s, si) => `
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-mono text-slate-500 w-6">S${si + 1}</span>
+                <input type="number" step="0.5" data-ex="${exId}" data-si="${si}" data-field="w" value="${s.w}" class="edit-log-input w-20 bg-[#111827] border border-slate-700 rounded-lg px-2 py-1 font-mono text-white text-center" />
+                <span class="text-slate-500">×</span>
+                <input type="number" step="1" data-ex="${exId}" data-si="${si}" data-field="r" value="${s.r}" class="edit-log-input w-16 bg-[#111827] border border-slate-700 rounded-lg px-2 py-1 font-mono text-white text-center" />
+              </div>
+            `).join('')}
+          </div>
+          <input type="text" data-ex-note="${exId}" placeholder="Note..." value="${(en.note || '').replace(/"/g, '&quot;')}" class="edit-log-note w-full bg-[#111827] border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
+        </div>
+      `).join('');
+
+      document.getElementById('logDetailBody').innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="bg-[#0B0F19] border border-slate-700 rounded-xl p-2.5 flex flex-col">
+            <span class="text-[10px] font-bold uppercase text-slate-400">Pre-Wt (kg)</span>
+            <input id="detailPreWtInput" type="number" step="0.1" inputmode="decimal" value="${bw.pre || ''}" placeholder="--" class="bg-transparent text-sm font-mono font-bold text-white focus:outline-none mt-1" />
+          </label>
+          <label class="bg-[#0B0F19] border border-slate-700 rounded-xl p-2.5 flex flex-col">
+            <span class="text-[10px] font-bold uppercase text-slate-400">Post-Wt (kg)</span>
+            <input id="detailPostWtInput" type="number" step="0.1" inputmode="decimal" value="${bw.post || ''}" placeholder="--" class="bg-transparent text-sm font-mono font-bold text-white focus:outline-none mt-1" />
+          </label>
+        </div>
+        <div class="space-y-2.5">${exHtml || '<p class="text-xs text-slate-500 text-center py-3">No sets recorded.</p>'}</div>
+      `;
+
+      openModal('pastLogDetailModal');
+    }
+
+    function savePastLogEdits() {
+      const h = state.history[activeLogDetailIndex];
+      if (!h) return;
+
+      const pre = document.getElementById('detailPreWtInput').value || '';
+      const post = document.getElementById('detailPostWtInput').value || '';
+      h.bodyWeight = { pre, post };
+      state.bodyWeights[h.date] = { pre, post };
+
+      document.querySelectorAll('.edit-log-input').forEach(inp => {
+        const exId = inp.dataset.ex;
+        const si = parseInt(inp.dataset.si, 10);
+        const field = inp.dataset.field;
+        if (h.entries && h.entries[exId] && h.entries[exId].sets[si]) {
+          h.entries[exId].sets[si][field] = parseFloat(inp.value) || 0;
+        }
+      });
+
+      document.querySelectorAll('.edit-log-note').forEach(inp => {
+        const exId = inp.dataset.exNote;
+        if (h.entries && h.entries[exId]) {
+          h.entries[exId].note = inp.value;
+        }
+      });
+
+      saveState();
+      closeModal('pastLogDetailModal');
+      renderDashboard();
+      renderTodayScreen();
+      showToast('Past log updated');
+    }
+
+    function openSkipModal() {
+      document.getElementById('skipReasonInput').value = '';
+      openModal('skipChoiceModal');
+    }
+
+    function confirmSkip(mode) {
+      const iso = state.customLogDate || getLocalIso();
+      const reason = document.getElementById('skipReasonInput').value.trim();
+      state.skipUndoStack.push({
+        nextIndex: state.nextIndex,
+        activeSessionKey: state.activeSessionKey,
+        completedInCycle: [...state.completedInCycle],
+        skippedDates: { ...state.skippedDates }
+      });
+      state.skippedDates[iso] = reason || (mode === 'defer' ? 'Moved to next gym day' : 'Skipped for this week');
+      if (mode === 'drop') {
+        const curKey = state.activeSessionKey;
+        if (!state.completedInCycle.includes(curKey)) state.completedInCycle.push(curKey);
+        if (state.completedInCycle.length >= 5) {
+          state.completedInCycle = [];
+          state.nextIndex = 0;
+        } else {
+          state.nextIndex = (state.nextIndex + 1) % 5;
+          while (state.completedInCycle.includes(ROTATION_QUEUE[state.nextIndex % 5])) {
+            state.nextIndex = (state.nextIndex + 1) % 5;
+          }
+        }
+        state.activeSessionKey = ROTATION_QUEUE[state.nextIndex % 5];
+      }
+      saveState();
+      closeModal('skipChoiceModal');
+      renderTodayScreen();
+      renderScheduleScreen();
+      showToast(mode === 'defer' ? 'Moved to next gym day' : 'Skipped for this week');
+    }
+
+    function undoLastSkip() {
+      const snap = state.skipUndoStack.pop();
+      if (!snap) return;
+      state.nextIndex = snap.nextIndex;
+      state.activeSessionKey = snap.activeSessionKey;
+      state.completedInCycle = snap.completedInCycle;
+      state.skippedDates = snap.skippedDates;
+      saveState();
+      renderTodayScreen();
+      renderScheduleScreen();
+      showToast('Skip undone');
+    }
+
+    function openScheduledDay(key) {
+      state.activeSessionKey = key;
+      state.customLogDate = null;
+      saveState();
+      switchTab('today');
+    }
+
+    function renderScheduleScreen() {
+      document.getElementById('nextQueuedPill').textContent = `Next: ${ROTATION_QUEUE[state.nextIndex % 5]}`;
+      document.getElementById('undoSkipContainer').classList.toggle('hidden', state.skipUndoStack.length === 0);
+
+      const today = new Date();
+      const pendingPool = [];
+      for (let i = 0; i < 10; i++) {
+        const k = ROTATION_QUEUE[(state.nextIndex + i) % 5];
+        if (!state.completedInCycle.includes(k) || i >= 5) pendingPool.push(k);
+      }
+
+      const weekCounts = {};
+      state.history.forEach(h => {
+        const wk = getWeekStartIso(h.date);
+        if (!weekCounts[wk]) weekCounts[wk] = { upper: 0, lower: 0 };
+        weekCounts[wk][GROUP_MAP[h.session]]++;
+      });
+
+      let prevGroup = state.history.length ? GROUP_MAP[state.history[0].session] : null;
+      const cards = [];
+
+      for (let d = 0; d < 7; d++) {
+        const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);
+        const iso = getLocalIso(dt);
+        const dayName = new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(dt);
+        const isToday = d === 0;
+        const wk = getWeekStartIso(iso);
+        if (!weekCounts[wk]) weekCounts[wk] = { upper: 0, lower: 0 };
+
+        if (dt.getDay() === 0) {
+          prevGroup = null;
+          cards.push(`<div class="p-3 rounded-xl bg-[#0B0F19] border ${isToday ? 'border-emerald-500/60' : 'border-slate-800'} flex items-center justify-between">
+            <div><p class="text-xs font-bold text-white">${dayName} · ${formatShortDate(iso)} ${isToday ? '<span class="text-emerald-400">(Today)</span>' : ''}</p>
+            <p class="text-[11px] text-slate-400">Rest Day (Gym Closed)</p></div>
+            <span class="text-[10px] font-bold text-slate-500">Closed</span></div>`);
+          continue;
+        }
+
+        let chosenKey = pendingPool[0];
+        let badgeText = 'Planned';
+        let badgeCls = 'text-slate-300 bg-slate-800';
+
+        if (state.enforceUpperGuard && prevGroup && GROUP_MAP[chosenKey] === prevGroup) {
+          const oppGroup = prevGroup === 'upper' ? 'lower' : 'upper';
+          const cap = oppGroup === 'lower' ? 2 : 3;
+          const oppIdx = pendingPool.findIndex(k => GROUP_MAP[k] === oppGroup);
+          if (oppIdx !== -1 && weekCounts[wk][oppGroup] < cap) {
+            chosenKey = pendingPool.splice(oppIdx, 1)[0];
+            badgeText = 'Swapped';
+            badgeCls = 'text-amber-300 bg-amber-500/20';
+          } else {
+            prevGroup = null;
+            cards.push(`<div class="p-3 rounded-xl bg-[#0B0F19] border border-sky-500/30 flex items-center justify-between">
+              <div><p class="text-xs font-bold text-white">${dayName} · ${formatShortDate(iso)}</p>
+              <p class="text-[11px] text-sky-300">Recovery Gap (Rest before ${chosenKey})</p></div>
+              <span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-[10px] font-bold">Recovery</span></div>`);
+            continue;
+          }
+        } else {
+          pendingPool.shift();
+        }
+
+        prevGroup = GROUP_MAP[chosenKey];
+        weekCounts[wk][GROUP_MAP[chosenKey]]++;
+        const sess = state.program[chosenKey];
+        cards.push(`<div class="p-3 rounded-xl bg-[#0B0F19] border ${isToday ? 'border-emerald-500/60' : 'border-slate-800'} flex items-center justify-between gap-2">
+          <div><p class="text-xs font-bold text-white">${dayName} · ${formatShortDate(iso)} ${isToday ? '<span class="text-emerald-400">(Today)</span>' : ''}</p>
+          <p class="text-[11px] text-slate-400">${sess.key} — ${sess.name}</p></div>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${badgeText}</span>
+            <button type="button" onclick="openScheduledDay('${sess.key}')" class="px-2.5 py-1 rounded-lg bg-[#111827] border border-slate-700 text-[11px] font-bold text-emerald-300">Open</button>
+          </div></div>`);
+      }
+
+      document.getElementById('scheduleProjectionList').innerHTML = cards.join('');
+    }
+
+    function computeWeeklyStreak() {
+      const weeks = new Set(state.history.map(h => getWeekStartIso(h.date)));
+      return weeks.size;
+    }
+
+    function renderDashboard() {
+      const filter = document.getElementById('pastLogsFilter').value || 'ALL';
+      const logs = filter === 'ALL' ? state.history : state.history.filter(h => h.session === filter);
+
+      let tonnage = 0;
+      let totalMins = 0;
+
+      logs.forEach(h => {
+        totalMins += h.durationMins || 55;
+        Object.values(h.entries || {}).forEach(en => {
+          (en.sets || []).forEach(s => {
+            tonnage += (Number(s.w) || 0) * (Number(s.r) || 0);
+          });
+        });
+      });
+
+      document.getElementById('dashSessions').textContent = logs.length;
+      document.getElementById('dashTonnage').textContent = tonnage > 999 ? `${(tonnage / 1000).toFixed(1)}t` : Math.round(tonnage);
+      document.getElementById('dashHours').textContent = (totalMins / 60).toFixed(1);
+      document.getElementById('pastLogsList').innerHTML = logs.length ? logs.slice(0, 12).map((h) => {
+        const realIdx = state.history.indexOf(h);
+        const bw = h.bodyWeight || state.bodyWeights[h.date] || {};
+        const wtText = (bw.pre || bw.post) ? ` · Wt ${bw.pre || '--'}/${bw.post || '--'}` : '';
+        return `
+        <div class="p-3 rounded-xl bg-[#0B0F19] border border-slate-800 flex items-center justify-between gap-2">
+          <div class="min-w-0"><p class="text-xs font-bold text-white">${h.session} · ${formatShortDate(h.date)}</p>
+          <p class="text-[11px] text-slate-400 truncate">${Object.keys(h.entries || {}).length} exercises · ${h.durationMins || 55} min${wtText}</p></div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openPastLogDetail(${realIdx})" class="px-2.5 py-1 rounded-lg text-[10px] font-bold text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/15">View / Edit</button>
+            <button type="button" onclick="deleteHistoryEntry(${realIdx})" class="px-2 py-1 rounded-lg text-[10px] font-bold text-red-400 border border-red-900/50 hover:bg-red-950/30">Delete</button>
+          </div>
+        </div>`;
+      }).join('') : '<p class="text-xs text-slate-500 text-center py-4">No logged sessions yet.</p>';
+    }
+
+    function deleteHistoryEntry(idx) {
+      state.history.splice(idx, 1);
+      saveState();
+      renderDashboard();
+      showToast('Log removed');
+    }
+
+    function renderProgressScreen() {
+      const sel = document.getElementById('progressExerciseSelect');
+      const allEx = Object.values(state.program).flatMap(s => s.exercises);
+      sel.innerHTML = allEx.map(e => `<option value="${e.id}">${e.id} · ${e.name}</option>`).join('');
+      const monthInput = document.getElementById('exportMonthInput');
+      if (!monthInput.value) monthInput.value = getLocalIso().slice(0, 7);
+      renderProgressChart();
+    }
+
+    function renderProgressChart() {
+      const exId = document.getElementById('progressExerciseSelect').value;
+      const box = document.getElementById('progressChartBox');
+      const pts = [];
+      state.history.slice().reverse().forEach(h => {
+        const en = h.entries && h.entries[exId];
+        if (en && en.sets && en.sets.length) {
+          pts.push({ date: h.date.slice(5), maxW: Math.max(...en.sets.map(s => Number(s.w) || 0)) });
+        }
+      });
+      if (!pts.length) {
+        box.innerHTML = `<p class="text-xs text-slate-500">Log ${exId} to see your trend chart.</p>`;
+        return;
+      }
+      const maxVal = Math.max(...pts.map(p => p.maxW), 1);
+      const minVal = Math.min(...pts.map(p => p.maxW), 0);
+      const range = Math.max(1, maxVal - minVal);
+      const coords = pts.map((p, i) => {
+        const x = 24 + (pts.length === 1 ? 120 : (i / (pts.length - 1)) * 252);
+        const y = 110 - ((p.maxW - minVal) / range) * 80;
+        return `${x},${y}`;
+      }).join(' ');
+      box.innerHTML = `<svg viewBox="0 0 300 135" class="w-full h-full">
+        <polyline fill="none" stroke="#10B981" stroke-width="2.5" points="${coords}" />
+        ${pts.map((p, i) => {
+          const x = 24 + (pts.length === 1 ? 120 : (i / (pts.length - 1)) * 252);
+          const y = 110 - ((p.maxW - minVal) / range) * 80;
+          return `<circle cx="${x}" cy="${y}" r="3.5" fill="#10B981" />`;
+        }).join('')}
+      </svg>`;
+    }
+
+    function copyText(txt) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    function formatSummaryLine(exId, en, exMeta) {
+      const unit = formatUnit(exMeta ? exMeta.unit : 'kg');
+      const isTimed = Boolean(exMeta && exMeta.isTimed);
+      const setsStr = (en.sets || []).map(s => `${s.w} ${unit} × ${s.r}${isTimed ? 's' : ''}`).join(', ');
+      const parts = [`${exId}: ${setsStr}`];
+      if (en.rir) parts.push(`RIR ${en.rir}`);
+      if (en.formStatus === 'improve') parts.push('[IMPROVE FORM]');
+      if (en.note && String(en.note).trim()) parts.push(String(en.note).trim());
+      return parts.join(' | ');
+    }
+
+    function copyPastLogSummary() {
+      const h = state.history[activeLogDetailIndex];
+      if (!h) return;
+      const sess = state.program[h.session] || { key: h.session, name: h.session, exercises: [] };
+      const bw = h.bodyWeight || state.bodyWeights[h.date] || {};
+      const wtPart = (bw.pre || bw.post) ? ` | Pre/Post Wt: ${bw.pre || '--'} / ${bw.post || '--'} kg` : '';
+      const header = `${sess.key} — ${sess.name} (${formatShortDate(h.date)})\nDuration: ${h.durationMins || 55} min | Readiness: ${h.readiness || 'Normal'}${wtPart}`;
+      const lines = Object.entries(h.entries || {}).map(([exId, en]) => {
+        const meta = (sess.exercises || []).find(e => e.id === exId);
+        return formatSummaryLine(exId, en, meta);
+      });
+      copyText(`${header}\n${lines.join('\n')}`);
+      showToast('Past log summary copied');
+    }
+
+    function copySessionSummary() {
+      const session = state.program[state.activeSessionKey];
+      const logIso = state.customLogDate || getLocalIso();
+      const bw = state.bodyWeights[logIso] || {};
+      const wtPart = (bw.pre || bw.post) ? ` | Pre/Post Wt: ${bw.pre || '--'} / ${bw.post || '--'} kg` : '';
+      const header = `${session.key} — ${session.name} (${formatShortDate(logIso)})${wtPart}`;
+      const lines = session.exercises.map(ex => {
+        const d = ensureDraft(ex);
+        const done = d.setList.filter(s => s.done);
+        if (!done.length) return `${ex.id}: not logged`;
+        return formatSummaryLine(ex.id, { sets: done, rir: d.rir, formStatus: d.formStatus, note: d.note }, ex);
+      }).join('\n');
+      copyText(`${header}\n${lines}`);
+      showToast('Session summary copied');
+    }
+
+    function copyMonthlyReport() {
+      const ym = document.getElementById('exportMonthInput').value || getLocalIso().slice(0, 7);
+      const logs = state.history.filter(h => h.date.startsWith(ym));
+      copyText(`Workout Traker Report (${ym}): ${logs.length} sessions logged.`);
+      showToast(`Copied ${ym} report`);
+    }
+
+    function csvSafe(v) {
+      const s = String(v ?? '');
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function exportCsvFile() {
+      const rows = [['Date', 'Session', 'Exercise', 'Set', 'Weight', 'Reps', 'RIR', 'FormStatus', 'Note']];
+      state.history.forEach(h => {
+        Object.entries(h.entries || {}).forEach(([exId, data]) => {
+          (data.sets || []).forEach((s, i) => rows.push([h.date, h.session, exId, i + 1, s.w, s.r, data.rir || '', data.formStatus || 'ok', data.note || '']));
+        });
+      });
+      const blob = new Blob([rows.map(r => r.map(csvSafe).join(',')).join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'workout_traker_logs.csv';
+      a.click();
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'workout_traker_backup.json';
+      a.click();
+    }
+
+    function importJsonBackup(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.history) && parsed.program) {
+            state = parsed;
+            saveState();
+            renderTodayScreen();
+            showToast('Backup imported!');
+          }
+        } catch (e) {
+          showToast('Invalid JSON backup');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderProgramScreen() {
+      document.getElementById('enforceGuardCheckbox').checked = Boolean(state.enforceUpperGuard);
+      document.getElementById('muteTimerCheckbox').checked = Boolean(state.muteTimerAudio);
+      document.getElementById('firebaseConfigInput').value = state.firebaseConfig || '';
+      updateFbStatusUI();
+      const toggleDefs = [
+        ['readiness', 'Session Readiness Selector', 'Fresh / Normal / Fatigued buttons on Today'],
+        ['warmup', 'Warm-Up Checklist Drawer', 'Collapsible warm-up steps before working sets'],
+        ['formStatus', 'Improve Form Badge & Toggle', 'Highlight exercises needing strict technique'],
+        ['rir', 'RIR Selector (0-1, 2, 3+)', 'Track reps in reserve per exercise'],
+        ['plateCalc', 'Plate & Ramp-Up Calculator', 'Show Plates helper button on exercise cards']
+      ];
+      document.getElementById('featureTogglesList').innerHTML = toggleDefs.map(([k, title, desc]) => `
+        <label class="flex items-center justify-between gap-3 cursor-pointer py-1.5 border-b border-slate-800/70 last:border-b-0">
+          <div>
+            <p class="text-xs font-bold text-white">${title}</p>
+            <p class="text-[11px] text-slate-400">${desc}</p>
+          </div>
+          <input type="checkbox" ${state.features[k] !== false ? 'checked' : ''} onchange="toggleFeature('${k}', this.checked)" class="w-5 h-5 accent-emerald-500 rounded shrink-0" />
+        </label>
+      `).join('');
+      renderProgramEditor();
+    }
+
+    function renderProgramEditor() {
+      const k = document.getElementById('programSessionSelect').value;
+      const list = state.program[k].exercises;
+      document.getElementById('programEditorList').innerHTML = list.map((ex, i) => `
+        <div class="p-2.5 rounded-xl bg-[#0B0F19] border border-slate-800 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white truncate">${ex.id} · ${ex.name}</p>
+            <p class="text-[10px] text-slate-400">${ex.sets}×${ex.targetMin}–${ex.targetMax} · ${ex.weight} ${formatUnit(ex.unit)}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="bumpProgramWeight('${k}',${i},-${ex.step})" class="w-6 h-6 rounded bg-[#111827] border border-slate-700 text-xs text-slate-300">−</button>
+            <button type="button" onclick="bumpProgramWeight('${k}',${i},${ex.step})" class="w-6 h-6 rounded bg-[#111827] border border-slate-700 text-xs text-slate-300">+</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function bumpProgramWeight(k, i, d) {
+      const ex = state.program[k].exercises[i];
+      ex.weight = Math.max(0, Math.round((ex.weight + d) * 100) / 100);
+      saveState();
+      renderProgramEditor();
+    }
+
+    function toggleUpperGuard(val) {
+      state.enforceUpperGuard = Boolean(val);
+      saveState();
+    }
+
+    function toggleMuteTimer(val) {
+      state.muteTimerAudio = Boolean(val);
+      document.getElementById('muteBtn').textContent = state.muteTimerAudio ? '🔇' : '🔊';
+      saveState();
+    }
+
+    // ==================== FIREBASE CLOUD SYNC (Build v4.8) ====================
+    const fbState = {
+      status: 'local',
+      uid: null,
+      ready: false,
+      lastSyncAt: null,
+      cloudCount: null,
+      error: '',
+      auth: null,
+      db: null,
+      authUnsub: null
+    };
+
+    function parseFirebaseConfigInput(raw) {
+      const text = String(raw || '').trim();
+      if (!text) return null;
+      try { return JSON.parse(text); } catch (_) {}
+      const match = text.match(/\{[\s\S]*\}/);
+      if (!match) return null;
+      const jsonLike = match[0]
+        .replace(/\/\/.*$/gm, '')
+        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+        .replace(/'/g, '"')
+        .replace(/,\s*}/g, '}');
+      return JSON.parse(jsonLike);
+    }
+
+    function updateFbStatusUI() {
+      const badge = document.getElementById('fbStatusBadge');
+      const stateText = document.getElementById('fbStateText');
+      const uidText = document.getElementById('fbUidText');
+      const lastSyncText = document.getElementById('fbLastSyncText');
+      const countsText = document.getElementById('fbCountsText');
+      const errText = document.getElementById('fbErrorText');
+      if (!badge || !stateText) return;
+
+      const styles = {
+        local: ['Local Only', 'bg-slate-800 border-slate-700 text-slate-300', 'Not connected'],
+        connecting: ['Connecting…', 'bg-sky-500/15 border-sky-500/40 text-sky-300', 'Connecting to Firebase…'],
+        syncing: ['Syncing…', 'bg-amber-500/15 border-amber-500/40 text-amber-300', 'Syncing with Firestore…'],
+        synced: ['Synced', 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300', 'Connected & synced'],
+        error: ['Sync Error', 'bg-red-500/15 border-red-500/40 text-red-300', 'Connection / sync error']
+      };
+      const [label, cls, desc] = styles[fbState.status] || styles.local;
+      badge.textContent = label;
+      badge.className = `px-2.5 py-0.5 rounded-full border text-[10px] font-bold ${cls}`;
+      stateText.textContent = desc;
+      uidText.textContent = fbState.uid ? `${fbState.uid.slice(0, 6)}…${fbState.uid.slice(-4)}` : '—';
+      lastSyncText.textContent = fbState.lastSyncAt || 'Never';
+      const localCount = Array.isArray(state.history) ? state.history.length : 0;
+      countsText.textContent = `${localCount} / ${fbState.cloudCount !== null ? fbState.cloudCount : '—'}`;
+      if (fbState.error) {
+        errText.textContent = fbState.error;
+        errText.classList.remove('hidden');
+      } else {
+        errText.classList.add('hidden');
+      }
+    }
+
+    async function initFirebaseSync() {
+      const raw = (state.firebaseConfig || '').trim();
+      if (!raw) {
+        fbState.status = 'local';
+        fbState.ready = false;
+        fbState.error = '';
+        updateFbStatusUI();
+        return;
+      }
+
+      let cfg;
+      try {
+        cfg = parseFirebaseConfigInput(raw);
+        if (!cfg || !cfg.apiKey || !cfg.projectId) throw new Error('Config must include apiKey and projectId.');
+      } catch (e) {
+        fbState.status = 'error';
+        fbState.error = `Invalid config: ${e.message}`;
+        updateFbStatusUI();
+        return;
+      }
+
+      fbState.status = 'connecting';
+      fbState.error = '';
+      updateFbStatusUI();
+
+      try {
+        const [{ initializeApp, getApps }, { getAuth, onAuthStateChanged, signInAnonymously }, { getFirestore }] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+        ]);
+
+        const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+        fbState.auth = getAuth(app);
+        fbState.db = getFirestore(app);
+
+        if (fbState.authUnsub) {
+          fbState.authUnsub();
+          fbState.authUnsub = null;
+        }
+
+        fbState.authUnsub = onAuthStateChanged(fbState.auth, async (user) => {
+          if (user) {
+            fbState.uid = user.uid;
+            fbState.ready = true;
+            await fbSyncCheck();
+          } else {
+            try {
+              await signInAnonymously(fbState.auth);
+            } catch (err) {
+              fbState.status = 'error';
+              fbState.error = `Auth error: ${err.message}`;
+              updateFbStatusUI();
+            }
+          }
+        });
+      } catch (err) {
+        fbState.status = 'error';
+        fbState.error = `Init error: ${err.message}`;
+        updateFbStatusUI();
+      }
+    }
+
+    async function fbSyncCheck() {
+      if (!fbState.ready || !fbState.uid || !fbState.db) {
+        showToast('Connect Firebase first');
+        return;
+      }
+      fbState.status = 'syncing';
+      fbState.error = '';
+      updateFbStatusUI();
+      try {
+        const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'workout-traker';
+        const ref = doc(fbState.db, 'artifacts', appId, 'users', fbState.uid, 'appData', 'mainState');
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const data = snap.data();
+          fbState.cloudCount = Array.isArray(data.history) ? data.history.length : 0;
+          fbState.lastSyncAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          fbState.status = 'synced';
+          updateFbStatusUI();
+        } else {
+          fbState.cloudCount = 0;
+          await fbPushStateToCloud('initial_seed');
+        }
+      } catch (err) {
+        fbState.status = 'error';
+        fbState.error = `Check error: ${err.message}`;
+        updateFbStatusUI();
+      }
+    }
+
+    async function fbPushStateToCloud(reason = 'manual') {
+      if (!fbState.ready || !fbState.uid || !fbState.db) return;
+      fbState.status = 'syncing';
+      fbState.error = '';
+      updateFbStatusUI();
+      try {
+        const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'workout-traker';
+        const ref = doc(fbState.db, 'artifacts', appId, 'users', fbState.uid, 'appData', 'mainState');
+        const payload = { ...state, updatedAt: Date.now(), syncReason: reason };
+        await setDoc(ref, payload);
+        fbState.cloudCount = Array.isArray(state.history) ? state.history.length : 0;
+        fbState.lastSyncAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        fbState.status = 'synced';
+        updateFbStatusUI();
+        if (reason === 'migrate') showToast('Migrated local data → Cloud!');
+      } catch (err) {
+        fbState.status = 'error';
+        fbState.error = `Push error: ${err.message}`;
+        updateFbStatusUI();
+      }
+    }
+
+    async function fbMigrateLocalToCloud() {
+      if (!fbState.ready || !fbState.uid) {
+        showToast('Save & Connect Firebase first');
+        return;
+      }
+      await fbPushStateToCloud('migrate');
+    }
+
+    async function fbPullCloudToLocal() {
+      if (!fbState.ready || !fbState.uid || !fbState.db) {
+        showToast('Save & Connect Firebase first');
+        return;
+      }
+      fbState.status = 'syncing';
+      fbState.error = '';
+      updateFbStatusUI();
+      try {
+        const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'workout-traker';
+        const ref = doc(fbState.db, 'artifacts', appId, 'users', fbState.uid, 'appData', 'mainState');
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          fbState.cloudCount = 0;
+          fbState.status = 'synced';
+          updateFbStatusUI();
+          showToast('No cloud backup found yet');
+          return;
+        }
+        const data = snap.data();
+        const defaults = createDefaultState();
+        state = {
+          ...defaults,
+          ...data,
+          firebaseConfig: state.firebaseConfig,
+          features: { ...defaults.features, ...(data.features || {}) }
+        };
+        saveState();
+        fbState.cloudCount = Array.isArray(state.history) ? state.history.length : 0;
+        fbState.lastSyncAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        fbState.status = 'synced';
+        updateFbStatusUI();
+        renderTodayScreen();
+        renderDashboard();
+        showToast('Pulled cloud data to local!');
+      } catch (err) {
+        fbState.status = 'error';
+        fbState.error = `Pull error: ${err.message}`;
+        updateFbStatusUI();
+      }
+    }
+
+    function saveFirebaseConfig() {
+      state.firebaseConfig = document.getElementById('firebaseConfigInput').value.trim();
+      saveState();
+      showToast('Config saved — connecting…');
+      initFirebaseSync();
+    }
+
+    function openPlateCalcModal(w) {
+      document.getElementById('plateCalcTarget').value = w || 20;
+      updatePlateCalc();
+      openModal('plateCalcModal');
+    }
+
+    function updatePlateCalc() {
+      const total = parseFloat(document.getElementById('plateCalcTarget').value) || 0;
+      const perSide = Math.max(0, (total - 20) / 2);
+      document.getElementById('plateCalcResult').innerHTML = `
+        <p><strong>20 kg Bar:</strong> ${perSide.toFixed(2)} kg per side</p>
+        <p class="text-slate-400">Ramp-Up: ${(total * 0.5).toFixed(1)} kg × 8 → ${(total * 0.75).toFixed(1)} kg × 4</p>`;
+    }
+
+    function confirmResetDraft() {
+      const session = state.program[state.activeSessionKey];
+      session.exercises.forEach(ex => { delete state.drafts[ex.id]; });
+      state.sessionStartTime = null;
+      saveState();
+      closeModal('resetDraftModal');
+      renderTodayScreen();
+      showToast('Draft reset');
+    }
+
+    function playChime() {
+      if (state.muteTimerAudio) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = 880;
+        gain.gain.value = 0.1;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function updateTimerText() {
+      const txt = restRemaining <= 0 ? 'GO!' : `${Math.floor(restRemaining / 60)}:${String(restRemaining % 60).padStart(2, '0')}`;
+      const el = document.getElementById('restTimerDisplay');
+      if (el) el.textContent = txt;
+      const fsEl = document.getElementById('fsModalTimerText');
+      if (fsEl) fsEl.textContent = txt;
+    }
+
+    function startRestTimer(sec) {
+      clearInterval(restInterval);
+      restRemaining = sec;
+      updateTimerText();
+      restInterval = setInterval(() => {
+        restRemaining--;
+        if (restRemaining <= 0) {
+          clearInterval(restInterval);
+          restRemaining = 0;
+          updateTimerText();
+          playChime();
+        } else {
+          updateTimerText();
+        }
+      }, 1000);
+    }
+
+    function adjustRestTimer(delta) {
+      restRemaining = Math.max(0, restRemaining + delta);
+      updateTimerText();
+    }
+
+    function resetRestTimer() {
+      clearInterval(restInterval);
+      restRemaining = 0;
+      updateTimerText();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      document.getElementById('muteBtn').textContent = state.muteTimerAudio ? '🔇' : '🔊';
+      renderTodayScreen();
+      if (startTicker) clearInterval(startTicker);
+      startTicker = setInterval(updateStartButtonUI, 30000);
+      if (state.firebaseConfig && state.firebaseConfig.trim()) {
+        initFirebaseSync();
+      }
+    });
+  </script>
+</body>
+</html>
